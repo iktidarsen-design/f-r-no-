@@ -76,3 +76,9 @@ function sayfa(ss, ad, baslik) {
 function yanit(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+
+/** Apps Script düzenleyicisinde bu fonksiyonu seçip "Çalıştır"a basınca
+ *  Özmen Un / Hıvahan sütunları hemen eklenir (form beklemeye gerek kalmaz). */
+function sutunlariEkle() {
+  sayfa(SpreadsheetApp.getActiveSpreadsheet(), SAYFA, BASLIK);
+}
