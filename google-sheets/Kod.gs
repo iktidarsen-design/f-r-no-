@@ -10,7 +10,7 @@ const SAYFA = 'Kayıtlar';
 const EKSIK = 'Eksik Kodlar';
 const BASLIK = ['Gönderim', 'Form no', 'Tür', 'Bölüm', 'Hazırlayan', 'Form tarihi', 'Vardiya', 'Depo', 'Nereden',
   'Kod', 'Ad', 'Miktar', 'Birim', 'Ana birim miktar', 'Ana birim', 'Zayi nedeni', 'Saat',
-  'Kalealtı', 'Merkez', 'Satır notu', 'Genel not', 'Fotoğraf', 'Durum'];
+  'Kalealtı', 'Merkez', 'Özmen Un', 'Hıvahan', 'Satır notu', 'Genel not', 'Fotoğraf', 'Durum'];
 
 function doPost(e) {
   const lock = LockService.getScriptLock();
@@ -32,7 +32,7 @@ function doPost(e) {
     const durum = p.tur === 'Zayi' ? 'Onay bekliyor' : '';
     const satirlar = p.satirlar.map(s => [zaman, p.no, p.tur, p.bolum, p.hazirlayan, p.tarih, p.vardiya || '', p.depo || '', s.nereden || '',
       s.kod, s.ad, s.miktar, s.birim, s.anaMiktar, s.anaBirim, s.neden || '', s.saat || '',
-      s.kalealti || '', s.merkez || '', s.not || '', p.not || '', p.foto || '', durum]);
+      s.kalealti || '', s.merkez || '', s.ozmenUn || '', s.hivahan || '', s.not || '', p.not || '', p.foto || '', durum]);
     if (satirlar.length) sh.getRange(sh.getLastRow() + 1, 1, satirlar.length, BASLIK.length).setValues(satirlar);
 
     // Listede olmayan (kodsuz) kalemler
@@ -60,6 +60,15 @@ function sayfa(ss, ad, baslik) {
     sh = ss.insertSheet(ad);
     sh.getRange(1, 1, 1, baslik.length).setValues([baslik]).setFontWeight('bold').setBackground('#f1e7dc');
     sh.setFrozenRows(1);
+  }
+  // Eski tabloda Özmen Un / Hıvahan sütunları yoksa Merkez'in yanına ekle
+  if (ad === SAYFA) {
+    const bas = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    const m = bas.indexOf('Merkez');
+    if (m >= 0 && bas.indexOf('Özmen Un') < 0) {
+      sh.insertColumnsAfter(m + 1, 2);
+      sh.getRange(1, m + 2, 1, 2).setValues([['Özmen Un', 'Hıvahan']]).setFontWeight('bold').setBackground('#f1e7dc');
+    }
   }
   return sh;
 }
