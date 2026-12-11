@@ -198,7 +198,7 @@ textarea{resize:vertical}
 
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-11b';
+const BUILD='2026-12-11c';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -385,9 +385,16 @@ const b64=blob=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>re
 async function nativePdf(blob){const fs=plug('Filesystem'),sh=plug('Share');const path=fno()+'.pdf';
  await fs.writeFile({path,data:await b64(blob),directory:'CACHE'});const {uri}=await fs.getUri({path,directory:'CACHE'});
  try{await sh.share({title:path,files:[uri],dialogTitle:'PDF\'i gönder ya da kaydet'})}catch(x){if(!/cancel/i.test(String(x&&x.message||x)))throw x}}
-async function makePdf(){const e=problems();if(e.length){toast(e[0]);return}if(!dl&&!NATIVE)return;const b=$('#pdf');b.disabled=true;b.textContent='Hazırlanıyor…';
+async function webPdf(blob){const name=fno()+'.pdf',file=new File([blob],name,{type:'application/pdf'});
+ if(navigator.canShare&&navigator.share&&navigator.canShare({files:[file]})){
+  try{await navigator.share({files:[file],title:name});markSent();toast('PDF paylaşıldı. Gönderdiyseniz formu temizleyin.');return}
+  catch(x){if(x&&x.name==='AbortError'){toast('PDF gönderilmedi.');return}}}
+ const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);
+ markSent();toast('PDF indirildi. WhatsApp\'ta belge olarak ekleyin.')}
+async function makePdf(){const e=problems();if(e.length){toast(e[0]);return}const b=$('#pdf');b.disabled=true;b.textContent='Hazırlanıyor…';
  try{const pm=await loadPdf();const blob=await new Promise((res,rej)=>{try{pm.createPdf(pdfDoc()).getBlob(res)}catch(x){rej(x)}});
   if(NATIVE){await nativePdf(blob);markSent();return}
+  if(!dl){await webPdf(blob);return}
   const r=await dl.save({filename:fno()+'.pdf',data:blob});markSent();toast(r&&r.status==='delivered'?'PDF iletildi.':'PDF kaydedildi. WhatsApp\'ta belge olarak ekleyebilirsiniz.')}
  catch(x){const c=x&&x.code;toast(c==='declined'?'PDF kaydedilmedi.':c==='host_unavailable'?'Bu uygulamada PDF kaydedilemiyor; sayfayı tarayıcıda açın.':c==='rate_limited'?'Biraz bekleyip yeniden deneyin.':'PDF hazırlanamadı. İnternet bağlantısını kontrol edin.');
   if(['unavailable','not_granted','capability_disabled','capability_removed'].includes(c)){dl=null;b.hidden=true}}
@@ -512,7 +519,7 @@ fetch('items.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new
  .catch(()=>{$('#q').placeholder='Liste yüklenemedi';$('#res').innerHTML='<p class="empty">Malzeme listesi yüklenemedi. Sayfayı yenileyin.</p>'});
 fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};renderAnn();flush()}}).catch(()=>{});
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
-if(NATIVE){$('#pdf').hidden=false}
+$('#pdf').hidden=false;
 (async()=>{try{if(!NATIVE&&window.claude&&typeof window.claude.use==='function'){dl=await window.claude.use('downloads');if(dl){$('#pdf').hidden=false;renderBar()}}}catch(e){dl=null}})();
 }
 </script>
