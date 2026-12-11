@@ -156,6 +156,19 @@ textarea{resize:vertical}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
+/* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
+const BUILD='2026-12-11a';
+(function(){try{
+ fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
+  const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
+  let tried='';try{tried=sessionStorage.getItem('firino_build_try')||''}catch(e){}
+  if(tried===m[1])return;
+  try{sessionStorage.setItem('firino_build_try',m[1])}catch(e){}
+  location.replace(location.pathname+'?v='+encodeURIComponent(m[1]));
+ }).catch(()=>{});
+}catch(e){}})();
+</script>
+<script>
 {
 const DEPTS=['Pastahane','Mutfak','Bar','Ekmek','Salon','Kalealtı','HK (Temizlik)'];
 const TABS={'Pastahane':['sip','ict','zay','ure'],'Mutfak':['sip','ict','zay','ure'],'Bar':['sip','ict','zay','ure'],'Ekmek':['sip','ict','zay','ure'],'Salon':['sip','ict','zay'],'Kalealtı':['ict','zay'],'HK (Temizlik)':['sip','zay']};
@@ -366,9 +379,9 @@ $('#dlg').addEventListener('click',e=>{if(e.target.id==='dlg')$('#dlg').hidden=t
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#dlg').hidden=true});
 
 render();
-fetch('lists.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{LISTS=j;render()})
+fetch('lists.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{LISTS=j;render()})
  .catch(()=>{$('#quick').innerHTML='<p class="empty">Bölüm listesi yüklenemedi. Sayfayı yenileyin.</p>'});
-fetch('items.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{for(const it of a){it.s=norm(it.k+' '+it.a+' '+(it.g||''));byCode.set(it.k,it)}items=a;render()})
+fetch('items.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{for(const it of a){it.s=norm(it.k+' '+it.a+' '+(it.g||''));byCode.set(it.k,it)}items=a;render()})
  .catch(()=>{$('#q').placeholder='Liste yüklenemedi';$('#res').innerHTML='<p class="empty">Malzeme listesi yüklenemedi. Sayfayı yenileyin.</p>'});
 if(NATIVE){$('#pdf').hidden=false}
 (async()=>{try{if(!NATIVE&&window.claude&&typeof window.claude.use==='function'){dl=await window.claude.use('downloads');if(dl){$('#pdf').hidden=false;renderBar()}}}catch(e){dl=null}})();
