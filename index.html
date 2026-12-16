@@ -51,6 +51,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
   <label class="lab" for="nm" id="nml">Adınız soyadınız</label>
   <input id="nm" autocomplete="name" placeholder="Adınızı yazın">
   <button class="btn pri" id="go">Devam</button>
+  <p class="small" id="yon" hidden style="text-align:center;margin-top:28px"><a href="#" id="yonl" style="color:var(--mute)">Yönetim (yalnız Sinan Süme)</a></p>
 </section>
 
 <style>
@@ -154,7 +155,6 @@ textarea{resize:vertical}
     <textarea id="note" rows="2" placeholder="İsteğe bağlı"></textarea>
   </section>
   <p class="small" style="text-align:center">Malzeme listesi Orion'dan alındı · 10.12.2026</p>
-  <p class="small" id="yon" hidden style="text-align:center;margin-top:4px"><a href="#" id="yonl" style="color:var(--mute)">Yönetim (yalnız Sinan Süme)</a></p>
 </main>
 
 <style>
@@ -207,7 +207,7 @@ textarea{resize:vertical}
 
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-17b';
+const BUILD='2026-12-17c';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
