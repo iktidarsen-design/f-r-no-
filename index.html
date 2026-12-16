@@ -154,6 +154,7 @@ textarea{resize:vertical}
     <textarea id="note" rows="2" placeholder="İsteğe bağlı"></textarea>
   </section>
   <p class="small" style="text-align:center">Malzeme listesi Orion'dan alındı · 10.12.2026</p>
+  <p class="small" id="yon" hidden style="text-align:center;margin-top:4px"><a href="#" id="yonl" style="color:var(--mute)">Yönetim (yalnız Sinan Süme)</a></p>
 </main>
 
 <style>
@@ -206,7 +207,7 @@ textarea{resize:vertical}
 
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-17a';
+const BUILD='2026-12-17b';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -579,7 +580,13 @@ fetch('lists.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new
  .catch(()=>{$('#quick').innerHTML='<p class="empty">Bölüm listesi yüklenemedi. Sayfayı yenileyin.</p>'});
 fetch('items.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{for(const it of a){it.s=norm(it.k+' '+it.a+' '+(it.g||''));byCode.set(it.k,it)}items=a;render()})
  .catch(()=>{$('#q').placeholder='Liste yüklenemedi';$('#res').innerHTML='<p class="empty">Malzeme listesi yüklenemedi. Sayfayı yenileyin.</p>'});
-fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};flush();checkName();render()}}).catch(()=>{});
+fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};flush();checkName();yonGoster();render()}}).catch(()=>{});
+/* Yönetici paneli: ayrı Google adresi; yalnız Sinan Süme'nin iki hesabıyla açılır (kontrol Google tarafında).
+   Uygulamada telefonun tarayıcısında açılır, çünkü Google girişi uygulama penceresinde çalışmaz. */
+function yonGoster(){const u=String(CFG.yonetim||'');$('#yon').hidden=!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)}
+$('#yonl').addEventListener('click',e=>{e.preventDefault();const u=CFG.yonetim;if($('#yon').hidden||!u)return;
+ if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}
+ window.open(u,'_blank','noopener')});
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 $('#pdf').hidden=false;
 (async()=>{try{if(!NATIVE&&window.claude&&typeof window.claude.use==='function'){dl=await window.claude.use('downloads');if(dl){$('#pdf').hidden=false;renderBar()}}}catch(e){dl=null}})();
