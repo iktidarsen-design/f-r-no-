@@ -6,6 +6,33 @@
       "baslik": "Formda yenilikler",
       "metin": "Sayım sekmesi eklendi. Zayiye fotoğraf ekleyebilirsiniz. Gönderdiğiniz formlar üstteki Geçmiş düğmesinde. Listede olmayan malzeme için 'Listede yok, elle yaz' düğmesini kullanın.",
       "bitis": "2026-12-25"
+    },
+    {
+      "id": "2026-12-16-paket-salon",
+      "baslik": "Yeni: Paket sekmesi",
+      "bolumler": [
+        "Salon"
+      ],
+      "bitis": "2027-01-15",
+      "metin": "Pastahane'den ya da Mutfak'tan yukarı paket geldiğinde formda Salon > Paket sekmesini açın. Her ürünün karşısına gelen paket sayısını yazın. Kilo değil, kaç paket geldiyse o. Sonra WhatsApp'ta gönder'e basın, gönderince Temizle'ye basın. Her teslim için yeni form doldurun. Gram yazacaksanız gr kutusuna yazın (ör. 2800). Kilo kutusuna gram yazmayın."
+    },
+    {
+      "id": "2026-12-16-paket-pastahane",
+      "baslik": "Paketli atıştırmalıklar",
+      "bolumler": [
+        "Pastahane"
+      ],
+      "bitis": "2027-01-15",
+      "metin": "Paketli atıştırmalıklarda Üretim sekmesine sadece ürettiğiniz kiloyu yazın, paket saymayın. Paketleri Salon girecek. Keten tohumlu gevrek de artık kilo olarak yazılıyor. Gram yazacaksanız gr kutusuna yazın (ör. 2800). Kilo kutusuna gram yazmayın."
+    },
+    {
+      "id": "2026-12-16-paket-mutfak",
+      "baslik": "Erişte ve granola",
+      "bolumler": [
+        "Mutfak"
+      ],
+      "bitis": "2027-01-15",
+      "metin": "Erişte ve granolada Üretim sekmesine sadece ürettiğiniz kiloyu yazın, paket saymayın. Paketleri Salon girecek. Gram yazacaksanız gr kutusuna yazın (ör. 2800). Kilo kutusuna gram yazmayın."
     }
   ]
 }

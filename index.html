@@ -100,7 +100,8 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 .qf{margin:0 0 8px;background:var(--card)}#src,#depo{margin-bottom:10px}#freq .chips{margin-bottom:6px}
 .lsub{list-style:none;font-size:13px;font-weight:600;color:var(--mute);margin:14px 0 0}
 .qn b{display:block;font-weight:600;line-height:1.2}.qn small{font-size:12px;color:var(--mute)}
-@media(max-width:400px){.qr .dg{gap:4px}}
+.qt.g .qh,.qt.g .qr{grid-template-columns:minmax(0,1fr) 70px 70px;gap:6px}.qt.g .qh span+span,.qt.g .qr .w2{grid-column:span 2}.qr input.gq{border-style:dashed}
+@media(max-width:400px){.qr .dg{gap:4px}.qt.g .qh,.qt.g .qr{grid-template-columns:minmax(0,1fr) 62px 62px}}
 </style>
     <div id="quick"></div>
 
@@ -200,7 +201,7 @@ textarea{resize:vertical}
 
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-16b';
+const BUILD='2026-12-16c';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -291,18 +292,20 @@ function lineHTML(l,i,n){const z=S.tab==='zay';
 
 function qtitle(){if(S.tab==='say')return `${S.dept} malzemeleri · ${depo()}`;if(S.tab==='ure')return `${S.dept} üretim listesi`;if(S.tab==='pak')return 'Yukarı gelen paketler';if(S.tab==='sip')return `${S.dept} sipariş listesi`;return `${src()} listesi`}
 function gkey(h){return `${S.dept}|${S.tab}|${S.tab==='ict'?src():''}|${h}`}
-function rowHTML([k,a,b],f,ek){const l=lineOf(k,f)||{};
- return `<div class="qr" data-k="${esc(k)}" data-s="${esc(norm(k+' '+a))}"><div class="qn"><b>${esc(a)}</b><small>${esc(k)} · ${esc(b)}${l.t&&(S.tab==='ure'||S.tab==='pak')?' · '+esc(l.t):''}</small></div><input inputmode="decimal" data-f="q" value="${esc(l.q||'')}" aria-label="${esc(a)}, ${S.tab==='ure'?'üretilen':S.tab==='say'?'sayılan':S.tab==='pak'?'gelen paket':'istenen'} ${esc(b)}">${ek?`<div class="dg">${DIST.map(([f,n])=>`<label>${n}<input inputmode="decimal" data-f="${f}" value="${esc(l[f]||'')}" aria-label="${esc(a)}, ${n} için"></label>`).join('')}</div>`:''}</div>`}
+function rowHTML([k,a,b],f,ek,g){const l=lineOf(k,f)||{},kg=b==='KG',gr=kg&&l.u==='GR',w=S.tab==='ure'?'üretilen':S.tab==='say'?'sayılan':S.tab==='pak'?'gelen paket':'istenen';
+ const inp=kg?`<input inputmode="decimal" data-f="q" placeholder="kg" value="${esc(gr?'':(l.q||''))}" aria-label="${esc(a)}, ${w} kilogram"><input class="gq" inputmode="decimal" data-f="gq" placeholder="gr" value="${esc(gr?(l.q||''):'')}" aria-label="${esc(a)}, ${w} gram">`
+  :`<input${g?' class="w2"':''} inputmode="decimal" data-f="q" value="${esc(l.q||'')}" aria-label="${esc(a)}, ${w} ${esc(b)}">`;
+ return `<div class="qr" data-k="${esc(k)}" data-s="${esc(norm(k+' '+a))}"><div class="qn"><b>${esc(a)}</b><small>${esc(k)} · ${esc(b)}${l.t&&(S.tab==='ure'||S.tab==='pak')?' · '+esc(l.t):''}</small></div>${inp}${ek?`<div class="dg">${DIST.map(([f,n])=>`<label>${n}<input inputmode="decimal" data-f="${f}" value="${esc(l[f]||'')}" aria-label="${esc(a)}, ${n} için"></label>`).join('')}</div>`:''}</div>`}
 function renderQuick(){const Q=quick(),box=$('#quick');
  if(!Q){box.innerHTML=(S.tab!=='zay'&&!LISTS)?'<p class="empty">Liste yükleniyor…</p>':'';return}
- const f=cur(),ek=S.tab==='ure'&&S.dept==='Ekmek',total=Q.reduce((s,g)=>s+g[1].length,0),fold=total>30;
- const head=`<div class="qh"><span>${S.tab==='ure'?'Ürün':S.tab==='pak'?'Paket':'Ürün / malzeme'}</span><span>${S.tab==='ure'?'Üretilen':S.tab==='say'?'Sayılan':S.tab==='pak'?'Gelen adet':'İstenen'}</span></div>`;
+ const f=cur(),ek=S.tab==='ure'&&S.dept==='Ekmek',total=Q.reduce((s,g)=>s+g[1].length,0),fold=total>30,gm=!ek&&Q.some(g=>g[1].some(r=>r[2]==='KG'));
+ const head=`<div class="qh"><span>${S.tab==='ure'?'Ürün':S.tab==='pak'?'Paket':'Ürün / malzeme'}</span><span>${S.tab==='ure'?'Üretilen':S.tab==='say'?'Sayılan':S.tab==='pak'?'Gelen adet':'İstenen'}${gm?' · kg ya da gr':''}</span></div>`;
  const groups=Q.map(([h,rows])=>{const n=rows.filter(r=>num((lineOf(r[0],f)||{}).q)).length;
-  const body=rows.map(r=>rowHTML(r,f,ek)).join('');
+  const body=rows.map(r=>rowHTML(r,f,ek,gm)).join('');
   if(!fold)return `<div class="qg"><p class="qgh">${esc(h)}</p>${body}</div>`;
   const open=n>0||openG.has(gkey(h))||!!qfilter;
   return `<details class="qg" data-h="${esc(h)}"${open?' open':''}><summary><span>${esc(h)}</span><small>${rows.length} kalem${n?` · <b>${n} dolu</b>`:''}</small></summary>${body}</details>`}).join('');
- box.innerHTML=`<p class="lab">${esc(qtitle())}</p>${total>12?`<input id="qf" class="qf" type="search" placeholder="Listede ara" value="${esc(qfilter)}" autocomplete="off" aria-label="Listede ara">`:''}<div class="qt${ek?' ek':''}">${head}${groups}</div>`;
+ box.innerHTML=`<p class="lab">${esc(qtitle())}</p>${total>12?`<input id="qf" class="qf" type="search" placeholder="Listede ara" value="${esc(qfilter)}" autocomplete="off" aria-label="Listede ara">`:''}<div class="qt${ek?' ek':''}${gm?' g':''}">${head}${groups}</div>`;
  if(qfilter)applyFilter()}
 function applyFilter(){const toks=norm(qfilter).split(/\s+/).filter(Boolean);
  document.querySelectorAll('#quick .qr').forEach(r=>{r.hidden=!!toks.length&&!toks.every(t=>r.dataset.s.includes(t))});
@@ -486,7 +489,10 @@ $('#quick').addEventListener('input',e=>{const el=e.target;
  if(el.id==='qf'){qfilter=el.value;applyFilter();return}
  const row=el.closest('[data-k]');if(!row)return;const f=cur(),k=row.dataset.k,meta=qflat().find(x=>x[0]===k);if(!meta)return;
  let l=lineOf(k,f);if(!l){if(!el.value.trim())return;if(!f.start)f.start=Date.now();l={k,a:meta[1],b:meta[2],u:meta[2],q:'',r:'',n:'',t:tstr(new Date()),ka:'',me:''};if(S.tab==='ict'){l.src=src();f.src=l.src}f.lines.push(l);const s=row.querySelector('small');if(s&&(S.tab==='ure'||S.tab==='pak'))s.textContent=`${k} · ${meta[2]} · ${l.t}`}
- l[el.dataset.f]=el.value;if(!String(l.q).trim()&&!DIST.some(([x])=>String(l[x]||'').trim()))f.lines.splice(f.lines.indexOf(l),1);
+ if(el.dataset.f==='gq'){l.u='GR';l.q=el.value;const o=row.querySelector('[data-f=q]');if(o&&el.value.trim())o.value=''}
+ else if(el.dataset.f==='q'&&l.b==='KG'&&row.querySelector('[data-f=gq]')){if(el.value.trim()||l.u!=='GR'){l.u='KG';l.q=el.value;const o=row.querySelector('[data-f=gq]');if(o&&el.value.trim())o.value=''}}
+ else l[el.dataset.f]=el.value;
+ if(!String(l.q).trim()&&!DIST.some(([x])=>String(l[x]||'').trim()))f.lines.splice(f.lines.indexOf(l),1);
  const g=row.closest('details');if(g){const n=[...g.querySelectorAll('.qr')].filter(r=>num((lineOf(r.dataset.k,f)||{}).q)).length,sm=g.querySelector('summary small'),tot=g.querySelectorAll('.qr').length;if(sm)sm.innerHTML=`${tot} kalem${n?` · <b>${n} dolu</b>`:''}`}
  if(S.tab==='ict')renderSrc();save();renderBar()});
 $('#quick').addEventListener('toggle',e=>{const g=e.target;if(g.tagName==='DETAILS'&&g.dataset.h){const k=gkey(g.dataset.h);if(g.open)openG.add(k);else openG.delete(k)}},true);
