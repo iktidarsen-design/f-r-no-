@@ -200,7 +200,7 @@ textarea{resize:vertical}
 
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-15a';
+const BUILD='2026-12-16b';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -220,13 +220,13 @@ const DEPO0={'Ekmek':'İconova Depo','Kalealtı':'Kalealtı Depo'};
 const FUNITS=['AD','KG','LT','PK','KOLİ'];
 const FROM={'Pastahane':['Ekmek','Mutfak','Bar','Ambalaj deposu','Merkez depo'],'Mutfak':['Ekmek','Pastahane','Bar','Ambalaj deposu','Merkez depo'],'Bar':['Pastahane','Ekmek','Mutfak','Ambalaj deposu','Merkez depo'],'Ekmek':['Pastahane','Mutfak','Bar','Ambalaj deposu','Merkez depo'],'Salon':['Pastahane','Ekmek','Mutfak','Bar','Ambalaj deposu','Merkez depo'],'Kalealtı':['Pastahane','Ekmek','Bar','Mutfak','Merkez depo','Ambalaj deposu']};
 const DIST=[['ka','Kalealtı','kalealti'],['me','Merkez','merkez'],['oz','Özmen Un','ozmenUn'],['hv','Hıvahan','hivahan']];
-const NOTES={Mutfak:'Sıra önemli: Tortellini Çiğ yazılmadan önce aynı gün Makarna Hamuru ve İç Harç yazılmış olmalı. Erişte paketleri bu forma yazılmaz.',Bar:'Hepsi porsiyon (bardak) adedidir, Limonata Özü litredir. Sıra: Limonata Özü, Limonata, Berry Lemonade. Ginger Shot ve Detoks bu forma yazılmaz.',Ekmek:'Üretim ana koda yazılır; Kalealtı, Merkez, Özmen Un ve Hıvahan\'a gidenleri alttaki kutulara yazın.',Pastahane:'Simit, talaş, scone, cookie, muffin, pavlova ve paketli atıştırmalıklarda parti (KG) kartı yazılır; adetler satışta düşer. Paketli atıştırmalıklarda yalnız üretilen KG yazılır; paketleri Salon yukarı gelince Paket sekmesinden adet olarak girer. Ara ürünleri yaptığınız gün yazın.'};
+const NOTES={Mutfak:'Sıra önemli: Tortellini Çiğ yazılmadan önce aynı gün Makarna Hamuru ve İç Harç yazılmış olmalı. Erişte ve granolada yalnız üretilen KG yazılır; paketleri Salon yukarı gelince Paket sekmesinden adet olarak girer.',Bar:'Hepsi porsiyon (bardak) adedidir, Limonata Özü litredir. Sıra: Limonata Özü, Limonata, Berry Lemonade. Ginger Shot ve Detoks bu forma yazılmaz.',Ekmek:'Üretim ana koda yazılır; Kalealtı, Merkez, Özmen Un ve Hıvahan\'a gidenleri alttaki kutulara yazın.',Pastahane:'Simit, talaş, scone, cookie, muffin, pavlova ve paketli atıştırmalıklarda parti (KG) kartı yazılır; adetler satışta düşer. Paketli atıştırmalıklarda yalnız üretilen KG yazılır; paketleri Salon yukarı gelince Paket sekmesinden adet olarak girer. Ara ürünleri yaptığınız gün yazın.'};
 const F={
  sip:{full:'Sipariş',pre:'SIP',acc:'#1d5bbf',hint:'Satın almaya gidecek malzemeleri yazın. Listede yoksa aşağıdan tüm ürünlerde arayın.',foot:'Teslim edilince Orion\'a fiş kesilir.'},
  ict:{full:'İç Talep',pre:'ICT',acc:'#0f7b6c',hint:'Başka bir bölümden ya da depodan istediklerinizi yazın. Önce nereden istediğinizi seçin.',foot:'Veren bölüm teslim edince Orion\'a transfer fişi kesilir.'},
  zay:{full:'Zayi',pre:'ZAY',acc:'#c2361f',hint:'Bozulan, yanan, düşen ve gün sonu kalanları yazın. Sinan Süme onaylamadan Orion\'a girilmez.',foot:'Sinan Süme onayı bekleniyor. Onaysız zayi Orion\'a girilmez.'},
  ure:{full:'Günlük üretim',pre:'URT',acc:'#986100',hint:'Her parti bitince tartıp yazın.',foot:'Gün sonunda Orion\'a üretim fişi olarak girilir.'},
- pak:{full:'Paketleme',pre:'PAK',acc:'#8a4b14',hint:'Pastahane\'den yukarı gelen paketleri sayın, her ürün için gelen paket adedini yazın. Kilo yazmayın, paketi açmayın.',foot:'Orion\'a paketleme fişi olarak girilir; paketin gramajı Orion\'daki reçeteden KG stoğundan düşer.'},
+ pak:{full:'Paketleme',pre:'PAK',acc:'#8a4b14',hint:'Pastahane ve Mutfak\'tan yukarı gelen paketleri sayın, her ürün için gelen paket adedini yazın. Kilo yazmayın, paketi açmayın.',foot:'Orion\'a paketleme fişi olarak girilir; paketin gramajı Orion\'daki reçeteden KG stoğundan düşer.'},
  say:{full:'Sayım',pre:'SAY',acc:'#6b3fa0',hint:'Önce depoyu seçin, saydığınız miktarı yazın. Sayılmayan kalemi boş bırakın; listede olmayanı aşağıdan arayın.',foot:'Şef ve muhasebe kontrolünden sonra Orion\'a sayım fişi girilir.'}};
 const REASONS=['Bozuldu','SKT geçti','Yandı','Düştü','Gün sonu','Diğer'];
 const FACT={GR:['KG',.001],ML:['LT',.001],CL:['LT',.01],CM:['MT',.01]};
@@ -372,7 +372,7 @@ function pdfDoc(){const f=cur(),fd=F[S.tab],d=new Date(f.start||Date.now()),ek=S
  const rows=L.map((l,i)=>{const c=FACT[l.u],q=fmt(num(l.q))+(c&&l.u!==l.b?`\n(${fmt(num(l.q)*c[1])} ${l.b})`:'');const b=[String(i+1),l.k,l.a,R(q),l.u];
   if(T==='say')return[...b,l.n||''];if(T==='sip')return[...b,'',l.n||''];if(T==='ict')return[String(i+1),l.src||'',l.k,l.a,R(q),l.u,'',l.n||''];if(T==='zay')return[...b,l.r,l.t||'',l.n||''];
   if(ek)return[...b,...DIST.map(([f])=>R(num(l[f])?fmt(num(l[f])):'')),l.n||''];return[...b,l.t||'',l.n||'']});
- const sig=T==='say'?['Sayan','Kontrol – muhasebe','Orion sayım fiş no']:T==='sip'?['Talep eden','Veren – Şahin','Orion fiş no']:T==='ict'?['Talep eden','Veren bölüm','Orion transfer fiş no']:T==='zay'?['Bölüm sorumlusu','Onay – Sinan Süme','Orion zayi fiş no']:T==='pak'?['Teslim alan – Salon','Teslim eden – Pastahane','Orion paketleme fiş no']:['Hazırlayan','Orion\'a giren / saat','Orion üretim fiş no'];
+ const sig=T==='say'?['Sayan','Kontrol – muhasebe','Orion sayım fiş no']:T==='sip'?['Talep eden','Veren – Şahin','Orion fiş no']:T==='ict'?['Talep eden','Veren bölüm','Orion transfer fiş no']:T==='zay'?['Bölüm sorumlusu','Onay – Sinan Süme','Orion zayi fiş no']:T==='pak'?['Teslim alan – Salon','Teslim eden – Pastahane / Mutfak','Orion paketleme fiş no']:['Hazırlayan','Orion\'a giren / saat','Orion üretim fiş no'];
  const meta=[['Form no',fno()],['Bölüm',S.dept],['Hazırlayan',S.name],['Tarih',dstr(d)+' '+tstr(d)]];if(hasShift())meta.push(['Vardiya',f.shift]);if(T==='say')meta.push(['Depo',depo()]);
  const phs=T==='zay'?(f.ph||[]).map(id=>PH[id]).filter(Boolean):[];
  const phBlock=phs.length?[{text:'Fotoğraflar',bold:true,margin:[0,16,0,6]},{table:{widths:['*','*'],body:(()=>{const b=[];for(let i=0;i<phs.length;i+=2)b.push([{image:phs[i],fit:[250,250]},phs[i+1]?{image:phs[i+1],fit:[250,250]}:{text:''}]);return b})()},layout:'noBorders'}]:[];
