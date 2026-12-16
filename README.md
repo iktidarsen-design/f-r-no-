@@ -8,4 +8,5 @@ Bu klasördeki dosyalar güncellenince uygulama bir sonraki açılışta yeni s�
 ## Ayarlar (`config.json`)
 - `duyurular`: formun üstünde çıkan duyurular (`id`, `baslik`, `metin`, isteğe bağlı `bitis` tarihi ve `bolumler` listesi).
 - `sheets`: Google Sheets kayıt adresi (kurulum: `google-sheets/KURULUM.md`). Boşken kayıt gönderilmez, telefonda bekletilir.
-- `personel`: bölüm bölüm personel adları. Formu açan kişi adını bu listeden seçer; listede yoksa yazar.
+- `personel`: bölüm bölüm personel adları (yalnız ilk ad). Formu açan kişi adını bu listeden seçer; listede yoksa yazar. Listeye yeni ad Sinan Süme onaylamadan eklenmez.
+- Ekranın sol üstünde "Sürüm … · Uygulama/Tarayıcı" yazar. APK ve tarayıcı aynı sayfayı açtığı için ikisinde de aynı sürüm görünmelidir.

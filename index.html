@@ -31,13 +31,13 @@ input,select,textarea{font-size:16px;border:1.5px solid var(--line);background:v
 <body data-tab="sip">
 <style>
 claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(--safe-area-inset-top,env(safe-area-inset-top,0px))) 14px 10px;border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
-.brand{font:700 25px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em;white-space:nowrap;flex:none}.brand span{color:var(--acc)}
+.brand{font:700 25px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em;white-space:nowrap;flex:none}.brand span{color:var(--acc)}.brand small{display:block;font:500 11px/1.3 system-ui,sans-serif;color:#8a7a6a;letter-spacing:0;margin-top:2px}
 .who{margin-left:auto;display:flex;align-items:center;gap:4px;font-size:14px;color:var(--mute)}
 .who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who #hist{color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:0 10px;min-height:34px;margin-right:4px}
 .who button{flex:none;border:0;background:none;color:var(--acc);font-weight:600;padding:0 4px;min-height:40px;cursor:pointer;font-size:14px}
 </style>
-<claude-header><div class="brand">FIRIN'O <span>Form</span></div><div class="who" id="who"></div></claude-header>
+<claude-header><div class="brand">FIRIN'O <span>Form</span><small id="ver"></small></div><div class="who" id="who"></div></claude-header>
 
 <style>
 #setup{padding-top:26px}#setup h1{font:700 36px/1.05 "Barlow Condensed",sans-serif;margin:0 0 4px}#setup .btn{width:100%;margin-top:20px}
@@ -241,6 +241,7 @@ const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlat
 const plug=n=>NATIVE?((CAP.Plugins&&CAP.Plugins[n])||(CAP.registerPlugin&&CAP.registerPlugin(n))):null;
 const KEY='firino-form-v1';
 const $=s=>document.querySelector(s);
+$('#ver').textContent='Sürüm '+BUILD+' · '+(NATIVE?'Uygulama':'Tarayıcı');
 const blank=()=>({lines:[],note:'',start:0,shift:'Sabah',src:'',depo:'',ph:[],sent:0,counted:''});
 let S={name:'',dept:'',tab:'sip',fd:{},rec:{sip:[],zay:[],ure:[],ict:[],say:[],pak:[]},freq:{},dis:[],nameOk:''};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.fd)S={...S,...v,rec:{...S.rec,...(v.rec||{})},freq:v.freq||{},dis:v.dis||[]}}catch(e){}
@@ -488,7 +489,7 @@ function similar(qs){const toks=[...new Set(norm(qs).split(/[^a-z0-9]+/).filter(
 function simHTML(list){return list.length?`<p class="lab" style="margin-top:0">Listede benzerleri var. Bunlardan biri mi?</p><div class="chips sug">${list.map(it=>`<button class="chip" data-sk="${esc(it.k)}">${esc(it.a)} <small style="opacity:.7">${esc(it.b)}</small></button>`).join('')}</div>`:''}
 
 function payload(){const f=cur(),d=new Date(f.start||Date.now());
- return{no:fno(),tur:F[S.tab].full,bolum:S.dept,hazirlayan:S.name,tarih:dstr(d)+' '+tstr(d),gonderim:new Date().toISOString(),vardiya:hasShift()?f.shift:'',depo:S.tab==='say'?depo():'',not:f.note.trim(),foto:(f.ph||[]).length,surum:BUILD,
+ return{no:fno(),tur:F[S.tab].full,bolum:S.dept,hazirlayan:S.name,tarih:dstr(d)+' '+tstr(d),gonderim:new Date().toISOString(),vardiya:hasShift()?f.shift:'',depo:S.tab==='say'?depo():'',not:f.note.trim(),foto:(f.ph||[]).length,surum:BUILD,cihaz:NATIVE?'Uygulama':'Tarayıcı',
   satirlar:filled().map(l=>{const c=FACT[l.u],q=num(l.q);return{kod:l.k,ad:l.a,miktar:q,birim:l.u,anaMiktar:c&&l.u!==l.b?Math.round(q*c[1]*1000)/1000:q,anaBirim:c&&l.u!==l.b?l.b:l.u,neden:l.r||'',saat:l.t||'',nereden:l.src||'',...Object.fromEntries(DIST.map(([f,,j])=>[j,num(l[f])||''])),not:(l.n||'').trim()}})}}
 let flushing=false;
 async function flush(){if(flushing||!CFG.sheets||!navigator.onLine)return;let q=lsGet(QKEY,[]);if(!q.length)return;flushing=true;

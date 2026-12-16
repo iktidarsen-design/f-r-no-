@@ -40,6 +40,9 @@ function doPost(e) {
       const ilk = sh.getLastRow() + 1;
       sh.getRange(ilk, 1, satirlar.length, BASLIK.length).setValues(satirlar);
       if (p.tur === 'Zayi') sh.getRange(ilk, BASLIK.indexOf('Durum') + 1, satirlar.length, 1).setDataValidation(onayKurali());
+      // Hangi sürümle ve nereden (Uygulama/Tarayıcı) gönderildi: "Sürüm" başlığı varsa yazılır
+      const bas = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], sc = bas.indexOf('Sürüm');
+      if (sc >= 0) sh.getRange(ilk, sc + 1, satirlar.length, 1).setValue((p.surum || '?') + ' · ' + (p.cihaz || 'eski sürüm'));
     }
 
     // Listede olmayan (kodsuz) kalemler
@@ -110,7 +113,7 @@ function onayKurali() {
   return SpreadsheetApp.newDataValidation().requireValueInList(ONAY_SECENEK, true).setAllowInvalid(true).build();
 }
 
-/** Bir kez çalıştırın: Durum sütununa açılır liste ve sonuna "Onay tarihi" başlığı eklenir.
+/** Bir kez çalıştırın: Durum sütununa açılır liste, sonuna "Onay tarihi" ve "Sürüm" başlıkları eklenir.
  *  Var olan satırların yazısı değişmez; sadece Durum hücresine seçim listesi gelir. */
 function onayKur() {
   const sh = sayfa(SpreadsheetApp.getActiveSpreadsheet(), SAYFA, BASLIK);
@@ -121,6 +124,13 @@ function onayKur() {
     const bos = bas.indexOf('', d + 1);           // Durum'dan sonraki ilk boş başlık
     const c = bos < 0 ? bas.length + 1 : bos + 1;
     sh.getRange(1, c).setValue('Onay tarihi').setFontWeight('bold').setBackground('#f1e7dc');
+  }
+  {
+    const b2 = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0];
+    if (b2.indexOf('Sürüm') < 0) {
+      const t = b2.indexOf('Onay tarihi'), bos = b2.indexOf('', t + 1);
+      sh.getRange(1, bos < 0 ? b2.length + 1 : bos + 1).setValue('Sürüm').setFontWeight('bold').setBackground('#f1e7dc');
+    }
   }
   // Sadece zayi satırlarına liste konur
   const son = sh.getLastRow();
@@ -147,7 +157,7 @@ function onEdit(e) {
 
 /* ---------- Akşam özeti e-postası ---------- */
 // Özet kime gidecek: Sinan onaylayınca yazılır. Boşken e-posta GÖNDERİLMEZ.
-const OZET_ALICI = '';
+const OZET_ALICI = 'sinansume@firinobakery.com';
 const OZET_SAAT = 21;
 // Her gün gelmesi beklenen formlar (tür → bölümler)
 const BEKLENEN = { 'Günlük üretim': ['Pastahane', 'Mutfak', 'Ekmek'] };
