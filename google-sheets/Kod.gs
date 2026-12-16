@@ -65,10 +65,6 @@ function doPost(e) {
   }
 }
 
-function doGet() {
-  return yanit({ ok: true, mesaj: "FIRIN'O form kaydı çalışıyor." });
-}
-
 function sayfa(ss, ad, baslik) {
   let sh = ss.getSheetByName(ad);
   if (!sh) {
@@ -244,4 +240,158 @@ function ozetiDene() {
 function ozetiKur() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'aksamOzeti').forEach(t => ScriptApp.deleteTrigger(t));
   ScriptApp.newTrigger('aksamOzeti').timeBased().everyDays(1).atHour(OZET_SAAT).create();
+}
+
+/* ---------- Yönetici paneli (yalnız Sinan Süme) ----------
+ * Ayrı bir dağıtımla açılır: Yürüten "Web uygulamasına erişen kullanıcı", Erişim "Google hesabı olan herkes".
+ * Google, sayfayı açan hesabı kendisi doğrular; aşağıdaki iki adres dışındaki herkes geri çevrilir.
+ * Formun kullandığı eski dağıtım (Herkes) bu sayfayı açmaz: orada açan kişinin hesabı görünmez, o yüzden reddedilir. */
+const PANEL_IZINLI = ['iktidar.sen@gmail.com', 'sinansume@firinobakery.com'];
+const FORM_ADRES = 'https://iktidarsen-design.github.io/f-r-no-/';
+const YONETIM = 'Yönetim';
+
+function yetki_() {
+  const a = String(Session.getActiveUser().getEmail() || '').toLowerCase();
+  const e = String(Session.getEffectiveUser().getEmail() || '').toLowerCase();
+  if (!a || a !== e || PANEL_IZINLI.indexOf(a) < 0) throw new Error('Bu panele giriş izniniz yok.');
+  return a;
+}
+
+function doGet() {
+  try { yetki_(); } catch (err) {
+    // Formun kullandığı genel adres de buraya düşer: orada yalnızca "çalışıyor" bilgisi görünür.
+    return HtmlService.createHtmlOutput('<p style="font:18px system-ui;padding:24px">FIRIN\'O form kaydı çalışıyor. Bu sayfaya giriş izniniz yok.</p>').setTitle("FIRIN'O");
+  }
+  return HtmlService.createHtmlOutputFromFile('Panel').setTitle("FIRIN'O Yönetim")
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function bugunStr_() { return Utilities.formatDate(new Date(), Session.getScriptTimeZone(), 'dd.MM.yyyy'); }
+function trKucuk_(s) { return String(s || '').trim().toLocaleLowerCase('tr-TR').replace(/\s+/g, ' '); }
+function yazi_(v) { return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'dd.MM.yyyy HH:mm') : String(v === null || v === undefined ? '' : v); }
+
+function personel_() {
+  try {
+    const r = UrlFetchApp.fetch(FORM_ADRES + 'config.json?t=' + Date.now(), { muteHttpExceptions: true });
+    return (JSON.parse(r.getContentText()).personel) || {};
+  } catch (e) { return null; }
+}
+
+function yonetimSayfa_(ss) {
+  return sayfa(ss, YONETIM, ['Tarih', 'Bölüm', 'Ad', 'Karar', 'Karar veren']);
+}
+
+/** Panelin gösterdiği her şey tek seferde. */
+function panelVerisi() {
+  const kim = yetki_();
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const v = ss.getSheetByName(SAYFA).getDataRange().getValues();
+  const bas = v[0], ix = n => bas.indexOf(n), R = v.slice(1);
+  const G = ix('Gönderim'), NO = ix('Form no'), TUR = ix('Tür'), BOL = ix('Bölüm'), HAZ = ix('Hazırlayan'), FT = ix('Form tarihi'),
+    KOD = ix('Kod'), AD = ix('Ad'), MIK = ix('Miktar'), BIR = ix('Birim'), NED = ix('Zayi nedeni'), SN = ix('Satır notu'),
+    GN = ix('Genel not'), DUR = ix('Durum'), SUR = ix('Sürüm');
+  const tarih = bugunStr_();
+  const hafta = Date.now() - 7 * 864e5, ay = Date.now() - 30 * 864e5;
+  const zaman = r => (r[G] instanceof Date ? r[G] : new Date(r[G])).getTime() || 0;
+
+  // 1) Onay bekleyen zayiler
+  const zf = {};
+  R.forEach(r => {
+    if (r[TUR] !== 'Zayi' || String(r[DUR]) !== 'Onay bekliyor') return;
+    const f = zf[r[NO]] = zf[r[NO]] || { no: r[NO], bolum: r[BOL], kim: r[HAZ], tarih: yazi_(r[FT]), not: String(r[GN] || ''), t: zaman(r), satir: [] };
+    f.satir.push({ ad: String(r[AD]), mik: yazi_(r[MIK]), bir: String(r[BIR]), ned: String(r[NED] || ''), not: String(r[SN] || '') });
+  });
+  const zayi = Object.keys(zf).map(k => zf[k]).sort((a, b) => b.t - a.t).slice(0, 80);
+
+  // 2) Bugünün formları
+  const gelen = {};
+  R.filter(r => gun(r[G]) === tarih).forEach(r => {
+    const k = r[BOL] + '|' + r[TUR];
+    (gelen[k] = gelen[k] || { bolum: r[BOL], tur: r[TUR], kim: {}, form: {} });
+    gelen[k].kim[r[HAZ]] = 1; gelen[k].form[r[NO]] = 1;
+  });
+  const bugun = Object.keys(gelen).map(k => ({ bolum: gelen[k].bolum, tur: gelen[k].tur, form: Object.keys(gelen[k].form).length, kim: Object.keys(gelen[k].kim).join(', ') }));
+  const gelmeyen = [];
+  Object.keys(BEKLENEN).forEach(t => BEKLENEN[t].forEach(b => { if (!gelen[b + '|' + t]) gelmeyen.push(b + ' ' + t.toLocaleLowerCase('tr-TR')); }));
+
+  // 3) Şüpheli miktarlar (son 7 gün) ve elle yazılanlar
+  const sayi = x => { const n = parseFloat(String(x).replace(',', '.')); return isFinite(n) ? n : 0; };
+  const supheli = R.filter(r => zaman(r) >= hafta && (r[BIR] === 'KG' || r[BIR] === 'LT') && sayi(r[MIK]) >= (r[TUR] === 'Sipariş' ? 1000 : 100))
+    .map(r => ({ tarih: yazi_(r[FT]), bolum: r[BOL], kim: r[HAZ], ad: String(r[AD]), mik: yazi_(r[MIK]) + ' ' + r[BIR], no: r[NO] })).reverse().slice(0, 40);
+  let kodsuz = [];
+  const ek = ss.getSheetByName(EKSIK);
+  if (ek && ek.getLastRow() > 1) {
+    kodsuz = ek.getRange(2, 1, ek.getLastRow() - 1, 9).getValues().filter(r => !String(r[8] || '').trim())
+      .map(r => ({ tarih: yazi_(r[0]), bolum: r[3], kim: r[4], ad: String(r[5]), mik: yazi_(r[6]) + ' ' + r[7] })).reverse().slice(0, 40);
+  }
+
+  // 4) Listede olmayan isimler (son 30 gün, karar verilmemiş)
+  const P = personel_();
+  let isimler = null;
+  if (P) {
+    const karar = {};
+    const ys = ss.getSheetByName(YONETIM);
+    if (ys && ys.getLastRow() > 1) ys.getRange(2, 1, ys.getLastRow() - 1, 4).getValues().forEach(r => { karar[r[1] + '|' + trKucuk_(r[2])] = r[3]; });
+    const gor = {};
+    R.filter(r => zaman(r) >= ay).forEach(r => {
+      const b = r[BOL], ad = String(r[HAZ] || '').trim(); if (!ad) return;
+      const liste = (P[b] || []).map(trKucuk_);
+      const k = b + '|' + trKucuk_(ad);
+      if (liste.indexOf(trKucuk_(ad)) >= 0 || karar[k] || gor[k]) return;
+      gor[k] = { bolum: b, ad: ad, son: yazi_(r[G]) };
+    });
+    isimler = Object.keys(gor).map(k => gor[k]);
+  }
+
+  // 5) Eski sürümde kalan telefonlar (son 7 gün)
+  let eski = [];
+  if (SUR >= 0) {
+    const son = {};
+    R.filter(r => zaman(r) >= hafta && String(r[SUR] || '')).forEach(r => { son[r[BOL] + '|' + r[HAZ]] = { bolum: r[BOL], kim: r[HAZ], surum: String(r[SUR]), t: yazi_(r[G]) }; });
+    const yeni = Object.keys(son).map(k => son[k].surum.split(' · ')[0]).filter(s => /^\d{4}-/.test(s)).sort().pop() || '';
+    eski = Object.keys(son).map(k => son[k]).filter(x => x.surum.split(' · ')[0] !== yeni);
+    eski.yeni = yeni;
+  }
+
+  return { kim: kim, tarih: tarih, zayi: zayi, bugun: bugun, gelmeyen: gelmeyen, supheli: supheli, kodsuz: kodsuz,
+    isimler: isimler, eski: eski, yeniSurum: (eski && eski.yeni) || '', surumVar: SUR >= 0,
+    ozet: ozetMetni(v, tarih), alici: OZET_ALICI };
+}
+
+/** Bir zayi formunun tüm bekleyen satırlarını onaylar ya da reddeder. */
+function zayiKarar(no, karar) {
+  const kim = yetki_();
+  if (['Onaylandı', 'Reddedildi'].indexOf(karar) < 0) throw new Error('Geçersiz karar');
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SAYFA);
+    const v = sh.getDataRange().getValues(), bas = v[0];
+    const NO = bas.indexOf('Form no'), TUR = bas.indexOf('Tür'), DUR = bas.indexOf('Durum'), OT = bas.indexOf('Onay tarihi');
+    let n = 0;
+    for (let i = 1; i < v.length; i++) {
+      if (v[i][NO] !== no || v[i][TUR] !== 'Zayi' || String(v[i][DUR]) !== 'Onay bekliyor') continue;
+      sh.getRange(i + 1, DUR + 1).setValue(karar);
+      if (OT >= 0) sh.getRange(i + 1, OT + 1).setValue(new Date());
+      n++;
+    }
+    return { no: no, karar: karar, satir: n, kim: kim };
+  } finally { lock.releaseLock(); }
+}
+
+/** Listede olmayan bir isim için kararı Yönetim sayfasına yazar. Forma ekleme ayrıca yapılır. */
+function isimKarar(bolum, ad, karar) {
+  const kim = yetki_();
+  if (['Onaylandı', 'Reddedildi'].indexOf(karar) < 0) throw new Error('Geçersiz karar');
+  const sh = yonetimSayfa_(SpreadsheetApp.getActiveSpreadsheet());
+  sh.appendRow([new Date(), String(bolum), String(ad).trim(), karar, kim]);
+  return { bolum: bolum, ad: ad, karar: karar };
+}
+
+/** Bugünün özetini hemen OZET_ALICI adresine gönderir (paneli açan hesaptan). */
+function ozetiSimdiGonder() {
+  yetki_();
+  if (!OZET_ALICI) throw new Error('Özet adresi boş');
+  const ss = SpreadsheetApp.getActiveSpreadsheet(), tarih = bugunStr_();
+  MailApp.sendEmail(OZET_ALICI, "FIRIN'O form özeti · " + tarih, ozetMetni(ss.getSheetByName(SAYFA).getDataRange().getValues(), tarih) + '\n\nTablo: ' + ss.getUrl());
+  return OZET_ALICI;
 }
