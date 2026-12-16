@@ -17,3 +17,14 @@
 
 ## Kodu değiştirirseniz
 Dağıt → Dağıtımları yönet → kalem simgesi → Sürüm: **Yeni sürüm** → Dağıt. (URL aynı kalır.)
+
+## 17.12.2026 eklemeleri (bir kez yapılır)
+1. Tablo › **Uzantılar → Apps Script** › kodu silip yeni `Kod.gs`'yi yapıştırın › **Kaydet**.
+2. Üstteki işlev listesinden **onayKur**'u seçip **Çalıştır**. Zayi satırlarının Durum hücresine Onay bekliyor / Onaylandı / Reddedildi listesi gelir, yanına **Onay tarihi** sütunu açılır. Var olan yazılar değişmez.
+3. **Dağıt → Dağıtımları yönet → kalem → Yeni sürüm → Dağıt** (adres aynı kalır).
+4. Akşam özeti (isteğe bağlı): koddaki `OZET_ALICI` satırına e-posta adresini yazın, **Kaydet**. Önce **ozetiDene**'yi çalıştırıp Günlük ekranında metni görün. Uygunsa **ozetiKur**'u bir kez çalıştırın: her akşam 21:00'de özet gelir. `OZET_ALICI` boşken hiçbir e-posta gitmez.
+
+### Ne değişti
+- Aynı form numarası **başka bir günden** gelirse eski satırlar artık silinmez. Aynı gün gelirse (düzeltme) eskisi yenisiyle değişir.
+- Aynı form tekrar gönderilince **Eksik Kodlar**'a aynı kalem ikinci kez yazılmaz.
+- Durum "Onaylandı" ya da "Reddedildi" yapılınca **Onay tarihi** kendiliğinden yazılır.

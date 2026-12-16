@@ -34,5 +34,35 @@
       "bitis": "2027-01-15",
       "metin": "Erişte ve granolada Üretim sekmesine sadece ürettiğiniz kiloyu yazın, paket saymayın. Paketleri Salon girecek. Gram yazacaksanız gr kutusuna yazın (ör. 2800). Kilo kutusuna gram yazmayın."
     }
-  ]
+  ],
+  "personel": {
+    "Pastahane": [
+      "Barış",
+      "Onur Yıldız",
+      "Seda Yılmaz",
+      "Ahmet Özsoylucu",
+      "Rıdvan"
+    ],
+    "Mutfak": [
+      "Yunus",
+      "Mikail",
+      "Fahri Körşen",
+      "Tarık Akdağ"
+    ],
+    "Bar": [
+      "Özgür Ünal"
+    ],
+    "Ekmek": [
+      "Seydi Parlakyıldız"
+    ],
+    "Salon": [
+      "Özgür Ünal",
+      "Erkan Kök"
+    ],
+    "Kalealtı": [
+      "Dilara",
+      "Ahmet Paçacı"
+    ],
+    "HK (Temizlik)": []
+  }
 }
