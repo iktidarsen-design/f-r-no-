@@ -2,10 +2,17 @@
  "sheets": "https://script.google.com/macros/s/AKfycbxK2JY7fUblub2peiJMJ5zPQSuHRD1dqoPqWj_MEkcm0yDT0yOepar1s6jxVSwivlYE/exec",
  "duyurular": [
   {
-   "id": "2026-12-11-yenilikler",
+   "id": "2026-12-17-yenilikler",
    "baslik": "Formda yenilikler",
-   "metin": "Sayım sekmesi eklendi. Zayiye fotoğraf ekleyebilirsiniz. Gönderdiğiniz formlar üstteki Geçmiş düğmesinde. Listede olmayan malzeme için 'Listede yok, elle yaz' düğmesini kullanın.",
-   "bitis": "2026-12-25"
+   "metin": "Adınızı artık listeden seçiyorsunuz. Son siparişinizi ya da iç talebinizi tek dokunuşla tekrar doldurabilirsiniz; miktarları kontrol edin. Zayi yoksa 'Bugün zayi yok' düğmesine basın.",
+   "bitis": "2026-12-28"
+  },
+  {
+   "id": "2026-12-17-ekmek",
+   "baslik": "Ekmek dağıtımı",
+   "metin": "Mutfak ve Kurumsal kutuları eklendi. Müşterilere ayrılan ekmekleri genel nota değil, ürünün altındaki Kurumsal kutusuna yazın.",
+   "bitis": "2026-12-28",
+   "bolumler": ["Ekmek"]
   },
   {
    "id": "2026-12-16-paket-salon",
@@ -57,11 +64,13 @@
   ],
   "Salon": [
    "Özgür",
-   "Erkan"
+   "Erkan",
+   "Eda"
   ],
   "Kalealtı": [
    "Dilara",
-   "Ahmet P."
+   "Ahmet P.",
+   "İlker"
   ],
   "HK (Temizlik)": []
  },
