@@ -4,7 +4,7 @@
   {
    "id": "2026-12-17-yenilikler",
    "baslik": "Formda yenilikler",
-   "metin": "Adınızı artık listeden seçiyorsunuz. Son siparişinizi ya da iç talebinizi tek dokunuşla tekrar doldurabilirsiniz; miktarları kontrol edin. Zayi yoksa 'Bugün zayi yok' düğmesine basın.",
+   "metin": "Adınızı artık listeden seçiyorsunuz. Siparişinizin onaylanıp alındığını Sipariş sekmesindeki Siparişlerim düğmesinden görürsünüz. Son siparişinizi ya da iç talebinizi tek dokunuşla tekrar doldurabilirsiniz; miktarları kontrol edin. Zayi yoksa 'Bugün zayi yok' düğmesine basın.",
    "bitis": "2026-12-28"
   },
   {
@@ -76,5 +76,6 @@
  },
  "yonetim": "https://script.google.com/macros/s/AKfycbzLMFsqjA6z_a0sxRgXeZZBn45CufFc7tGnpp16329nxg1EX4LUFOzXnwo73LjOEgBM/exec",
  "muhasebe": "https://script.google.com/macros/s/AKfycbwfcVpf3cNO8N2MIbSbQ3AafU1xCrlS2VDxIJ3h_ekuO-xarfE7DtdYPzE1tFEBFOiZ/exec",
- "siparis": "https://script.google.com/macros/s/AKfycbwfcVpf3cNO8N2MIbSbQ3AafU1xCrlS2VDxIJ3h_ekuO-xarfE7DtdYPzE1tFEBFOiZ/exec?sayfa=siparis"
+ "siparis": "https://script.google.com/macros/s/AKfycbwfcVpf3cNO8N2MIbSbQ3AafU1xCrlS2VDxIJ3h_ekuO-xarfE7DtdYPzE1tFEBFOiZ/exec?sayfa=siparis",
+ "durum": "https://script.google.com/macros/s/AKfycbxZh5wHwUZoTYbvCfOnRZarvdrWxTp6q12w4BRNOY0miwtCLcMxo4W3nKfFQ96vZI0U/exec"
 }
