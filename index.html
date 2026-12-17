@@ -53,6 +53,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
   <button class="btn pri" id="go">Devam</button>
   <p class="small" id="yon" hidden style="text-align:center;margin-top:28px"><a href="#" id="yonl" style="color:var(--mute)">Yönetim (yalnız Sinan Süme)</a></p>
   <p class="small" id="muh" hidden style="text-align:center;margin-top:14px"><a href="#" id="muhl" style="color:var(--mute)">Muhasebe (Sinan Süme ve Şahin Deveci)</a></p>
+  <p class="small" id="sipy" hidden style="text-align:center;margin-top:14px"><a href="#" id="sipl" style="color:var(--mute)">Sipariş takip (Sinan Süme ve Şahin Deveci)</a></p>
 </section>
 
 <style>
@@ -87,6 +88,9 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
     <div class="slip-h"><h2 id="ttl">Sipariş</h2><div class="fno" id="fno"></div></div>
     <p class="hint" id="hint"></p>
     <div class="chips" id="shift" hidden></div>
+    <div id="sipek" hidden><div class="chips" id="acil"></div>
+      <label class="lab" for="teslim">İstenen teslim günü <span style="font-weight:400">(isteğe bağlı)</span></label>
+      <input type="date" id="teslim" style="width:100%"></div>
     <div class="chips" id="src" hidden></div>
     <div class="chips" id="depo" hidden></div>
     <div id="freq"></div>
@@ -208,7 +212,7 @@ textarea{resize:vertical}
 
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-17f';
+const BUILD='2026-12-17g';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -254,6 +258,8 @@ const ABL={'Pastahane':"Pastahane'den",'Ekmek':"Ekmek'ten",'Mutfak':"Mutfak'tan"
 const num=v=>{const x=parseFloat(String(v??'').replace(/\s/g,'').replace(',','.'));return isFinite(x)&&x>0?x:0};
 const fmt=x=>(Math.round(x*1000)/1000).toLocaleString('tr-TR',{maximumFractionDigits:3});
 const pad=n=>String(n).padStart(2,'0');
+const tdstr=v=>{const m=String(v||'').match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}.${m[2]}.${m[1]}`:''};
+const sipEtiket=f=>S.tab!=='sip'?'':(f.acil==='Acil'?'[ACİL] ':'')+(f.teslim?`[Teslim: ${tdstr(f.teslim)}] `:'');
 const dstr=d=>`${pad(d.getDate())}.${pad(d.getMonth()+1)}.${d.getFullYear()}`;
 const tstr=d=>`${pad(d.getHours())}:${pad(d.getMinutes())}`;
 const tabs=()=>TABS[S.dept]||['sip','zay','ure'];
@@ -280,6 +286,8 @@ function bySrc(L){const m=new Map();for(const l of L){const k=l.src||'-';if(!m.h
 function msgText(){const f=cur(),fd=F[S.tab],d=new Date(f.start||Date.now()),L=filled();
  let t=`*FIRIN'O · ${fd.full}*\nNo: ${fno()}\nBölüm: ${S.dept}\nHazırlayan: ${S.name}\nTarih: ${dstr(d)} ${tstr(d)}`;
  if(hasShift())t+=`\nVardiya: ${f.shift}`;
+ if(S.tab==='sip'&&f.acil==='Acil')t+=`\n*⚠ ACİL*`;
+ if(S.tab==='sip'&&f.teslim)t+=`\nİstenen teslim: ${tdstr(f.teslim)}`;
  if(S.tab==='say')t+=`\nDepo: ${depo()}`;
  const one=(l,i)=>{let s=`${i}. ${l.k} · ${l.a} — *${qtxt(l)}*`;
   if(S.tab==='zay')s+=` · ${l.r}`;
@@ -354,6 +362,7 @@ function render(){const set=!S.name||!S.dept||editing;$('#setup').hidden=!set;$(
  const f=cur(),Q=quick();$('#ttl').textContent=F[S.tab].full;
  $('#hint').textContent=F[S.tab].hint+(S.tab==='ure'&&NOTES[S.dept]?' '+NOTES[S.dept]:'');
  $('#shift').hidden=!hasShift();if(hasShift())$('#shift').innerHTML=['Sabah','Akşam'].map(v=>`<button class="chip${f.shift===v?' on':''}" data-s="${v}">${v} vardiyası</button>`).join('');
+ $('#sipek').hidden=S.tab!=='sip';if(S.tab==='sip'){$('#acil').innerHTML=['Normal','Acil'].map(v=>`<button class="chip${(f.acil||'Normal')===v?' on':''}" data-ac="${v}">${v==='Acil'?'⚠ Acil':'Normal'}</button>`).join('');$('#teslim').value=f.teslim||''}
  renderSrc();renderDepo();renderFreq();renderAnn();renderQuick();renderPhotos();
  const qc=new Set(qflat().map(x=>x[0]));
  $('.srch').hidden=S.tab==='ict';
@@ -387,7 +396,7 @@ function pdfDoc(){const f=cur(),fd=F[S.tab],d=new Date(f.start||Date.now()),ek=S
   if(T==='say')return[...b,l.n||''];if(T==='sip')return[...b,'',l.n||''];if(T==='ict')return[String(i+1),l.src||'',l.k,l.a,R(q),l.u,'',l.n||''];if(T==='zay')return[...b,l.r,l.t||'',l.n||''];
   if(ek)return[...b,...DIST.map(([f])=>R(num(l[f])?fmt(num(l[f])):'')),l.n||''];return[...b,l.t||'',l.n||'']});
  const sig=T==='say'?['Sayan','Kontrol – muhasebe','Orion sayım fiş no']:T==='sip'?['Talep eden','Veren – Şahin','Orion fiş no']:T==='ict'?['Talep eden','Veren bölüm','Orion transfer fiş no']:T==='zay'?['Bölüm sorumlusu','Onay – Sinan Süme','Orion zayi fiş no']:T==='pak'?['Teslim alan – Salon','Teslim eden – Pastahane / Mutfak','Orion paketleme fiş no']:['Hazırlayan','Orion\'a giren / saat','Orion üretim fiş no'];
- const meta=[['Form no',fno()],['Bölüm',S.dept],['Hazırlayan',S.name],['Tarih',dstr(d)+' '+tstr(d)]];if(hasShift())meta.push(['Vardiya',f.shift]);if(T==='say')meta.push(['Depo',depo()]);
+ const meta=[['Form no',fno()],['Bölüm',S.dept],['Hazırlayan',S.name],['Tarih',dstr(d)+' '+tstr(d)]];if(hasShift())meta.push(['Vardiya',f.shift]);if(T==='sip'&&f.acil==='Acil')meta.push(['Aciliyet','ACİL']);if(T==='sip'&&f.teslim)meta.push(['İstenen teslim',tdstr(f.teslim)]);if(T==='say')meta.push(['Depo',depo()]);
  const phs=T==='zay'?(f.ph||[]).map(id=>PH[id]).filter(Boolean):[];
  const phBlock=phs.length?[{text:'Fotoğraflar',bold:true,margin:[0,16,0,6]},{table:{widths:['*','*'],body:(()=>{const b=[];for(let i=0;i<phs.length;i+=2)b.push([{image:phs[i],fit:[250,250]},phs[i+1]?{image:phs[i+1],fit:[250,250]}:{text:''}]);return b})()},layout:'noBorders'}]:[];
  return{pageSize:'A4',pageMargins:[36,40,36,46],info:{title:`FIRIN'O ${fd.full} ${fno()}`},defaultStyle:{fontSize:9.5},
@@ -491,7 +500,7 @@ function similar(qs){const toks=[...new Set(norm(qs).split(/[^a-z0-9]+/).filter(
 function simHTML(list){return list.length?`<p class="lab" style="margin-top:0">Listede benzerleri var. Bunlardan biri mi?</p><div class="chips sug">${list.map(it=>`<button class="chip" data-sk="${esc(it.k)}">${esc(it.a)} <small style="opacity:.7">${esc(it.b)}</small></button>`).join('')}</div>`:''}
 
 function payload(){const f=cur(),d=new Date(f.start||Date.now());
- return{no:fno(),tur:F[S.tab].full,bolum:S.dept,hazirlayan:S.name,tarih:dstr(d)+' '+tstr(d),gonderim:new Date().toISOString(),vardiya:hasShift()?f.shift:'',depo:S.tab==='say'?depo():'',not:f.note.trim(),foto:(f.ph||[]).length,surum:BUILD,cihaz:NATIVE?'Uygulama':'Tarayıcı',
+ return{no:fno(),tur:F[S.tab].full,bolum:S.dept,hazirlayan:S.name,tarih:dstr(d)+' '+tstr(d),gonderim:new Date().toISOString(),vardiya:hasShift()?f.shift:'',depo:S.tab==='say'?depo():'',not:sipEtiket(f)+f.note.trim(),foto:(f.ph||[]).length,surum:BUILD,cihaz:NATIVE?'Uygulama':'Tarayıcı',
   satirlar:filled().map(l=>{const c=FACT[l.u],q=num(l.q);return{kod:l.k,ad:l.a,miktar:q,birim:l.u,anaMiktar:c&&l.u!==l.b?Math.round(q*c[1]*1000)/1000:q,anaBirim:c&&l.u!==l.b?l.b:l.u,neden:l.r||'',saat:l.t||'',nereden:l.src||'',...Object.fromEntries(DIST.map(([f,,j])=>[j,num(l[f])||''])),not:(l.n||'').trim()}})}}
 let flushing=false;
 async function flush(){if(flushing||!CFG.sheets||!navigator.onLine)return;let q=lsGet(QKEY,[]);if(!q.length)return;flushing=true;
@@ -519,6 +528,8 @@ $('#go').addEventListener('click',()=>{const n=$('#nm').value.trim(),d=pick||S.d
 $('#nm').addEventListener('input',()=>{if(!$('#setup').hidden){const cn=norm($('#nm').value.trim());$('#names').querySelectorAll('[data-n]').forEach(c=>c.classList.toggle('on',norm(c.dataset.n)===cn))}});
 $('#who').addEventListener('click',e=>{if(e.target.id==='chg'){editing=true;pick=S.dept;$('#nm').value=S.name;render()}});
 document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==S.tab){S.tab=b.dataset.t;qfilter='';$('#q').value='';save();render();scrollTo({top:0})}});
+$('#acil').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){cur().acil=b.dataset.ac;save();render()}});
+$('#teslim').addEventListener('change',e=>{cur().teslim=e.target.value;save();renderBar()});
 $('#shift').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){cur().shift=b.dataset.s;save();render()}});
 $('#src').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(b){cur().src=b.dataset.src;qfilter='';save();render()}});
 $('#q').addEventListener('input',renderRes);
@@ -581,7 +592,7 @@ fetch('lists.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new
  .catch(()=>{$('#quick').innerHTML='<p class="empty">Bölüm listesi yüklenemedi. Sayfayı yenileyin.</p>'});
 fetch('items.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{for(const it of a){it.s=norm(it.k+' '+it.a+' '+(it.g||''));byCode.set(it.k,it)}items=a;render()})
  .catch(()=>{$('#q').placeholder='Liste yüklenemedi';$('#res').innerHTML='<p class="empty">Malzeme listesi yüklenemedi. Sayfayı yenileyin.</p>'});
-fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};flush();checkName();yonGoster();muhGoster();render()}}).catch(()=>{});
+fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};flush();checkName();yonGoster();muhGoster();sipGoster();render()}}).catch(()=>{});
 /* Yönetici paneli: ayrı Google adresi; yalnız Sinan Süme'nin iki hesabıyla açılır (kontrol Google tarafında).
    Uygulamada telefonun tarayıcısında açılır, çünkü Google girişi uygulama penceresinde çalışmaz. */
 function yonGoster(){const u=String(CFG.yonetim||'');$('#yon').hidden=!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)}
@@ -591,6 +602,11 @@ $('#yonl').addEventListener('click',e=>{e.preventDefault();const u=CFG.yonetim;i
 /* Muhasebe ekranı: ayrı Google adresi; yalnız Sinan Süme ve Şahin Deveci açabilir (kontrol Google tarafında). */
 function muhGoster(){const u=String(CFG.muhasebe||'');$('#muh').hidden=!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)}
 $('#muhl').addEventListener('click',e=>{e.preventDefault();const u=CFG.muhasebe;if($('#muh').hidden||!u)return;
+ if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}
+ window.open(u,'_blank','noopener')});
+/* Sipariş takip: Muhasebe uygulamasının ikinci ekranı; Sinan Süme onaylar, Şahin Deveci alır. */
+function sipGoster(){const u=String(CFG.siparis||'');$('#sipy').hidden=!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?sayfa=siparis$/.test(u)}
+$('#sipl').addEventListener('click',e=>{e.preventDefault();const u=CFG.siparis;if($('#sipy').hidden||!u)return;
  if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}
  window.open(u,'_blank','noopener')});
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}
