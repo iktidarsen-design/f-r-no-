@@ -233,7 +233,7 @@ textarea{resize:vertical}
 
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-17i';
+const BUILD='2026-12-17j';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -406,7 +406,9 @@ function render(){const set=!S.name||!S.dept||editing;$('#setup').hidden=!set;$(
  $('#empty').textContent=!L.length&&!Q&&S.tab!=='ict'?'Henüz satır yok. Yukarıdan arayıp ekleyin.':'';
  $('#note').value=f.note;renderRes();renderBar()}
 
-function addItem(it){if(!it)return;const f=cur();if(!f.start)f.start=Date.now();
+/* Elle yazılan ad Orion'da başka adla varsa o karta çevrilir; birim tutmuyorsa (ör. koli) olduğu gibi kalır */
+const esKod=(a,u)=>{const it=byCode.get(((LISTS&&LISTS.es)||{})[norm(a).replace(/\s+/g,' ').trim()]);return it&&(!u||u===it.b)?it:null};
+function addItem(it){if(!it)return;if(it.k==='KODSUZ'){const e=esKod(it.a,it.b);if(e){it=e;toast("Orion'daki adıyla eklendi: "+e.a)}}const f=cur();if(!f.start)f.start=Date.now();
  let i=it.k==='KODSUZ'?f.lines.findIndex(l=>l.k==='KODSUZ'&&norm(l.a)===norm(it.a)&&(S.tab!=='ict'||l.src===src())):f.lines.findIndex(l=>l.k===it.k&&!l.src);
  if(i<0){const nl={k:it.k,a:it.a,b:it.b,u:it.b,q:'',r:'',n:'',t:tstr(new Date())};if(S.tab==='ict'){nl.src=src();f.src=nl.src}f.lines.push(nl);i=f.lines.length-1}
  if(it.k!=='KODSUZ'){const r=S.rec[S.tab]||(S.rec[S.tab]=[]);const j=r.indexOf(it.k);if(j>=0)r.splice(j,1);r.unshift(it.k);r.length=Math.min(r.length,10)}
@@ -591,7 +593,7 @@ const repF=()=>(S.tab==='sip'||S.tab==='ict')&&!cur().lines.length?lsGet(HKEY,[]
 function renderRep(){const x=repF();$('#rep').innerHTML=x?`<button class="btn" data-rep="1" style="width:100%;margin:4px 0 10px">↻ Son ${S.tab==='sip'?'siparişi':'talebi'} tekrar doldur (${dstr(new Date(x.at)).slice(0,5)} · ${x.n} satır)</button>`:''}
 function repDoldur(){const x=repF();if(!x)return;const f=cur();f.start=Date.now();while(lsGet(HKEY,[]).some(h=>h.id===fno()))f.start+=60000;
  const ws=t=>norm(t).split(/\s+/).sort().join(' ');
- f.lines=histLines(x).map(l=>{if(l.k!=='KODSUZ')return l;const it=items.find(z=>!z.d&&z.b===l.u&&ws(z.a)===ws(l.a));return it?{...l,k:it.k,a:it.a,b:it.b}:l}).map(l=>({k:l.k,a:l.a,b:l.b,u:l.u,q:String(l.q),r:'',n:l.n||'',t:tstr(new Date()),...(S.tab==='ict'?{src:l.src||src()}:{})}));if(S.tab==='ict'&&f.lines[0])f.src=f.lines[0].src;
+ f.lines=histLines(x).map(l=>{if(l.k!=='KODSUZ')return l;const it=esKod(l.a,l.u)||items.find(z=>!z.d&&z.b===l.u&&ws(z.a)===ws(l.a));return it?{...l,k:it.k,a:it.a,b:it.b}:l}).map(l=>({k:l.k,a:l.a,b:l.b,u:l.u,q:String(l.q),r:'',n:l.n||'',t:tstr(new Date()),...(S.tab==='ict'?{src:l.src||src()}:{})}));if(S.tab==='ict'&&f.lines[0])f.src=f.lines[0].src;
  save();render();toast('Dolduruldu. Miktarları kontrol edin, istemediğinizi silin.')}
 
 /* Orion kodu henüz olmayan, sık yazılan kalemler: her seferinde aynı adla yazılsın diye listeden seçilir */
@@ -627,7 +629,7 @@ $('#shift').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if
 $('#src').addEventListener('click',e=>{const b=e.target.closest('[data-src]');if(b){cur().src=b.dataset.src;qfilter='';save();render()}});
 $('#q').addEventListener('input',renderRes);
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const r=search($('#q').value.trim());if(r[0])addItem(r[0])}});
-$('#res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sk){addItem(byCode.get(b.dataset.sk));return}if(b.dataset.free){const a=$('#q').value.trim();if(a)addItem({k:'KODSUZ',a,b:'AD'});return}addItem(byCode.get(b.dataset.k))});
+$('#res').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.sk){addItem(byCode.get(b.dataset.sk));return}if(b.dataset.free){const a=$('#q').value.trim();if(a)addItem(esKod(a)||{k:'KODSUZ',a,b:'AD'});return}addItem(byCode.get(b.dataset.k))});
 $('#lines').addEventListener('click',e=>{const li=e.target.closest('[data-i]');if(!li)return;const l=cur().lines[+li.dataset.i];if(!l)return;
  if(e.target.closest('[data-act=del]')){cur().lines.splice(+li.dataset.i,1);save();render();return}
  const r=e.target.closest('[data-r]');if(r){l.r=l.r===r.dataset.r?'':r.dataset.r;save();render()}});
@@ -666,6 +668,7 @@ $('#fno2').addEventListener('click',()=>{$('#fdlg').hidden=true});
 $('#fna').addEventListener('input',renderFsug);
 $('#fsug').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b){$('#fdlg').hidden=true;addItem(byCode.get(b.dataset.sk))}});
 $('#fok').addEventListener('click',()=>{const a=$('#fna').value.trim();if(!a){toast('Kalemin adını yazın.');$('#fna').focus();return}const u=($('#fun .chip.on')||{}).dataset?.u||'AD';$('#fdlg').hidden=true;addItem({k:'KODSUZ',a,b:u})});
+const ESKI={'YENI-BP':'YM1217','YENI-KTG':'YM1218'};for(const d of Object.values(S.fd||{}))for(const f of Object.values(d||{}))for(const l of (f&&f.lines)||[])if(ESKI[l.k])l.k=ESKI[l.k];
 $('#fdlg').addEventListener('click',e=>{if(e.target.id==='fdlg')$('#fdlg').hidden=true});
 $('#who').addEventListener('click',e=>{if(e.target.id==='hist'){renderHist();$('#hdlg').hidden=false;durAl()}});
 $('#rem').addEventListener('click',e=>{const g=e.target.closest('[data-rg]'),y=e.target.closest('[data-ry]');if(g){S.tab=g.dataset.rg;qfilter='';$('#q').value='';save();render()}if(y)yokGonder(y.dataset.ry)});
