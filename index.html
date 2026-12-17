@@ -233,7 +233,7 @@ textarea{resize:vertical}
 
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-17k';
+const BUILD='2026-12-17l';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -668,7 +668,7 @@ $('#fno2').addEventListener('click',()=>{$('#fdlg').hidden=true});
 $('#fna').addEventListener('input',renderFsug);
 $('#fsug').addEventListener('click',e=>{const b=e.target.closest('[data-sk]');if(b){$('#fdlg').hidden=true;addItem(byCode.get(b.dataset.sk))}});
 $('#fok').addEventListener('click',()=>{const a=$('#fna').value.trim();if(!a){toast('Kalemin adını yazın.');$('#fna').focus();return}const u=($('#fun .chip.on')||{}).dataset?.u||'AD';$('#fdlg').hidden=true;addItem({k:'KODSUZ',a,b:u})});
-const ESKI={'YENI-BP':'YM1217','YENI-KTG':'YM1218'};for(const d of Object.values(S.fd||{}))for(const f of Object.values(d||{}))for(const l of (f&&f.lines)||[])if(ESKI[l.k])l.k=ESKI[l.k];
+const ESKI={'YENI-BP':'YM1217','YENI-KTG':'YM1218','YENI-GRN200':'ICONOVA1120015'};for(const d of Object.values(S.fd||{}))for(const f of Object.values(d||{}))for(const l of (f&&f.lines)||[])if(ESKI[l.k])l.k=ESKI[l.k];
 $('#fdlg').addEventListener('click',e=>{if(e.target.id==='fdlg')$('#fdlg').hidden=true});
 $('#who').addEventListener('click',e=>{if(e.target.id==='hist'){renderHist();$('#hdlg').hidden=false;durAl()}});
 $('#rem').addEventListener('click',e=>{const g=e.target.closest('[data-rg]'),y=e.target.closest('[data-ry]');if(g){S.tab=g.dataset.rg;qfilter='';$('#q').value='';save();render()}if(y)yokGonder(y.dataset.ry)});
