@@ -43,36 +43,13 @@
   }
  ],
  "personel": {
-  "Pastahane": [
-   "Barış",
-   "Onur",
-   "Seda",
-   "Ahmet Ö.",
-   "Rıdvan"
-  ],
-  "Mutfak": [
-   "Yunus",
-   "Mikail",
-   "Fahri",
-   "Tarık"
-  ],
-  "Bar": [
-   "Özgür"
-  ],
-  "Ekmek": [
-   "Seydi"
-  ],
-  "Salon": [
-   "Özgür",
-   "Erkan",
-   "Eda"
-  ],
-  "Kalealtı": [
-   "Dilara",
-   "Ahmet P.",
-   "İlker"
-  ],
-  "HK (Temizlik)": []
+  "Pastahane": ["Barış", "Onur", "Seda", "Ahmet Ö.", "Rıdvan", "Deniz"],
+  "Mutfak": ["Yunus", "Mikail", "Fahri", "Tarık", "Berat"],
+  "Bar": ["Özgür", "Hasan", "İbrahim"],
+  "Ekmek": ["Seydi", "Ahmet D."],
+  "Salon": ["Özgür", "Erkan", "Eda", "Duygu", "Ceren", "Musab", "Fatma K."],
+  "Kalealtı": ["Dilara", "Ahmet P.", "İlker"],
+  "HK (Temizlik)": ["Şahin K.", "Tuğba", "Ayşe", "Fatma T."]
  },
  "yonetim": "https://script.google.com/macros/s/AKfycbzLMFsqjA6z_a0sxRgXeZZBn45CufFc7tGnpp16329nxg1EX4LUFOzXnwo73LjOEgBM/exec",
  "muhasebe": "https://script.google.com/macros/s/AKfycbwfcVpf3cNO8N2MIbSbQ3AafU1xCrlS2VDxIJ3h_ekuO-xarfE7DtdYPzE1tFEBFOiZ/exec",
