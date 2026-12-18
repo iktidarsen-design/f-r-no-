@@ -111,12 +111,13 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 <style>
 #svk{display:none;padding-top:18px;padding-bottom:40px}body.svk #svk{display:block}body.svk #setup,body.svk #app,body.svk #bar,body.svk #ev,body.svk #ik{display:none!important}
 #svk h1{font:400 32px/1.15 'Playfair Display',serif;margin:6px 0 6px}
-.svt{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:10px 0 14px;padding:4px;background:var(--card);border-radius:12px}.svt button{border:0;background:none;min-height:44px;border-radius:9px;font:600 14px Montserrat,sans-serif;color:var(--mute);cursor:pointer}.svt [aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}
+.svt{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;margin:10px 0 14px;padding:4px;background:var(--card);border-radius:12px}.svt button{border:0;background:none;min-height:44px;border-radius:9px;font:600 14px Montserrat,sans-serif;color:var(--mute);cursor:pointer}.svt [aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgb(0 0 0/.14)}
 .svk{border:1px solid var(--line);margin:0 0 10px;background:var(--bg)}.svk.bek{border-color:var(--ict)}
 .svh{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:12px 14px;cursor:pointer;color:var(--ink);font:inherit}.svh>span:first-child{flex:1}.svh b{display:block;font-weight:600}.svh small{color:var(--mute);font-size:12.5px}.svh .st{margin:0;flex:none}
 .svic{padding:0 14px 14px}.svic .btn{width:100%}
 .svl{border:1px solid var(--line);margin-top:2px}.svr{display:grid;grid-template-columns:minmax(0,1fr) repeat(4,52px);gap:4px;align-items:center;padding:7px 8px;font-size:14px}.svr+.svr{border-top:1px solid var(--line)}.svr>span:not(:first-child){text-align:center;font-weight:600}.svr b{display:block;font-weight:600;line-height:1.25}.svr small{color:var(--mute);font-size:12px}
 .svb{background:var(--card);font-size:11.5px;font-weight:600;color:var(--mute)}.svr input{padding:6px 4px;text-align:center;font-weight:700;min-height:40px}.svr .fk{color:var(--zay)}
+.sva+.sva{border-top:1px solid var(--line)}.sva.on{background:var(--card)}.svc{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:10px 12px;cursor:pointer;color:var(--ink);font:inherit}.svc b{display:block;font-weight:600;line-height:1.25}.svc small{color:var(--mute);font-size:12.5px}.svc .kt{flex:none;width:24px;height:24px;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:700;background:var(--bg)}.sva.on .kt{background:var(--ink);color:var(--bg);border-color:var(--ink)}.svm{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 12px 12px 48px}.svm label{display:flex;flex-direction:column;gap:3px;font-size:12px;font-weight:600;color:var(--mute)}.svm input{text-align:right;font-weight:700}.acil{font-style:normal;color:var(--zay);font-size:12px}
 .svr.kr2{grid-template-columns:minmax(0,1fr) 90px 40px}.svr .x{margin:0;width:40px;height:40px}
 @media(max-width:380px){.svr{grid-template-columns:minmax(0,1fr) repeat(4,44px)}}
 </style>
@@ -396,7 +397,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18l';
+const BUILD='2026-12-18m';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1025,12 +1026,12 @@ function ikAc(){ikKart=null;ikKartAl=false;setTimeout(ikOnAl,0);const kb=DORD.in
 var sv=null;
 const svFatih=()=>/^fat[iı]h/i.test(String(S.name||''))||S.gb==='Depo',svSinan=()=>norm(S.name)===norm('Sinan Süme');
 const SVKAY=['Pastahane','Bar','Mutfak','Ekmek'];
-const svOk=()=>!!(CFG.sheets&&S.name&&(svFatih()||svSinan()||S.dept==='Kalealtı'||SVKAY.includes(S.dept)));
+const svOk=()=>!!(CFG.sheets&&S.name&&(svFatih()||svSinan()||/^şahin d/i.test(String(S.name||''))||S.dept==='Kalealtı'||SVKAY.includes(S.dept)));
 const svRenk={'İstendi':'','Hazır':'','Yolda':'','Teslim alındı':' ok','Fark var':' red'};
 const svN=v=>v===''||v===undefined||v===null?'':String(+v).replace('.',',');
 const svDepo=k=>/depo/i.test(k);
 function svPost(o){return fetch(CFG.sheets,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(r=>r.json())}
-function svAc(sek){sv={sek:sek||'ist',L:null,K:[],acik:'',hata:'',yuk:true,kur:{mus:'',L:[],not:''}};document.body.classList.add('svk');svCiz();scrollTo(0,0);svYukle()}
+function svAc(sek){sv={sek:sek||'ist',L:null,K:[],acik:'',hata:'',yuk:true,kur:{mus:'',L:[],not:''},A:null,ted:[],al:{sec:{},ted:'',not:''}};document.body.classList.add('svk');svCiz();scrollTo(0,0);svYukle()}
 function svKapat(){sv=null;document.body.classList.remove('svk');$('#svk').innerHTML='';if(S.name&&S.dept&&!editing){evde=true;render()}scrollTo(0,0)}
 async function svYukle(){if(!sv)return;sv.yuk=true;svCiz();try{const r=await svPost({islem:'svListe',kurumsal:svFatih()||svSinan()?1:0});if(!sv)return;if(!r.ok)throw 0;sv.L=r.L;sv.K=r.K||[];sv.hata=''}catch(e){if(sv)sv.hata='Liste alınamadı. İnternet bağlantınızı kontrol edip Yenile\'ye basın.'}if(sv){sv.yuk=false;svCiz()}}
 /* Kullanıcının bu talepte yapacağı adım: haz (hazırla), got (götür), al (teslim al) ya da boş */
@@ -1042,8 +1043,9 @@ const SVA={haz:['Hazırladığınız miktar','Hazır, Fatih Bey\'e haber ver','s
 function svGorunur(){if(!sv.L)return[];return sv.L.filter(g=>svFatih()||svSinan()||S.dept===g.isteyen||S.dept===g.kaynak)}
 function svCiz(){if(!sv)return;const b=$('#svk'),fk=svFatih()||svSinan();
  let h=`<button class="ikg" data-sv="kapat">‹ Ana sayfa</button><h1>Sevkiyat</h1>`;
- if(fk)h+=`<div class="svt" role="tablist"><button role="tab" aria-selected="${sv.sek==='ist'}" data-svs="ist">Kalealtı istekleri</button><button role="tab" aria-selected="${sv.sek==='kur'}" data-svs="kur">Kurumsal teslimat</button></div>`;
+ if(fk||svAlimOk())h+=`<div class="svt" role="tablist"><button role="tab" aria-selected="${sv.sek==='ist'}" data-svs="ist">Kalealtı istekleri</button><button role="tab" aria-selected="${sv.sek==='kur'}" data-svs="kur">Kurumsal</button>${svAlimOk()?`<button role="tab" aria-selected="${sv.sek==='alim'}" data-svs="alim">Dış alım</button>`:''}</div>`;
  if(sv.sek==='kur'){b.innerHTML=h+svKurCiz();return}
+ if(sv.sek==='alim'){b.innerHTML=h+svAlimCiz();return}
  const G=svGorunur(),yeni=g=>!g.zaman||Date.now()-g.zaman<36*36e5,bek=G.filter(g=>svAdim(g)&&yeni(g));
  h+=`<p class="small">${S.dept==='Kalealtı'?'Merkezden istediğiniz ürünler. Ürünler gelince adetleri kontrol edip onaylayın.':SVKAY.includes(S.dept)&&!fk?`Kalealtı'nın ${esc(S.dept)} bölümünden istedikleri. Hazırlayınca "Hazır" deyin.`:'Kalealtı istekleri: bölüm hazırlar, siz götürürsünüz, Kalealtı teslim alır.'} Son 4 gün görünür.</p>`;
  if(sv.yuk&&!sv.L)h+=`<p class="empty">Yükleniyor…</p>`;
@@ -1098,7 +1100,7 @@ async function svKurGonder(){const k=sv.kur;$('#svh').textContent='';
  catch(e){bt.disabled=false;bt.textContent='Teslimatı kaydet';$('#svh').textContent='Kaydedilemedi'+(e.message?': '+e.message:'. İnternet bağlantınızı kontrol edin.')}}
 $('#svk').addEventListener('click',e=>{const t=e.target.closest('[data-sv],[data-svs],[data-sva],[data-svg],[data-svm],[data-svke],[data-svkx]');if(!t||!sv)return;const d=t.dataset;
  if(d.sv==='kapat')svKapat();else if(d.sv==='yenile')svYukle();else if(d.sv==='kurgon')svKurGonder();
- else if(d.svs){sv.sek=d.svs;svCiz()}else if(d.sva!==undefined){sv.acik=t.getAttribute('aria-expanded')==='true'?'-':d.sva;svCiz()}
+ else if(d.svs){sv.sek=d.svs;svCiz();if(d.svs==='alim'&&!sv.A&&!sv.ayuk)svAlimYukle()}else if(d.sva!==undefined){sv.acik=t.getAttribute('aria-expanded')==='true'?'-':d.sva;svCiz()}
  else if(d.svg)svGonder(d.svg);else if(d.svm){sv.kur.mus=d.svm;svCiz()}
  else if(d.svke){sv.kur.L.push({ad:d.svke,adet:''});svCiz();const i=$('#svk').querySelector(`[data-svku="${sv.kur.L.length-1}"]`);if(i)i.focus()}
  else if(d.svkx){sv.kur.L.splice(+d.svkx,1);svCiz()}});
@@ -1106,6 +1108,34 @@ $('#svk').addEventListener('input',e=>{if(!sv)return;const t=e.target,d=t.datase
  if(d.svk)sv.kur[d.svk]=t.value;else if(d.svku!==undefined)sv.kur.L[+d.svku].adet=t.value;
  else if(d.svi!==undefined){const c=t.closest('.svk').querySelector('[data-svg]');if(c){const id=c.dataset.svg;sv.gir=sv.gir||{};(sv.gir[id]=sv.gir[id]||{})[+d.svi]=t.value}}});
 $('#svk').addEventListener('keydown',e=>{if(e.target.id==='svkel'&&e.key==='Enter'){const v=e.target.value.trim();if(v){sv.kur.L.push({ad:v.slice(0,80),adet:''});svCiz();const i=$('#svk').querySelector(`[data-svku="${sv.kur.L.length-1}"]`);if(i)i.focus()}}});
+
+/* Dış alım: onaylı sipariş kalemleri, alınan miktar, tedarikçi ve fiyat */
+const svAlimOk=()=>svFatih()||svSinan()||/^şahin d/i.test(String(S.name||''));
+async function svAlimYukle(){if(!sv)return;sv.ayuk=true;svCiz();try{const r=await svPost({islem:'svAlimListe',mail:S.mail||'',tok:S.tok||''});if(!sv)return;if(!r.ok){sv.ahata=r.hata||'Liste alınamadı.';sv.A=null}else{sv.A=r.L;sv.ted=r.ted||[];sv.ahata=''}}catch(e){if(sv)sv.ahata='Liste alınamadı. İnternet bağlantınızı kontrol edip Yenile\'ye basın.'}if(sv){sv.ayuk=false;svCiz()}}
+function svAlimCiz(){const a=sv.al;let h=`<p class="small">Sinan Bey'in onayladığı sipariş kalemleri. Aldıklarınızı işaretleyin, miktarı ve birim fiyatı yazın. Siparişi veren bölüme ve Şahin Bey'e bildirim gider.</p>`;
+ if(!S.mail||!S.tok)return h+`<p class="ikh">Bu ekran için mail adresinizle giriş yapmalısınız.</p>`;
+ if(!sv.A&&!sv.ahata)return h+`<p class="empty">Yükleniyor…</p>`;if(sv.ahata)return h+`<p class="ikh">${esc(sv.ahata)}</p><button class="btn ghost" data-sv="ayenile" style="width:100%">Yenile</button>`;
+ const B=sv.A.filter(x=>x.dur==='Onaylandı'||x.dur==='Kısmen alındı'),Y=sv.A.filter(x=>!B.includes(x));
+ if(!B.length)h+=`<p class="empty">Alınacak onaylı kalem yok.</p>`;
+ else{h+=`<p class="lab">Alınacaklar (${B.length})</p><div class="svl">`+B.map(x=>{const s=a.sec[x.k],kal=x.dur==='Kısmen alındı'?Math.max(0,+x.mik-(+x.al||0)):+x.mik;
+   return`<div class="sva${s?' on':''}"><button class="svc" data-svx="${esc(x.k)}" aria-pressed="${!!s}"><span class="kt" aria-hidden="true">${s?'✓':''}</span><span><b>${x.acil?'<em class="acil">ACİL</em> ':''}${esc(x.ad)}</b><small>${esc(x.bol)} · ${esc(x.kim)} · ${svN(x.mik)} ${esc(x.bir)}${x.dur==='Kısmen alındı'?` · alınan ${svN(x.al)}, kalan ${svN(kal)}`:''}${x.teslim?' · teslim '+esc(x.teslim):''}${x.onT?' · onay '+esc(x.onT):''}</small></span></button>${s?`<div class="svm"><label>Alınan (${esc(x.bir)})<input inputmode="decimal" data-sam="${esc(x.k)}" value="${esc(s.mik)}"></label><label>Birim fiyat (TL)<input inputmode="decimal" data-saf="${esc(x.k)}" value="${esc(s.fiy)}" placeholder="${x.fiy!==''?svN(x.fiy):'İsteğe bağlı'}"></label></div>`:''}</div>`}).join('')+`</div>`;
+  const n=Object.keys(a.sec).length;
+  h+=`<label class="lab" for="svted">Tedarikçi</label><input id="svted" list="svtedl" data-sal="ted" placeholder="Nereden aldınız?" value="${esc(a.ted)}"><datalist id="svtedl">${(sv.ted||[]).map(t=>`<option value="${esc(t)}">`).join('')}</datalist>
+  <label class="lab" for="svanot">Not</label><textarea id="svanot" data-sal="not" rows="2" placeholder="İsteğe bağlı: fiş no, eksik kalan, farklı marka">${esc(a.not)}</textarea>
+  <p class="ikh" id="svh"></p><button class="btn pri" data-sv="alimgon" style="width:100%"${n?'':' disabled'}>${n?n+' kalemi alındı olarak kaydet':'Önce aldığınız kalemleri işaretleyin'}</button>`}
+ if(Y.length)h+=`<p class="lab" style="margin-top:24px">Son 3 günde alınanlar</p><ul class="hl">${Y.map(x=>`<li><div class="t">${esc(x.ad)} · ${svN(x.al)} ${esc(x.bir)}</div><div class="m">${esc(x.bol)} · ${esc(x.alan)} ${esc(x.alT)}${x.ted?' · '+esc(x.ted):''}${x.tut!==''?' · '+svN(x.tut)+' TL':''}${x.dur==='Kısmen alındı'?' · kısmen':''}</div></li>`).join('')}</ul>`;
+ return h+`<button class="btn ghost" data-sv="ayenile" style="width:100%;margin-top:16px">${sv.ayuk?'Yenileniyor…':'Yenile'}</button>`}
+async function svAlimGonder(){const a=sv.al,K=Object.keys(a.sec);if(!K.length)return;
+ const L=K.map(k=>({k,mik:String(a.sec[k].mik).replace(',','.').trim(),fiy:String(a.sec[k].fiy||'').replace(',','.').trim()}));
+ if(L.some(x=>x.mik===''||isNaN(+x.mik)||+x.mik<=0)){$('#svh').textContent='İşaretlediğiniz her kaleme alınan miktarı yazın.';return}
+ if(L.some(x=>x.fiy!==''&&(isNaN(+x.fiy)||+x.fiy<0))){$('#svh').textContent='Birim fiyatı sayı olarak yazın (ör. 42,50).';return}
+ const bt=$('#svk').querySelector('[data-sv=alimgon]');bt.disabled=true;bt.textContent='Kaydediliyor…';
+ try{const r=await svPost({islem:'svAlim',mail:S.mail,tok:S.tok,ted:a.ted,not:a.not,L});if(!r.ok)throw new Error(r.hata||'');
+  toast(r.n+' kalem kaydedildi'+(r.top?', '+svN(Math.round(r.top*100)/100)+' TL':'')+'.');sv.al={sec:{},ted:'',not:''};await svAlimYukle()}
+ catch(e){bt.disabled=false;bt.textContent=K.length+' kalemi alındı olarak kaydet';$('#svh').textContent='Kaydedilemedi'+(e.message?': '+e.message:'. İnternet bağlantınızı kontrol edin.')}}
+$('#svk').addEventListener('click',e=>{if(!sv)return;const x=e.target.closest('[data-svx]');if(x){const k=x.dataset.svx,a=sv.al;if(a.sec[k])delete a.sec[k];else{const it=sv.A.find(y=>y.k===k);a.sec[k]={mik:svN(it.dur==='Kısmen alındı'?Math.max(0,+it.mik-(+it.al||0)):it.mik),fiy:''}}svCiz();return}
+ const b=e.target.closest('[data-sv]');if(!b)return;if(b.dataset.sv==='ayenile')svAlimYukle();else if(b.dataset.sv==='alimgon')svAlimGonder()});
+$('#svk').addEventListener('input',e=>{if(!sv||!sv.al)return;const d=e.target.dataset;if(d.sam)sv.al.sec[d.sam].mik=e.target.value;else if(d.saf)sv.al.sec[d.saf].fiy=e.target.value;else if(d.sal)sv.al[d.sal]=e.target.value});
 
 function ikKapat(){ik=null;document.body.classList.remove('ik');$('#ik').innerHTML='';if(S.name&&S.dept&&!editing){evde=true;render()}scrollTo(0,0)}
 function ikAdCiz(){const r=ik.r;if(!r.bolum)return'';const P=staff(r.bolum);if(P.length&&!r.yeni)return`<p class="lab">Adınız</p><div class="chips">${P.map(x=>`<button class="chip${r.ad===x?' on':''}" data-ika="${esc(x)}">${esc(x)}</button>`).join('')}<button class="chip" data-ika="">Listede yokum</button></div>`;
@@ -1151,7 +1181,7 @@ function pushGonder(){const u=CFG.bildirim;if(!pushTok||!urlOk(u)||!S.name||!S.d
  fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({islem:'kayit',token:pushTok,ad:S.name,bolum:S.dept})}).then(r=>r.json()).then(j=>{if(j&&j.ok)lsSet(PUKEY,imza)}).catch(()=>{})}
 async function pushKur(){if(!NATIVE||!urlOk(CFG.bildirim))return;if(pushHazir){pushGonder();return}const pn=plug('PushNotifications');if(!pn)return;pushHazir=true;
  try{pn.addListener('registration',t=>{pushTok=t&&t.value||'';pushGonder()});
-  pn.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(['ikonay','siparis','yonetim','ik','sevk'].includes(d.ekran)){ekranAc(d.ekran);return}if(!S.dept)return;if(d.ekran==='say'&&tabs().includes('say'))sayGit('say');else if(d.ekran==='sip'&&tabs().includes('sip')){sayGit('sip');renderSipd();$('#sdlg').hidden=false;durAl()}else if(d.ekran==='zay'&&tabs().includes('zay'))sayGit('zay');else if(d.ekran==='ikonay'&&urlOk(CFG.ikonay)){const b=plug('Browser');if(b&&b.open)b.open({url:CFG.ikonay}).catch(()=>{})}});
+  pn.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(['ikonay','siparis','yonetim','muhasebe','ik','sevk'].includes(d.ekran)){ekranAc(d.ekran);return}if(!S.dept)return;if(d.ekran==='say'&&tabs().includes('say'))sayGit('say');else if(d.ekran==='sip'&&tabs().includes('sip')){sayGit('sip');renderSipd();$('#sdlg').hidden=false;durAl()}else if(d.ekran==='zay'&&tabs().includes('zay'))sayGit('zay');else if(d.ekran==='ikonay'&&urlOk(CFG.ikonay)){const b=plug('Browser');if(b&&b.open)b.open({url:CFG.ikonay}).catch(()=>{})}});
   if(pn.createChannel)await pn.createChannel({id:'firino',name:"FIRIN'O",description:'Form ve sipariş bildirimleri',importance:4,visibility:1}).catch(()=>{});
   let p=await pn.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await pn.requestPermissions();
   if(p.receive==='granted')await pn.register()}catch(e){pushHazir=false}}
@@ -1265,7 +1295,7 @@ async function webPushAc(sessiz){if(!wpVar()||!urlOk(CFG.bildirim))return;try{
  if(!firebase.apps.length)firebase.initializeApp(WPK);const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const msg=firebase.messaging();
  const tok=await msg.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(tok){pushTok=tok;pushGonder();if(!sessiz)toast('Bildirimler açıldı.')}
  msg.onMessage(m=>{const n=m.notification||{};toast((n.title||"FIRIN'O")+(n.body?': '+n.body:''))});if(evde&&!sessiz)render()}catch(e){if(!sessiz)toast('Bildirimler açılamadı. Biraz sonra tekrar deneyin.')}}
-function ekranAc(ek){if(!ek||!S.name||!S.dept)return;const dis={ikonay:'ikonay',siparis:'siparis',yonetim:'yonetim'}[ek];if(dis&&CFG[dis]){if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:CFG[dis]}).catch(()=>{});return}}location.href=CFG[dis];return}if(ek==='ik'){ikAc();return}if(ek==='sevk'){if(svOk())svAc();return}if(ek==='sip'&&tabs().includes('sip')){sayGit('sip');renderSipd();$('#sdlg').hidden=false;durAl()}else if(tabs().includes(ek))sayGit(ek)}
+function ekranAc(ek){if(!ek||!S.name||!S.dept)return;const dis={ikonay:'ikonay',siparis:'siparis',yonetim:'yonetim',muhasebe:'muhasebe'}[ek];if(dis&&CFG[dis]){if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:CFG[dis]}).catch(()=>{});return}}location.href=CFG[dis];return}if(ek==='ik'){ikAc();return}if(ek==='sevk'){if(svOk())svAc();return}if(ek==='sip'&&tabs().includes('sip')){sayGit('sip');renderSipd();$('#sdlg').hidden=false;durAl()}else if(tabs().includes(ek))sayGit(ek)}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ekran!==undefined)ekranAc(e.data.ekran)});
 function ikSay(){const u=CFG.ik;if(!urlOk(u))return;fetch(u+'?ozet=1').then(r=>r.json()).then(j=>{const z=$('#ikrz');if(!z||!j||!j.ok)return;z.hidden=!j.bekleyen;z.textContent=j.bekleyen;z.setAttribute('aria-label',j.bekleyen+' form onay bekliyor')}).catch(()=>{})}
 /* İK formunda kart dökümünden gelen bilgiler: eksik güne dokununca tarih ve bilinen saat dolar */
