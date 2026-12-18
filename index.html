@@ -398,7 +398,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18o';
+const BUILD='2026-12-18p';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -577,7 +577,7 @@ function renderBar(){const e=problems(),ok=!e.length,a=$('#wa'),bf=cur();$('#bar
  const sn=cur().sent,sus=ok?suspicious():[],faz=S.tab==='ure'&&S.dept==='Ekmek'?filled().find(l=>dagSum(l)>num(l.q)):null;$('#msg').textContent=faz?`Kontrol: ${faz.a} dağıtımı (${fmt(dagSum(faz))}) üretilenden (${fmt(num(faz.q))}) fazla.`:sus.length?`Kontrol: ${sus[0].a} ${fmt(num(sus[0].q))} ${sus[0].u.toLocaleLowerCase('tr-TR')} çok yüksek görünüyor.`:ok?(sn?`✓ Gönderildi ${tstr(new Date(sn))} · değiştirip tekrar gönderebilir ya da temizleyebilirsiniz`:`${filled().length} satır hazır · ${fno()}`):e[0];$('#pdf').disabled=!ok;$('#cp').disabled=!ok;
  $('#fno').textContent=cur().start?fno():''}
 
-function renderSetup(){const mailK=(!!S.mail||!!S.liste)&&editing&&!!S.name,mailMod=!listeMod&&!mailK;$('#mgir').hidden=!mailMod;$('#eski').hidden=mailMod;$('#mgdon').hidden=mailK||!urlOk(CFG.ik);$('#cikis').hidden=!mailK;if(mailMod){$('#ikb').hidden=true;$('#yet').hidden=false;return}if(mailK){picking=true}if(!$('#nm').value&&!editing)$('#nm').value=S.name;const d=pick||S.dept;const open=!d||picking;$('#depts').classList.toggle('sec',!open);$('#depts').innerHTML=(open?DORD:[d]).map(tile).join('');
+function renderSetup(){const mailK=(!!S.mail||!!S.liste)&&editing&&!!S.name,mailMod=!listeMod&&!mailK;$('#mgir').hidden=!mailMod;if(mailMod)mgHazirla();$('#eski').hidden=mailMod;$('#mgdon').hidden=mailK||!urlOk(CFG.ik);$('#cikis').hidden=!mailK;if(mailMod){$('#ikb').hidden=true;$('#yet').hidden=false;return}if(mailK){picking=true}if(!$('#nm').value&&!editing)$('#nm').value=S.name;const d=pick||S.dept;const open=!d||picking;$('#depts').classList.toggle('sec',!open);$('#depts').innerHTML=(open?DORD:[d]).map(tile).join('');
   $('#sh').textContent=open?'Bölümünüzü seçin':'Adınızı seçin';$('#shp').hidden=!open;$('#dchg').hidden=open;$('#ikb').hidden=!open||!ikOk();$('#yet').hidden=!open&&!editing;$('#go').hidden=open;
   if(open){$('#names').innerHTML='';for(const i of['#nml','#nm','#noname'])$(i).hidden=true;return}
  const P=staff(d),cn=norm($('#nm').value.trim());
@@ -1273,18 +1273,20 @@ $('#evic').addEventListener('click',e=>{const vd=e.target.closest('[data-vekd]')
 $('#evd').addEventListener('click',()=>{if(S.vek){vekBitir();return}evde=true;render();scrollTo(0,0)});
 /* Mail ile giriş: kayıtlı maile kod gider, ad ve bölüm İK personel kaydından gelir */
 var listeMod=false,mgAdim=0;
+function mgOku(){try{return JSON.parse(localStorage.getItem('firino-mailgiris')||'{}')}catch(e){return{}}}function mgYaz(o){try{localStorage.setItem('firino-mailgiris',JSON.stringify({...mgOku(),...o}))}catch(e){}}
+function mgHazirla(){const g=mgOku(),i=$('#mgmail');if(!i||i.value)return;if(g.mail)i.value=g.mail;if(g.kodT&&Date.now()-g.kodT<10*6e4&&g.mail){mgAdim=1;$('#mgkk').hidden=false;$('#mgbil').textContent=`Kod ${g.maske||g.mail} adresine gönderildi. Mailinize gelen kodu yazın; gelmediyse mail adresini değiştirip yeniden isteyin. Kod 10 dakika geçerli.`;$('#mggo').textContent='Giriş'}}
 const mgh=t=>{$('#mgh').textContent=t};
 async function mgGit(){const m=$('#mgmail').value.trim().toLowerCase();if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)){mgh('Mail adresinizi doğru yazın.');return}
  if(!urlOk(CFG.ik)){mgh('Bağlantı kurulamadı, biraz sonra tekrar deneyin.');return}$('#mggo').disabled=true;
  try{if(!mgAdim){mgh('Gönderiliyor…');const r=await gPost({islem:'mailkod',mail:m});
-   if(!r.ok){mgh(r.hata||'Kod gönderilemedi.');return}mgAdim=1;$('#mgkk').hidden=false;$('#mgbil').textContent=`Kod ${r.maske||m} adresine gönderildi. Gelen kutusunda yoksa gereksiz (spam) klasörüne bakın. Kod 10 dakika geçerli.`;$('#mggo').textContent='Giriş';mgh('');$('#mgkod').focus()}
+   if(!r.ok){mgh(r.hata||'Kod gönderilemedi.');return}mgAdim=1;mgYaz({mail:m,kodT:Date.now(),maske:r.maske||''});$('#mgkk').hidden=false;$('#mgbil').textContent=`Kod ${r.maske||m} adresine gönderildi. Gelen kutusunda yoksa gereksiz (spam) klasörüne bakın. Kod 10 dakika geçerli.`;$('#mggo').textContent='Giriş';mgh('');$('#mgkod').focus()}
   else{const k=$('#mgkod').value.replace(/\D/g,'');if(k.length!==6){mgh('6 haneli kodu yazın.');return}mgh('Kontrol ediliyor…');
    const r=await gPost({islem:'maildogrula',mail:m,kod:k});if(!r.ok){mgh(r.hata||'Kod yanlış.');return}
-   const d=DORD.includes(r.bolum)?r.bolum:ANA;S.name=r.ad;S.dept=d;S.gb=r.bolum||'';S.mail=m;S.tok=r.tok||'';S.liste=false;S.dogru=d+'|'+r.ad;S.nameOk='2|'+d+'|'+r.ad;evde=true;editing=false;listeMod=false;pick='';mgAdim=0;$('#mgkod').value='';$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder';mgh('');
+   mgYaz({mail:m,kodT:0});const d=DORD.includes(r.bolum)?r.bolum:ANA;S.name=r.ad;S.dept=d;S.gb=r.bolum||'';S.mail=m;S.tok=r.tok||'';S.liste=false;S.dogru=d+'|'+r.ad;S.nameOk='2|'+d+'|'+r.ad;evde=true;editing=false;listeMod=false;pick='';mgAdim=0;$('#mgkod').value='';$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder';mgh('');
    fixTab();save();render();durAl();pushKur();toast('Giriş yapıldı. Bu telefon sizi hatırlayacak.')}}
  catch(e){mgh('İnternet bağlantısı yok. Bağlanınca tekrar deneyin.')}finally{$('#mggo').disabled=false}}
 $('#mggo').addEventListener('click',mgGit);
-$('#mgmail').addEventListener('input',()=>{if(mgAdim){mgAdim=0;$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder'}});
+$('#mgmail').addEventListener('input',()=>{if(mgAdim){mgYaz({kodT:0});mgAdim=0;$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder'}});
 $('#mgmail').addEventListener('keydown',e=>{if(e.key==='Enter')mgGit()});
 $('#mgkod').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)mgGit()});
 $('#mgyok').addEventListener('click',()=>{listeMod=true;renderSetup();scrollTo(0,0)});
