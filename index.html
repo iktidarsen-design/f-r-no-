@@ -346,7 +346,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18d';
+const BUILD='2026-12-18e';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1011,7 +1011,7 @@ function pushGonder(){const u=CFG.bildirim;if(!pushTok||!urlOk(u)||!S.name||!S.d
  fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({islem:'kayit',token:pushTok,ad:S.name,bolum:S.dept})}).then(r=>r.json()).then(j=>{if(j&&j.ok)lsSet(PUKEY,imza)}).catch(()=>{})}
 async function pushKur(){if(!NATIVE||!urlOk(CFG.bildirim))return;if(pushHazir){pushGonder();return}const pn=plug('PushNotifications');if(!pn)return;pushHazir=true;
  try{pn.addListener('registration',t=>{pushTok=t&&t.value||'';pushGonder()});
-  pn.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(d.ekran==='say'&&S.dept&&tabs().includes('say'))sayGit('say')});
+  pn.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(!S.dept)return;if(d.ekran==='say'&&tabs().includes('say'))sayGit('say');else if(d.ekran==='sip'&&tabs().includes('sip')){sayGit('sip');renderSipd();$('#sdlg').hidden=false;durAl()}else if(d.ekran==='zay'&&tabs().includes('zay'))sayGit('zay')});
   if(pn.createChannel)await pn.createChannel({id:'firino',name:"FIRIN'O",description:'Form ve sipariş bildirimleri',importance:4,visibility:1}).catch(()=>{});
   let p=await pn.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await pn.requestPermissions();
   if(p.receive==='granted')await pn.register()}catch(e){pushHazir=false}}
