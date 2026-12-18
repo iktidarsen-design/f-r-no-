@@ -64,6 +64,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
       <p id="muh" hidden><a href="#" id="muhl"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24H25L34 60H70L78 34H28"/><path d="M33 47H74M45 34L48 60M62 34L60 60"/><circle cx="39" cy="71" r="4"/><circle cx="65" cy="71" r="4"/></svg><b>SATIN ALMA</b></a></p>
       <p id="yon" hidden><a href="#" id="yonl"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 74H78"/><path d="M27 74V54H37V74M44 74V42H54V74M61 74V30H71V74"/><path d="M26 40L42 28L52 32L70 18" stroke="currentColor"/></svg><b>YÖNETİM</b><span id="yform"></span></a></p>
       <p id="iko" hidden><a href="#" id="ikol"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M26 18H58L72 32V78H26Z"/><path d="M58 18V32H72"/><path d="M38 52L46 60L62 42"/></svg><b>İK ONAY</b></a></p>
+      <p id="bil" hidden><a href="#" id="bill"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 62V44C30 33 38 26 48 26C58 26 66 33 66 44V62L72 68H24Z"/><path d="M42 74C43 78 45 80 48 80C51 80 53 78 54 74"/><path d="M48 20V26"/></svg><b>BİLDİRİM</b></a></p>
       <p id="anas"><button id="anab"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 24H76M20 46H76M20 68H76M20 18V76M76 18V76"/><path d="M28 24V14H40V24M46 24V16H56V24M28 46V35H36V46M42 46V33H54V46M60 46V37H69V46M30 68V56H44V68M52 68V58H68V68"/></svg><b>ANA SAYIM</b></button></p>
     </div>
   </div>
@@ -298,7 +299,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 .yg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:652px;margin:0 auto}.yg p{margin:0}
 .yet h2 button{border:0;background:none;color:inherit;font:inherit;letter-spacing:inherit;padding:0 0 0 .2em;min-height:44px;cursor:pointer}.yet.kapali{padding:8px 14px}.yet.kapali h2{margin-bottom:0;font-size:12px;opacity:.8}.yet:not(.kapali){padding-top:10px}.yet:not(.kapali) h2{margin-bottom:8px}
 .yg[hidden]{display:none}.yg p{position:relative}.yg em{position:absolute;top:8px;right:8px;min-width:24px;height:24px;padding:0 6px;border-radius:12px;background:#b2401c;color:#fff;font:600 13px/24px Montserrat,sans-serif}.yg p span{font-size:11.5px;color:#6b6563;margin-top:3px}
-.yg button{width:100%;border:0;font:inherit;cursor:pointer}#anas{grid-column:span 2}.yg a,.yg button{display:flex;flex-direction:column;align-items:center;height:100%;padding:12px 5px;background:#fff;color:#292a33;text-decoration:none;text-align:center}
+.yg button{width:100%;border:0;font:inherit;cursor:pointer}#anas{grid-column:span 2}#bil:not([hidden])~#anas{grid-column:span 1}.yg a,.yg button{display:flex;flex-direction:column;align-items:center;height:100%;padding:12px 5px;background:#fff;color:#292a33;text-decoration:none;text-align:center}
 .yg svg{width:42px;height:42px}.yg b{font:600 11px/1.25 Montserrat,sans-serif;letter-spacing:.06em;margin:6px 0 2px}
 @media(min-width:620px){.dt{height:220px}.dt.d-kalealti{height:290px}.dt:not(.foto) img{top:92px;width:210px;height:156px}.dt.d-bar img{top:16px;width:180px;height:auto}}
 /* urun fotograflari ve bolum ekranlari */
@@ -328,7 +329,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18a';
+const BUILD='2026-12-18b';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -812,7 +813,7 @@ $('#depts').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if
 $('#dchg').addEventListener('click',()=>{picking=true;renderSetup();scrollTo(0,0)});
 $('#noname').addEventListener('click',()=>{freeNm=true;$('#nm').value='';renderSetup();$('#nm').focus()});
 $('#go').addEventListener('click',()=>{const n=$('#nm').value.trim(),d=pick||S.dept;if(!n||(staff(d).length&&!freeNm&&!staff(d).some(x=>norm(x)===norm(n)))){toast(staff(d).length&&!freeNm?'Adınızı listeden seçin.':'Adınızı yazın.');if(!$('#nm').hidden)$('#nm').focus();return}if(!d){toast('Bölümünüzü seçin.');return}
- const P=staff(d),hit=P.find(x=>norm(x)===norm(n));S.name=hit||tc(n);S.dept=d;S.nameOk='2|'+d+'|'+S.name;freeNm=false;pick='';editing=false;qfilter='';fixTab();save();render();durAl()});
+ const P=staff(d),hit=P.find(x=>norm(x)===norm(n));S.name=hit||tc(n);S.dept=d;S.nameOk='2|'+d+'|'+S.name;freeNm=false;pick='';editing=false;qfilter='';fixTab();save();render();durAl();pushKur()});
 $('#nm').addEventListener('input',()=>{if(!$('#setup').hidden){const cn=norm($('#nm').value.trim());$('#names').querySelectorAll('[data-n]').forEach(c=>c.classList.toggle('on',norm(c.dataset.n)===cn))}});
 $('#who').addEventListener('click',e=>{if(e.target.id==='chg'){editing=true;picking=false;pick=S.dept;$('#nm').value=S.name;freeNm=!!staff(S.dept).length&&!staff(S.dept).some(x=>norm(x)===norm(S.name));render()}});
 $('#ayson').addEventListener('click',()=>sayGit('say'));$('#aysd').addEventListener('click',()=>sayGit(tabs().find(x=>x!=='say')));document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==S.tab){S.tab=b.dataset.t;qfilter='';$('#q').value='';save();render();scrollTo({top:0})}});
@@ -897,7 +898,7 @@ fetch('lists.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new
  .catch(()=>{$('#quick').innerHTML='<p class="empty">Bölüm listesi yüklenemedi. Sayfayı yenileyin.</p>'});
 fetch('items.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{for(const it of a){it.s=norm(it.k+' '+it.a+' '+(it.g||'')+' '+(it.es||''));byCode.set(it.k,it)}items=a;render()})
  .catch(()=>{$('#q').placeholder='Liste yüklenemedi';$('#res').innerHTML='<p class="empty">Malzeme listesi yüklenemedi. Sayfayı yenileyin.</p>'});
-fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};flush();checkName();yonGoster();muhGoster();ikoGoster();sipGoster();render();yetCiz();durAl()}}).catch(()=>{});
+fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};flush();checkName();yonGoster();muhGoster();ikoGoster();bilGoster();pushKur();sipGoster();render();yetCiz();durAl()}}).catch(()=>{});
 /* Yönetici paneli: ayrı Google adresi; yalnız Sinan Süme'nin iki hesabıyla açılır (kontrol Google tarafında).
    Uygulamada telefonun tarayıcısında açılır, çünkü Google girişi uygulama penceresinde çalışmaz. */
 function yonGoster(){const u=String(CFG.yonetim||'');$('#yon').hidden=!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)}
@@ -984,6 +985,19 @@ $('#ik').addEventListener('click',e=>{const m=e.target.closest('[data-ika]');if(
 $('#ik').addEventListener('input',e=>{const k=e.target.dataset.ikf;if(!k)return;ik.r[k]=e.target.value;$('#ikh').textContent='';
  if(k==='d1'&&!ik.r.d2){ik.r.d2=ik.r.d1;$('#ik-d2').value=ik.r.d1}if(ik.t!=='pdks'){const g=ikGun(ik.r);$('#ikgun').textContent=g>0?g+' takvim günü':''}});
 /* Muhasebe ekranı: ayrı Google adresi; yalnız Sinan Süme ve Şahin Deveci açabilir (kontrol Google tarafında). */
+const urlOk=u=>/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(String(u||''));
+function bilGoster(){$('#bil').hidden=!urlOk(CFG.bildirimpanel)}
+$('#bill').addEventListener('click',e=>{e.preventDefault();const u=CFG.bildirimpanel;if($('#bil').hidden||!u)return;if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener')});
+/* Bildirimler: yalnız uygulamada. Telefon anahtarı ad ve bölümle birlikte kaydedilir; değişince yeniden gönderilir. */
+let pushTok='',pushHazir=false;const PUKEY='firino-push';
+function pushGonder(){const u=CFG.bildirim;if(!pushTok||!urlOk(u)||!S.name||!S.dept)return;const imza=pushTok+'|'+S.name+'|'+S.dept;if(lsGet(PUKEY,'')===imza)return;
+ fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({islem:'kayit',token:pushTok,ad:S.name,bolum:S.dept})}).then(r=>r.json()).then(j=>{if(j&&j.ok)lsSet(PUKEY,imza)}).catch(()=>{})}
+async function pushKur(){if(!NATIVE||!urlOk(CFG.bildirim))return;if(pushHazir){pushGonder();return}const pn=plug('PushNotifications');if(!pn)return;pushHazir=true;
+ try{pn.addListener('registration',t=>{pushTok=t&&t.value||'';pushGonder()});
+  pn.addListener('pushNotificationActionPerformed',a=>{const d=(a&&a.notification&&a.notification.data)||{};if(d.ekran==='say'&&S.dept&&tabs().includes('say'))sayGit('say')});
+  if(pn.createChannel)await pn.createChannel({id:'firino',name:"FIRIN'O",description:'Form ve sipariş bildirimleri',importance:4,visibility:1}).catch(()=>{});
+  let p=await pn.checkPermissions();if(p.receive==='prompt'||p.receive==='prompt-with-rationale')p=await pn.requestPermissions();
+  if(p.receive==='granted')await pn.register()}catch(e){pushHazir=false}}
 function ikoGoster(){const u=String(CFG.ikonay||'');$('#iko').hidden=!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)}
 $('#ikol').addEventListener('click',e=>{e.preventDefault();const u=CFG.ikonay;if($('#iko').hidden||!u)return;if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener')});
 function muhGoster(){const u=String(CFG.muhasebe||'');$('#muh').hidden=!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)}
