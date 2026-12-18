@@ -136,6 +136,8 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 .evalt{display:flex;justify-content:center;gap:22px;margin-top:22px}.evalt button{border:0;background:none;color:var(--ink);font:600 14px Montserrat,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
 .evd{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font:600 14px Montserrat,sans-serif;padding:10px 0 4px;cursor:pointer}.evd svg{width:18px;height:18px}
 #app .tabs,#app #ayson,#app #ikk,#app #aysd{display:none!important}
+.yoz{border:1px solid var(--line);background:var(--card);padding:12px 14px 14px;margin:0 0 18px}.yoz .lab{margin-top:0}.yk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.yk div{background:var(--bg);border:1px solid var(--line);padding:8px 10px}.yk b{display:block;font:600 22px/1.1 Montserrat,sans-serif}.yk span{font-size:11.5px;color:var(--mute);line-height:1.25;display:block}.yk .uy{border-color:var(--zay)}.yk .uy b{color:var(--zay)}.ys{list-style:none;margin:10px 0 0;padding:0}.ys li{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.ys small{display:block;color:var(--mute);font-size:12px}.ys .o{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;margin-right:6px;background:var(--bg);border:1px solid var(--line)}.ys .o.y{background:var(--zay);color:#fff;border-color:var(--zay)}
+
 </style>
 <main class="wrap" id="app" hidden>
   <button id="evd" class="evd"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Ana sayfa</button>
@@ -398,7 +400,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18p';
+const BUILD='2026-12-18q';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1259,14 +1261,27 @@ function renderEv(){if(S.vek){S.dept=S.vek.dept;delete S.vek;fixTab();save()}con
  if(TT.includes('say'))k+=`<button data-ev="say" class="gen${yakin||TT.length===1?' yakin':''}">${evIk('say')}<span><b>${S.dept===ANA?'Ana sayım':'Ay sonu sayımı'}</b><br><small>${yakin?'Sayım zamanı: buradan yapın.':'Ayda bir, ay sonunda yapılır.'}</small></span></button>`;
  const yk=norm(S.name),SN=norm('Sinan Süme'),SD=yk.startsWith(norm('Şahin D'))?yk:norm('Şahin Deveci'),YL=[['siparis','Sipariş takip','Onay ve alım','sipd'],['muhasebe','Satın alma','Fiş ve tutar','sip'],['yonetim','Yönetim','Zayi onayı, özet','ure'],['ikonay','İK onay','İzin, PDKS, kart kontrolü','ik'],['bildirimpanel','Bildirim gönder','Personele mesaj','say']].filter(x=>(yk===SN||(yk===SD&&/siparis|muhasebe/.test(x[0])))&&/^https:\/\/script\.google\.com\//.test(String(CFG[x[0]]||'')));
  const yh=YL.length?`<p class="lab" style="margin-top:4px">Yetkili</p><div class="evg">${YL.map(x=>`<button data-yu="${x[0]}">${x[0]==='ikonay'?'<span class="rozet" id="ikrz" hidden></span>':''}${evIk(x[3])}<b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>`:'';
+ const yo=(yk===SN||yk===SD)&&S.mail&&S.tok&&CFG.sheets?`<div id="yoz" class="yoz">${yozHTML(yk===SN)}</div>`:'';
  const bk=bildKutu();
- $('#evic').innerHTML=`${bk}<h1>${sel}, ${esc(ad)}</h1><p class="evs">${esc(S.gb==='Depo'?'Depo':S.dept)}. Ne yapmak istiyorsunuz?</p>${yh}${yh?'<p class="lab" style="margin-top:24px">Formlar</p>':''}<div class="evg">${k}</div><div id="vekc" hidden><p class="lab" style="margin-top:18px">Hangi bölüm adına?</p><div class="chips">${DORD.map(d=>`<button class="chip" data-vekd="${esc(d)}">${esc(d)}</button>`).join('')}</div></div><div class="evalt"><button data-ev="gecmis">Geçmiş formlarım</button></div>`;
- $('#evann').append($('#ann'));renderAnn();if(YL.some(x=>x[0]==='ikonay'))ikSay()}
+ $('#evic').innerHTML=`${bk}<h1>${sel}, ${esc(ad)}</h1><p class="evs">${esc(S.gb==='Depo'?'Depo':S.dept)}. Ne yapmak istiyorsunuz?</p>${yo}${yh}${yh?'<p class="lab" style="margin-top:24px">Formlar</p>':''}<div class="evg">${k}</div><div id="vekc" hidden><p class="lab" style="margin-top:18px">Hangi bölüm adına?</p><div class="chips">${DORD.map(d=>`<button class="chip" data-vekd="${esc(d)}">${esc(d)}</button>`).join('')}</div></div><div class="evalt"><button data-ev="gecmis">Geçmiş formlarım</button></div>`;
+ $('#evann').append($('#ann'));renderAnn();if(YL.some(x=>x[0]==='ikonay'))ikSay();if(yo&&(!yozV||Date.now()-yozT>18e4))yozAl()}
 /* Fatih: başka bölüm adına sipariş (Kalealtı'nda İç Talep) */
 function vekBasla(d){S.vek={dept:S.dept};S.dept=d;S.gun=dstr(new Date());S.gunB=d;const T=TABS[d]||[];evGit(T.includes('sip')?'sip':'ict')}
 function vekBitir(){if(S.vek){S.dept=S.vek.dept;delete S.vek}fixTab();evde=true;save();render();scrollTo(0,0)}
 function vekCiz(){const b=$('#vekb');if(!b)return;b.innerHTML=S.vek?`<div class="ann"><p><b>${esc(S.dept)} adına giriyorsunuz</b>Form ${esc(S.dept)} bölümünden, sizin adınızla gider. Bitince kendi ekranınıza dönün.<span class="ra"><button data-vekb="1">Bitir, ana sayfaya dön</button></span></p></div>`:''}
 $('#vekb').addEventListener('click',e=>{if(e.target.closest('[data-vekb]'))vekBitir()});
+
+/* Yönetim özeti (Sinan Süme ve Şahin Deveci): ana sayfanın en üstünde günün durumu */
+var yozV=null,yozT=0,yozY=false;
+function yozHTML(panel){const v=yozV;if(!v)return`<p class="lab" style="margin-top:4px">Bugün işletmede</p><p class="small">${yozY?'Özet hazırlanıyor…':'Özet alınamadı.'}</p>`;
+ if(!v.ok)return`<p class="small">${esc(v.hata||'Özet alınamadı.')}</p>`;
+ const k=(n,a,u)=>`<div${u?' class="uy"':''}><b>${n===null||n===undefined?'?':esc(String(n))}</b><span>${a}</span></div>`;
+ return`<p class="lab" style="margin-top:4px">Bugün işletmede <span style="font-weight:400">· ${esc(v.simdi.slice(-5))}</span></p><div class="yk">${k(v.sorunSay,'Açık sorun',v.yuksek>0)}${k(v.sip,'Onay bekleyen sipariş satırı',v.sip>0)}${k(v.ik,'Bekleyen İK formu',v.ik>0)}${k(v.sevkBek,'Teslim bekleyen sevkiyat',v.sevkBek>0)}${k(v.ure,'Üretim formu')}${k(v.zayi,'Zayi satırı')}</div>`+
+  (v.sorun&&v.sorun.length?`<ul class="ys">${v.sorun.slice(0,3).map(x=>`<li><i class="o${x.onc==='Yüksek'?' y':''}">${esc(x.onc)}</i>${esc(x.tur)} · ${esc(x.bol)}<small>${esc(x.konu)}${x.h?' · '+x.h+' saattir':''}</small></li>`).join('')}</ul>`:'<p class="small" style="margin:8px 0 0">Açık sorun yok.</p>')+
+  (panel&&CFG.yonetim?`<button class="btn" data-yu="yonetim" style="width:100%;margin-top:10px">Yönetim panelini aç</button>`:'')}
+async function yozAl(){if(yozY)return;yozY=true;const b=$('#yoz');if(b&&!yozV)b.innerHTML=yozHTML(norm(S.name)===norm('Sinan Süme'));
+ try{const r=await fetch(CFG.sheets,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({islem:'svOzet',mail:S.mail,tok:S.tok})}).then(r=>r.json());yozV=r;yozT=Date.now()}catch(e){}
+ yozY=false;const c=$('#yoz');if(c)c.innerHTML=yozHTML(norm(S.name)===norm('Sinan Süme'))}
 function evGit(t){evde=false;$('#app').prepend($('#ann'));S.tab=t;qfilter='';$('#q').value='';save();render();scrollTo(0,0)}
 $('#evic').addEventListener('click',e=>{const vd=e.target.closest('[data-vekd]');if(vd){vekBasla(vd.dataset.vekd);return}const y=e.target.closest('[data-yu]');if(y){const u=CFG[y.dataset.yu];if(NATIVE){const br=plug('Browser');if(br&&br.open){br.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener');return}const b=e.target.closest('[data-ev]');if(!b)return;const k=b.dataset.ev;
  if(k==='vek'){const v=$('#vekc');v.hidden=!v.hidden;if(!v.hidden)v.scrollIntoView({block:'nearest'})}else if(k==='bildirim')webPushAc(false);else if(k==='ik')ikAc();else if(k==='sevk')svAc();else if(k==='sipd'){renderSipd();$('#sdlg').hidden=false;durAl()}else if(k==='gecmis'){renderHist();$('#hdlg').hidden=false;durAl()}else evGit(k)});
