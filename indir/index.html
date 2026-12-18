@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIRIN'O uygulamasını indir</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&family=Playfair+Display&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#292a33;--krem:#faf3e9;--line:#e7ddcf;--mute:#6f6763}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.55 Montserrat,system-ui,sans-serif}
+header{padding:18px 20px;border-bottom:1px solid var(--line)}
+header img{height:22px;display:block}
+main{max-width:520px;margin:0 auto;padding:28px 20px 40px}
+h1{font:400 40px/1.08 "Playfair Display",Georgia,serif;margin:0 0 10px}
+.alt{color:var(--mute);margin:0 0 26px}
+.indir{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;background:var(--ink);color:#fff;text-decoration:none;font-weight:600;font-size:17px}
+.indir svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.surum{color:var(--mute);font-size:13px;text-align:center;margin:10px 0 30px}
+ol{margin:0;padding:0;list-style:none;counter-reset:a;border-top:1px solid var(--line)}
+li{counter-increment:a;display:grid;grid-template-columns:34px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+li::before{content:counter(a);font:400 24px/1 "Playfair Display",Georgia,serif;color:#8a5a1f}
+li b{display:block}
+.not{background:var(--krem);padding:14px 16px;margin-top:24px;font-size:14px}
+</style>
+</head>
+<body>
+<header><img src="../img/logouzun.webp" alt="FIRIN'O"></header>
+<main>
+<h1>FIRIN'O uygulaması</h1>
+<p class="alt">Personel formu, İK formları, sayım ve bildirimler tek uygulamada.</p>
+<a class="indir" href="FIRINO.apk" download="FIRINO.apk"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Uygulamayı indir</a>
+<p class="surum">Sürüm 2.0 · Android</p>
+<ol>
+<li><span><b>Eski uygulamayı silin</b>Telefonda FIRIN'O simgesine basılı tutup "Kaldır"a dokunun.</span></li>
+<li><span><b>Yenisini kurun</b>İndirilen dosyayı açın. "Bilinmeyen uygulamalar" uyarısı çıkarsa bu kaynağa izin verin.</span></li>
+<li><span><b>İzinleri verin</b>Uygulama açılınca bildirim izni ister; "İzin ver" deyin. Kamera izni yalnız sayımda sorulur.</span></li>
+<li><span><b>Giriş yapın</b>Bölümünüzü ve adınızı seçin. Mailinize gelen 6 haneli kodu yazın; telefon sizi hatırlar.</span></li>
+</ol>
+<p class="not">iPhone kullananlar uygulama yerine formu tarayıcıdan açabilir: <a href="../">iktidarsen-design.github.io/f-r-no-</a></p>
+</main>
+</body>
+</html>
