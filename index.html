@@ -109,6 +109,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 </style>
 <section class="wrap" id="ev" hidden aria-live="polite"><div id="evann"></div><div id="evic"></div></section>
 <style>
+.ikkg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ikkg button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:400 12.5px/1.35 Montserrat,sans-serif}.ikkg b{font-weight:600;font-size:15px}.ikkg span{color:var(--mute)}.ikkg .on{border-color:var(--ure);background:var(--card)}
 .ikkim{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);background:var(--card)}.ikkim b{font-weight:600}.ikkim span{flex:1;color:var(--mute);font-size:13px}.ikkim button{border:0;background:none;color:var(--ink);font:600 13px Montserrat,sans-serif;text-decoration:underline;cursor:pointer}
 .bk{display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 16px;padding:14px 16px;border:1px solid var(--ure);background:var(--card);color:var(--ink);text-align:left;font:400 13px/1.45 Montserrat,sans-serif;cursor:pointer}.bk b{font-weight:600;font-size:15px}div.bk{cursor:default}
 #ev{padding-top:18px;padding-bottom:40px}body.ik #ev{display:none!important}
@@ -382,7 +383,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18i';
+const BUILD='2026-12-18j';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1005,17 +1006,19 @@ const IKN={pdks:'Kartta bir okutma eksikse iki saati de yazın. Gece çıktıysa
 let ik=null;
 function ikOk(){return/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(String((CFG||{}).ik||''))}
 const ikT=s=>s?s.split('-').reverse().join('.'):'',ikGun=r=>r.d1&&r.d2?Math.round((Date.parse(r.d2)-Date.parse(r.d1))/864e5)+1:0;
-function ikAc(){const kb=DORD.includes(S.dept)?S.dept:'',ka=(S.mail||staff(S.dept).includes(S.name))?S.name:'';ik={t:'',kilit:!!($('#setup').hidden&&kb&&ka),r:{bolum:kb,ad:ka},ok:null};document.body.classList.add('ik');ikCiz();scrollTo(0,0)}
+function ikAc(){ikKart=null;const kb=DORD.includes(S.dept)?S.dept:'',ka=(S.mail||staff(S.dept).includes(S.name))?S.name:'';ik={t:'',kilit:!!($('#setup').hidden&&kb&&ka),r:{bolum:kb,ad:ka},ok:null};document.body.classList.add('ik');ikCiz();scrollTo(0,0)}
 function ikKapat(){ik=null;document.body.classList.remove('ik');$('#ik').innerHTML='';if(S.name&&S.dept&&!editing){evde=true;render()}scrollTo(0,0)}
 function ikAdCiz(){const r=ik.r;if(!r.bolum)return'';const P=staff(r.bolum);if(P.length&&!r.yeni)return`<p class="lab">Adınız</p><div class="chips">${P.map(x=>`<button class="chip${r.ad===x?' on':''}" data-ika="${esc(x)}">${esc(x)}</button>`).join('')}<button class="chip" data-ika="">Listede yokum</button></div>`;
  return`<label class="lab" for="ik-ad">Adınız soyadınız</label><input id="ik-ad" data-ikf="ad" autocomplete="name" placeholder="Ad ve soyad" value="${esc(r.ad||'')}"><label class="lab" for="ik-gorev">Göreviniz</label><input id="ik-gorev" data-ikf="gorev" placeholder="Örnek: garson, usta, yardımcı" value="${esc(r.gorev||'')}">`}
-function ikCiz(){const r=ik.r,b=$('#ik');
+function ikCiz(){ikCiz0();ikKartCiz()}
+function ikCiz0(){const r=ik.r,b=$('#ik');
  if(ik.ok){b.innerHTML=`<div class="ikok"><svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M15 25l6.5 6.5L34 18"/></svg><h1>Formunuz gönderildi</h1><p>${esc(IKT[ik.ok.t][0])}, ${esc(ik.ok.r.ad)}<br>Form no ${esc(ik.ok.no)}</p><p class="small">Formu yalnız Sinan Süme görür. Onaylayınca İK'ya gider.${ik.ok.r.imza?'':' İmza atmadığınız için kâğıtta imzanız istenebilir.'}</p></div><div class="ikd"><button class="btn" data-ik="yeni">Başka form doldur</button><button class="btn pri" data-ik="kapat">Bitti</button></div>`;return}
  if(!ik.t){b.innerHTML=`<button class="ikg" data-ik="kapat">‹ ${$('#setup').hidden?'Ana sayfa':'Giriş sayfası'}</button><h1>İK formları</h1><p class="small">Bu formlar WhatsApp grubuna gitmez. Yalnız Sinan Süme görür.</p><div class="ikl">${Object.entries(IKT).map(([k,v])=>`<button data-ikt="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div>`;return}
  const F=IKF[ik.t],g=ikGun(r);
  b.innerHTML=`<button class="ikg" data-ik="geri">‹ İK formları</button><h1>${IKT[ik.t][0]}</h1><p class="small">${IKN[ik.t]}</p>
  ${ik.kilit?`<p class="lab">Formu dolduran</p><div class="ikkim"><b>${esc(r.ad)}</b><span>${esc(r.bolum)}</span><button data-ik="degis">Değiştir</button></div>`:`<p class="lab">Bölümünüz</p><div class="chips">${DORD.map(d=>`<button class="chip${r.bolum===d?' on':''}" data-ikb="${esc(d)}">${esc(d)}</button>`).join('')}</div>`}
  <div id="ikad">${ik.kilit?'':ikAdCiz()}</div>
+ ${S.tok&&S.mail&&ik.kilit?'<div id="ikkart"></div>':''}
  <div class="ikf">${F.map(([k,n,t])=>`<div class="${t==='text'?'tam':''}"><label class="lab" for="ik-${k}">${n}</label><input id="ik-${k}" data-ikf="${k}" type="${t}" value="${esc(r[k]||'')}"></div>`).join('')}</div>
  <p class="small" id="ikgun">${g>0&&ik.t!=='pdks'?g+' takvim günü':''}</p>
  ${ik.t==='rap'?'':`<label class="lab" for="ik-not">Açıklama (isteğe bağlı)</label><textarea id="ik-not" data-ikf="not" rows="2" maxlength="300">${esc(r.not||'')}</textarea>`}
@@ -1136,7 +1139,7 @@ async function mgGit(){const m=$('#mgmail').value.trim().toLowerCase();if(!/^[^@
    if(!r.ok){mgh(r.hata||'Kod gönderilemedi.');return}mgAdim=1;$('#mgkk').hidden=false;$('#mgbil').textContent=`Kod ${r.maske||m} adresine gönderildi. Gelen kutusunda yoksa gereksiz (spam) klasörüne bakın. Kod 10 dakika geçerli.`;$('#mggo').textContent='Giriş';mgh('');$('#mgkod').focus()}
   else{const k=$('#mgkod').value.replace(/\D/g,'');if(k.length!==6){mgh('6 haneli kodu yazın.');return}mgh('Kontrol ediliyor…');
    const r=await gPost({islem:'maildogrula',mail:m,kod:k});if(!r.ok){mgh(r.hata||'Kod yanlış.');return}
-   const d=DORD.includes(r.bolum)?r.bolum:ANA;S.name=r.ad;S.dept=d;S.mail=m;S.liste=false;S.dogru=d+'|'+r.ad;S.nameOk='2|'+d+'|'+r.ad;evde=true;editing=false;listeMod=false;pick='';mgAdim=0;$('#mgkod').value='';$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder';mgh('');
+   const d=DORD.includes(r.bolum)?r.bolum:ANA;S.name=r.ad;S.dept=d;S.mail=m;S.tok=r.tok||'';S.liste=false;S.dogru=d+'|'+r.ad;S.nameOk='2|'+d+'|'+r.ad;evde=true;editing=false;listeMod=false;pick='';mgAdim=0;$('#mgkod').value='';$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder';mgh('');
    fixTab();save();render();durAl();pushKur();toast('Giriş yapıldı. Bu telefon sizi hatırlayacak.')}}
  catch(e){mgh('İnternet bağlantısı yok. Bağlanınca tekrar deneyin.')}finally{$('#mggo').disabled=false}}
 $('#mggo').addEventListener('click',mgGit);
@@ -1145,9 +1148,9 @@ $('#mgmail').addEventListener('keydown',e=>{if(e.key==='Enter')mgGit()});
 $('#mgkod').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)mgGit()});
 $('#mgyok').addEventListener('click',()=>{listeMod=true;renderSetup();scrollTo(0,0)});
 $('#mgdon').addEventListener('click',()=>{listeMod=false;renderSetup();scrollTo(0,0)});
-$('#cikis').addEventListener('click',()=>{S.liste=false;S.name='';S.dept='';S.mail='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;listeMod=false;pick='';save();render();scrollTo(0,0)});
+$('#cikis').addEventListener('click',()=>{S.liste=false;S.tok='';S.name='';S.dept='';S.mail='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;listeMod=false;pick='';save();render();scrollTo(0,0)});
 /* Eski sürümde adını listeden seçmiş olanlar bir kez mail ile girer; yazılmış formlar kalır */
-if(S.name&&!S.mail&&!S.liste){S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
+if(S.name&&((!S.mail&&!S.liste)||(S.mail&&!S.tok))){S.mail='';S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
 /* Web bildirimleri (tarayıcı ve ana ekrana eklenmiş iPhone): Firebase ile telefonu kaydeder */
 var WPK={apiKey:'AIzaSyDCGWXE80M8J9X4VRNGONwXdQ1MWmcLjaA',authDomain:'firino-personel.firebaseapp.com',projectId:'firino-personel',messagingSenderId:'1032005398334',appId:'1:1032005398334:web:0900d51c2353166fbf466f'},VAPID='BMofbuvRM1M6lmHUoRoRRPhWrI5lyUDMx-q2oCRGvlxnKS1PexsQ9myK_0BTku4Wb_u6OIFqPh7y1n9XlaXPDU8',wpYukl=null;
 const wpVar=()=>!NATIVE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -1164,6 +1167,18 @@ async function webPushAc(sessiz){if(!wpVar()||!urlOk(CFG.bildirim))return;try{
 function ekranAc(ek){if(!ek||!S.name||!S.dept)return;if(ek==='ikonay'&&urlOk(CFG.ikonay)){location.href=CFG.ikonay;return}if(ek==='sip'&&tabs().includes('sip')){sayGit('sip');renderSipd();$('#sdlg').hidden=false;durAl()}else if(tabs().includes(ek))sayGit(ek)}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ekran!==undefined)ekranAc(e.data.ekran)});
 function ikSay(){const u=CFG.ik;if(!urlOk(u))return;fetch(u+'?ozet=1').then(r=>r.json()).then(j=>{const z=$('#ikrz');if(!z||!j||!j.ok)return;z.hidden=!j.bekleyen;z.textContent=j.bekleyen;z.setAttribute('aria-label',j.bekleyen+' form onay bekliyor')}).catch(()=>{})}
+/* İK formunda kart dökümünden gelen bilgiler: eksik güne dokununca tarih ve bilinen saat dolar */
+var ikKart=null,ikKartAl=false;
+const isoT=t=>{const m=String(t).match(/^(\d\d)\.(\d\d)\.(\d{4})$/);return m?m[3]+'-'+m[2]+'-'+m[1]:''};
+async function ikKartCiz(){const k=$('#ikkart');if(!k||!ik||!ik.t)return;
+ if(!ikKart){if(ikKartAl)return;ikKartAl=true;k.innerHTML='<p class="small">Kart dökümünüz yükleniyor…</p>';
+  try{const r=await gPost({islem:'kartlarim',mail:S.mail,tok:S.tok});ikKartAl=false;if(!r.ok){k.innerHTML='';return}ikKart=r;if(r.gorev&&!ik.r.gorev)ik.r.gorev=r.gorev}catch(e){ikKartAl=false;k.innerHTML='';return}}
+ const pd=ik.t==='pdks',L=ikKart.L.map((x,i)=>({...x,i})).filter(x=>pd?x.tur==='pdks':x.tur==='izin');
+ if(!L.length){k.innerHTML=`<p class="small" style="margin:12px 0 0">${pd?'Kart dökümünde eksik basımınız görünmüyor. Tarih ve saatleri kendiniz yazın.':'Kart dökümünde devamsız gününüz görünmüyor.'}</p>`;return}
+ k.innerHTML=`<p class="lab">${pd?'Kartta eksik görünen günleriniz':'Devamsız görünen günleriniz'}</p><p class="small" style="margin:0 0 8px">Güne dokunun; tarih${pd?' ve kartta görünen saat':''} kendiliğinden dolar.</p><div class="ikkg">${L.map(x=>`<button data-kg="${x.i}"${isoT(x.tarih)===ik.r.d1?' class="on"':''}><b>${esc(x.tarih.slice(0,5))}</b><span>${pd?(x.giris?'Giriş '+esc(x.giris)+', çıkış yok':x.cikis?'Çıkış '+esc(x.cikis)+', giriş yok':esc(x.sorun)):'devamsız'}</span></button>`).join('')}</div>`}
+$('#ik').addEventListener('click',e=>{const b=e.target.closest('[data-kg]');if(!b||!ikKart)return;const x=ikKart.L[+b.dataset.kg],r=ik.r,d=isoT(x.tarih);r.d1=d;r.d2=d;
+ if(ik.t==='pdks'){r.s1=x.giris||'';r.s2=x.cikis||''}ikCiz();const bos=ik.t==='pdks'?(x.giris?'s2':'s1'):'';if(bos){const i=$('#ik-'+bos);if(i){i.focus();i.scrollIntoView({block:'center'})}}
+ toast(ik.t==='pdks'?(x.giris?'Giriş saati kartınızdan geldi. Çıkış saatini yazın.':'Çıkış saati kartınızdan geldi. Giriş saatini yazın.'):'Tarih doldu.')});
 function ikoGoster(){const u=String(CFG.ikonay||'');$('#iko').hidden=!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)}
 $('#ikol').addEventListener('click',e=>{e.preventDefault();const u=CFG.ikonay;if($('#iko').hidden||!u)return;if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener')});
 function muhGoster(){const u=String(CFG.muhasebe||'');$('#muh').hidden=!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)}
