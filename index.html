@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="img/ikon180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="FIRIN'O">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>FIRIN'O Sipariş, Zayi ve Üretim</title>
 <meta name="claude:search" content="Telefonda doldurulan sipariş, iç talep, zayi ve günlük üretim formu. Personel malzemeyi kod ya da adla arar, miktarı ve birimi girer, formu WhatsApp mesajı olarak gönderir ya da PDF olarak kaydeder. Her formun kendi renginde olduğu, karbon kopyalı fiş defterine benzeyen sekmeli bir mobil form uygulaması.">
 <link href="fonts/fonts.css" rel="stylesheet">
@@ -105,6 +110,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 <section class="wrap" id="ev" hidden aria-live="polite"><div id="evann"></div><div id="evic"></div></section>
 <style>
 .ikkim{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);background:var(--card)}.ikkim b{font-weight:600}.ikkim span{flex:1;color:var(--mute);font-size:13px}.ikkim button{border:0;background:none;color:var(--ink);font:600 13px Montserrat,sans-serif;text-decoration:underline;cursor:pointer}
+.bk{display:flex;flex-direction:column;gap:4px;width:100%;margin:0 0 16px;padding:14px 16px;border:1px solid var(--ure);background:var(--card);color:var(--ink);text-align:left;font:400 13px/1.45 Montserrat,sans-serif;cursor:pointer}.bk b{font-weight:600;font-size:15px}div.bk{cursor:default}
 #ev{padding-top:18px;padding-bottom:40px}body.ik #ev{display:none!important}
 #ev h1{font:400 34px/1.1 "Playfair Display",Georgia,serif;margin:6px 0 4px}#ev .evs{color:var(--mute);font-size:14px;margin:0 0 18px}
 .evg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
@@ -376,7 +382,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18h';
+const BUILD='2026-12-18i';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -946,7 +952,7 @@ fetch('lists.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new
  .catch(()=>{$('#quick').innerHTML='<p class="empty">Bölüm listesi yüklenemedi. Sayfayı yenileyin.</p>'});
 fetch('items.json?t='+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(a=>{for(const it of a){it.s=norm(it.k+' '+it.a+' '+(it.g||'')+' '+(it.es||''));byCode.set(it.k,it)}items=a;render()})
  .catch(()=>{$('#q').placeholder='Liste yüklenemedi';$('#res').innerHTML='<p class="empty">Malzeme listesi yüklenemedi. Sayfayı yenileyin.</p>'});
-fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};flush();checkName();yonGoster();muhGoster();ikoGoster();bilGoster();pushKur();kimlikHatirlat();sipGoster();render();yetCiz();durAl()}}).catch(()=>{});
+fetch('config.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():null).then(c=>{if(c){CFG={...CFG,...c};flush();checkName();yonGoster();muhGoster();ikoGoster();bilGoster();pushKur();kimlikHatirlat();webPushAc(true);{const q=new URLSearchParams(location.search).get('ekran');if(q){history.replaceState(null,'',location.pathname);setTimeout(()=>ekranAc(q),300)}}sipGoster();render();yetCiz();durAl()}}).catch(()=>{});
 /* Yönetici paneli: ayrı Google adresi; yalnız Sinan Süme'nin iki hesabıyla açılır (kontrol Google tarafında).
    Uygulamada telefonun tarayıcısında açılır, çünkü Google girişi uygulama penceresinde çalışmaz. */
 function yonGoster(){const u=String(CFG.yonetim||'');$('#yon').hidden=!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)}
@@ -1113,12 +1119,13 @@ function renderEv(){const TT=tabs(),T=TT.filter(x=>x!=='say'),h=new Date().getHo
  if(ikOk())k+=`<button data-ev="ik">${evIk('ik')}<b>İK Formları</b><small>İzin, PDKS, dış görev, rapor</small></button>`;
  if(TT.includes('say'))k+=`<button data-ev="say" class="gen${yakin||TT.length===1?' yakin':''}">${evIk('say')}<span><b>${S.dept===ANA?'Ana sayım':'Ay sonu sayımı'}</b><br><small>${yakin?'Sayım zamanı: buradan yapın.':'Ayda bir, ay sonunda yapılır.'}</small></span></button>`;
  const yk=norm(S.name),SN=norm('Sinan Süme'),SD=norm('Şahin Deveci'),YL=[['siparis','Sipariş takip','Onay ve alım','sipd'],['muhasebe','Satın alma','Fiş ve tutar','sip'],['yonetim','Yönetim','Zayi onayı, özet','ure'],['ikonay','İK onay','İzin, PDKS, kart kontrolü','ik'],['bildirimpanel','Bildirim gönder','Personele mesaj','say']].filter(x=>(yk===SN||(yk===SD&&/siparis|muhasebe/.test(x[0])))&&/^https:\/\/script\.google\.com\//.test(String(CFG[x[0]]||'')));
- const yh=YL.length?`<p class="lab" style="margin-top:24px">Yetkili</p><div class="evg">${YL.map(x=>`<button data-yu="${x[0]}">${evIk(x[3])}<b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>`:'';
- $('#evic').innerHTML=`<h1>${sel}, ${esc(ad)}</h1><p class="evs">${esc(S.dept)}. Ne yapmak istiyorsunuz?</p><div class="evg">${k}</div>${yh}<div class="evalt"><button data-ev="gecmis">Geçmiş formlarım</button></div>`;
- $('#evann').append($('#ann'));renderAnn()}
+ const yh=YL.length?`<p class="lab" style="margin-top:4px">Yetkili</p><div class="evg">${YL.map(x=>`<button data-yu="${x[0]}">${x[0]==='ikonay'?'<span class="rozet" id="ikrz" hidden></span>':''}${evIk(x[3])}<b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>`:'';
+ const bk=bildKutu();
+ $('#evic').innerHTML=`${bk}<h1>${sel}, ${esc(ad)}</h1><p class="evs">${esc(S.dept)}. Ne yapmak istiyorsunuz?</p>${yh}${yh?'<p class="lab" style="margin-top:24px">Formlar</p>':''}<div class="evg">${k}</div><div class="evalt"><button data-ev="gecmis">Geçmiş formlarım</button></div>`;
+ $('#evann').append($('#ann'));renderAnn();if(YL.some(x=>x[0]==='ikonay'))ikSay()}
 function evGit(t){evde=false;$('#app').prepend($('#ann'));S.tab=t;qfilter='';$('#q').value='';save();render();scrollTo(0,0)}
 $('#evic').addEventListener('click',e=>{const y=e.target.closest('[data-yu]');if(y){const u=CFG[y.dataset.yu];if(NATIVE){const br=plug('Browser');if(br&&br.open){br.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener');return}const b=e.target.closest('[data-ev]');if(!b)return;const k=b.dataset.ev;
- if(k==='ik')ikAc();else if(k==='sipd'){renderSipd();$('#sdlg').hidden=false;durAl()}else if(k==='gecmis'){renderHist();$('#hdlg').hidden=false;durAl()}else evGit(k)});
+ if(k==='bildirim')webPushAc(false);else if(k==='ik')ikAc();else if(k==='sipd'){renderSipd();$('#sdlg').hidden=false;durAl()}else if(k==='gecmis'){renderHist();$('#hdlg').hidden=false;durAl()}else evGit(k)});
 $('#evd').addEventListener('click',()=>{evde=true;render();scrollTo(0,0)});
 /* Mail ile giriş: kayıtlı maile kod gider, ad ve bölüm İK personel kaydından gelir */
 var listeMod=false,mgAdim=0;
@@ -1141,6 +1148,22 @@ $('#mgdon').addEventListener('click',()=>{listeMod=false;renderSetup();scrollTo(
 $('#cikis').addEventListener('click',()=>{S.liste=false;S.name='';S.dept='';S.mail='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;listeMod=false;pick='';save();render();scrollTo(0,0)});
 /* Eski sürümde adını listeden seçmiş olanlar bir kez mail ile girer; yazılmış formlar kalır */
 if(S.name&&!S.mail&&!S.liste){S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
+/* Web bildirimleri (tarayıcı ve ana ekrana eklenmiş iPhone): Firebase ile telefonu kaydeder */
+var WPK={apiKey:'AIzaSyDCGWXE80M8J9X4VRNGONwXdQ1MWmcLjaA',authDomain:'firino-personel.firebaseapp.com',projectId:'firino-personel',messagingSenderId:'1032005398334',appId:'1:1032005398334:web:0900d51c2353166fbf466f'},VAPID='BMofbuvRM1M6lmHUoRoRRPhWrI5lyUDMx-q2oCRGvlxnKS1PexsQ9myK_0BTku4Wb_u6OIFqPh7y1n9XlaXPDU8',wpYukl=null;
+const wpVar=()=>!NATIVE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const iosSafari=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)&&!(navigator.standalone||matchMedia('(display-mode: standalone)').matches);
+function betik(src){return new Promise((r,x)=>{const t=document.createElement('script');t.src=src;t.onload=r;t.onerror=x;document.head.append(t)})}
+function bildKutu(){if(NATIVE)return'';if(iosSafari())return`<div class="bk"><b>Bildirim almak için</b><span>Safari'de alttaki Paylaş düğmesine dokunun, "Ana Ekrana Ekle"yi seçin. Sonra FIRIN'O'yu ana ekrandaki simgeden açın.</span></div>`;
+ if(wpVar()&&Notification.permission==='default')return`<button class="bk" data-ev="bildirim"><b>Bildirimleri açın</b><span>Sipariş onayı, zayi kararı ve sayım günü haberleri telefonunuza gelsin.</span></button>`;return''}
+async function webPushAc(sessiz){if(!wpVar()||!urlOk(CFG.bildirim))return;try{
+ if(!sessiz){const p=await Notification.requestPermission();if(p!=='granted'){toast('Bildirim izni verilmedi. Telefon ayarlarından açabilirsiniz.');if(evde)render();return}}else if(Notification.permission!=='granted')return;
+ if(!wpYukl)wpYukl=betik('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js').then(()=>betik('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js'));await wpYukl;
+ if(!firebase.apps.length)firebase.initializeApp(WPK);const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;const msg=firebase.messaging();
+ const tok=await msg.getToken({vapidKey:VAPID,serviceWorkerRegistration:reg});if(tok){pushTok=tok;pushGonder();if(!sessiz)toast('Bildirimler açıldı.')}
+ msg.onMessage(m=>{const n=m.notification||{};toast((n.title||"FIRIN'O")+(n.body?': '+n.body:''))});if(evde&&!sessiz)render()}catch(e){if(!sessiz)toast('Bildirimler açılamadı. Biraz sonra tekrar deneyin.')}}
+function ekranAc(ek){if(!ek||!S.name||!S.dept)return;if(ek==='ikonay'&&urlOk(CFG.ikonay)){location.href=CFG.ikonay;return}if(ek==='sip'&&tabs().includes('sip')){sayGit('sip');renderSipd();$('#sdlg').hidden=false;durAl()}else if(tabs().includes(ek))sayGit(ek)}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.ekran!==undefined)ekranAc(e.data.ekran)});
+function ikSay(){const u=CFG.ik;if(!urlOk(u))return;fetch(u+'?ozet=1').then(r=>r.json()).then(j=>{const z=$('#ikrz');if(!z||!j||!j.ok)return;z.hidden=!j.bekleyen;z.textContent=j.bekleyen;z.setAttribute('aria-label',j.bekleyen+' form onay bekliyor')}).catch(()=>{})}
 function ikoGoster(){const u=String(CFG.ikonay||'');$('#iko').hidden=!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)}
 $('#ikol').addEventListener('click',e=>{e.preventDefault();const u=CFG.ikonay;if($('#iko').hidden||!u)return;if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener')});
 function muhGoster(){const u=String(CFG.muhasebe||'');$('#muh').hidden=!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec$/.test(u)}
