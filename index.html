@@ -36,8 +36,8 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 .who span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .who #hist{color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:0 10px;min-height:34px;margin-right:4px}
 .who button{flex:none;border:0;background:none;color:var(--acc);font-weight:600;padding:0 4px;min-height:40px;cursor:pointer;font-size:14px}
-#ayson{display:flex;align-items:center;gap:14px;width:100%;margin:22px 0 6px;padding:14px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:400 13px/1.4 Montserrat,sans-serif}#ayson[hidden],#aysd[hidden],.tabs[hidden]{display:none}
-#ayson>svg{width:28px;height:28px;flex:none;color:var(--mute)}#ayson>span{flex:1;min-width:0}#ayson b{display:block;font:400 19px/1.2 "Playfair Display",Georgia,serif}#ayson small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}#ayson svg.ok{width:18px;height:18px}
+#ayson,#ikk{display:flex;align-items:center;gap:14px;width:100%;margin:22px 0 6px;padding:14px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-align:left;cursor:pointer;font:400 13px/1.4 Montserrat,sans-serif}#ayson[hidden],#ikk[hidden],#aysd[hidden],.tabs[hidden]{display:none}
+#ayson>svg,#ikk>svg{width:28px;height:28px;flex:none;color:var(--mute)}#ayson>span,#ikk>span{flex:1;min-width:0}#ayson b,#ikk b{display:block;font:400 19px/1.2 "Playfair Display",Georgia,serif}#ayson small,#ikk small{display:block;margin-top:3px;font-size:12.5px;color:var(--mute)}#ikk{margin-top:6px}#ayson svg.ok,#ikk svg.ok{width:18px;height:18px}
 #ayson.yakin{background:var(--card);border-color:var(--acc)}#ayson.yakin>svg,#ayson.yakin small{color:var(--acc)}
 #aysd{display:flex;align-items:center;gap:6px;margin:14px 0 0;padding:10px 0;border:0;background:none;color:var(--acc);font:500 14px/1 Montserrat,sans-serif;cursor:pointer}#aysd svg{width:18px;height:18px}
 </style>
@@ -185,6 +185,7 @@ textarea{resize:vertical}
     <textarea id="note" rows="2" placeholder="İsteğe bağlı"></textarea>
   </section>
   <button id="ayson" class="ayson" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3"/></svg><span><b>Ay sonu sayımı</b><small></small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <button id="ikk" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/></svg><span><b>İK Formları</b><small>Yıllık izin, PDKS düzeltme, dış görev ve rapor bildirimi</small></span><svg class="ok" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
   <p class="small" style="text-align:center">Malzeme listesi Orion'dan alındı · 17.12.2026</p>
 </main>
 
@@ -346,7 +347,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18e';
+const BUILD='2026-12-18f';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -537,7 +538,7 @@ function renderTabs(){const TT=tabs(),T=TT.length>1?TT.filter(x=>x!=='say'):TT,n
  T.forEach(t=>{const b=nav.querySelector(`[data-t=${t}]`);if(b)nav.append(b)});nav.querySelectorAll('button').forEach(b=>{b.hidden=!T.includes(b.dataset.t);b.setAttribute('aria-selected',String(b.dataset.t===S.tab))});
  const var_=TT.includes('say')&&TT.length>1,sayda=S.tab==='say',g=new Date(),son=new Date(g.getFullYear(),g.getMonth()+1,0).getDate(),yakin=g.getDate()>=son-2||g.getDate()<=3;
  nav.hidden=var_&&sayda;$('#aysd').hidden=!(var_&&sayda);
- const k=$('#ayson');k.hidden=!var_||sayda;k.classList.toggle('yakin',yakin);k.querySelector('small').textContent=yakin?'Sayım zamanı: ay sonu sayımını buradan yapın.':'Ayda bir, ay sonunda yapılır.'}
+ const k=$('#ayson');k.hidden=!var_||sayda;$('#ikk').hidden=sayda||!ikOk();k.classList.toggle('yakin',yakin);k.querySelector('small').textContent=yakin?'Sayım zamanı: ay sonu sayımını buradan yapın.':'Ayda bir, ay sonunda yapılır.'}
 
 function sayGit(t){S.tab=t;qfilter='';$('#q').value='';save();render();scrollTo({top:0})}
 function render(){const set=!S.name||!S.dept||editing;$('#setup').hidden=!set;$('#app').hidden=set;$('#bar').hidden=set;
@@ -833,7 +834,7 @@ $('#go').addEventListener('click',()=>{const n=$('#nm').value.trim(),d=pick||S.d
  const P=staff(d),hit=P.find(x=>norm(x)===norm(n)),ad=hit||tc(n);kimlikSor(d,ad,true,()=>{S.name=ad;S.dept=d;S.nameOk='2|'+d+'|'+S.name;freeNm=false;pick='';editing=false;qfilter='';fixTab();save();render();durAl();pushKur()})});
 $('#nm').addEventListener('input',()=>{if(!$('#setup').hidden){const cn=norm($('#nm').value.trim());$('#names').querySelectorAll('[data-n]').forEach(c=>c.classList.toggle('on',norm(c.dataset.n)===cn))}});
 $('#who').addEventListener('click',e=>{if(e.target.id==='chg'){editing=true;picking=false;pick=S.dept;$('#nm').value=S.name;freeNm=!!staff(S.dept).length&&!staff(S.dept).some(x=>norm(x)===norm(S.name));render()}});
-$('#ayson').addEventListener('click',()=>sayGit('say'));$('#aysd').addEventListener('click',()=>sayGit(tabs().find(x=>x!=='say')));document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==S.tab){S.tab=b.dataset.t;qfilter='';$('#q').value='';save();render();scrollTo({top:0})}});
+$('#ayson').addEventListener('click',()=>sayGit('say'));$('#ikk').addEventListener('click',ikAc);$('#aysd').addEventListener('click',()=>sayGit(tabs().find(x=>x!=='say')));document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b&&b.dataset.t!==S.tab){S.tab=b.dataset.t;qfilter='';$('#q').value='';save();render();scrollTo({top:0})}});
 $('#acil').addEventListener('click',e=>{const b=e.target.closest('[data-ac]');if(b){cur().acil=b.dataset.ac;save();render()}});
 $('#teslim').addEventListener('change',e=>{cur().teslim=e.target.value;save();renderBar()});
 $('#shift').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){cur().shift=b.dataset.s;save();render()}});
@@ -974,7 +975,7 @@ function ikAdCiz(){const r=ik.r;if(!r.bolum)return'';const P=staff(r.bolum);if(P
  return`<label class="lab" for="ik-ad">Adınız soyadınız</label><input id="ik-ad" data-ikf="ad" autocomplete="name" placeholder="Ad ve soyad" value="${esc(r.ad||'')}"><label class="lab" for="ik-gorev">Göreviniz</label><input id="ik-gorev" data-ikf="gorev" placeholder="Örnek: garson, usta, yardımcı" value="${esc(r.gorev||'')}">`}
 function ikCiz(){const r=ik.r,b=$('#ik');
  if(ik.ok){b.innerHTML=`<div class="ikok"><svg viewBox="0 0 48 48" width="56" height="56" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="24" cy="24" r="21"/><path d="M15 25l6.5 6.5L34 18"/></svg><h1>Formunuz gönderildi</h1><p>${esc(IKT[ik.ok.t][0])}, ${esc(ik.ok.r.ad)}<br>Form no ${esc(ik.ok.no)}</p><p class="small">Formu yalnız Sinan Süme görür. Onaylayınca İK'ya gider.${ik.ok.r.imza?'':' İmza atmadığınız için kâğıtta imzanız istenebilir.'}</p></div><div class="ikd"><button class="btn" data-ik="yeni">Başka form doldur</button><button class="btn pri" data-ik="kapat">Bitti</button></div>`;return}
- if(!ik.t){b.innerHTML=`<button class="ikg" data-ik="kapat">‹ Giriş sayfası</button><h1>İK formları</h1><p class="small">Bu formlar WhatsApp grubuna gitmez. Yalnız Sinan Süme görür.</p><div class="ikl">${Object.entries(IKT).map(([k,v])=>`<button data-ikt="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div>`;return}
+ if(!ik.t){b.innerHTML=`<button class="ikg" data-ik="kapat">‹ ${$('#setup').hidden?'Formlara dön':'Giriş sayfası'}</button><h1>İK formları</h1><p class="small">Bu formlar WhatsApp grubuna gitmez. Yalnız Sinan Süme görür.</p><div class="ikl">${Object.entries(IKT).map(([k,v])=>`<button data-ikt="${k}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')}</div>`;return}
  const F=IKF[ik.t],g=ikGun(r);
  b.innerHTML=`<button class="ikg" data-ik="geri">‹ İK formları</button><h1>${IKT[ik.t][0]}</h1><p class="small">${IKN[ik.t]}</p>
  <p class="lab">Bölümünüz</p><div class="chips">${DORD.map(d=>`<button class="chip${r.bolum===d?' on':''}" data-ikb="${esc(d)}">${esc(d)}</button>`).join('')}</div>
