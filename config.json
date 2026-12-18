@@ -2,9 +2,9 @@
  "sheets": "https://script.google.com/macros/s/AKfycbxK2JY7fUblub2peiJMJ5zPQSuHRD1dqoPqWj_MEkcm0yDT0yOepar1s6jxVSwivlYE/exec",
  "duyurular": [
   {
-   "id": "2026-12-18-yenilendi",
-   "baslik": "Form yenilendi",
-   "metin": "Sayım artık en altta, 'Ay sonu sayımı' kartında; yalnız kendi alanınızı sayın. İzin, PDKS ve dış görev için kapaktaki İK Formları'nı kullanın. Adınızı listeden seçin, siparişinizin durumunu Siparişlerim'den görün.",
+   "id": "2026-12-18-anasayfa",
+   "baslik": "Yeni ana sayfa",
+   "metin": "Artık mail adresinizle giriyorsunuz; adınız ve bölümünüz kendiliğinden gelir. Ana sayfada her iş ayrı kutucukta: formlar, Siparişlerim, İK Formları ve ay sonu sayımı. Formdan dönmek için üstteki '‹ Ana sayfa'ya dokunun.",
    "bitis": "2027-01-10"
   },
   {
