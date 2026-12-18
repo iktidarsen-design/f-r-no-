@@ -2,17 +2,19 @@
  "sheets": "https://script.google.com/macros/s/AKfycbxK2JY7fUblub2peiJMJ5zPQSuHRD1dqoPqWj_MEkcm0yDT0yOepar1s6jxVSwivlYE/exec",
  "duyurular": [
   {
-   "id": "2026-12-17-yenilikler",
-   "baslik": "Formda yenilikler",
-   "metin": "Adınızı artık listeden seçiyorsunuz. Siparişinizin onaylanıp alındığını Sipariş sekmesindeki Siparişlerim düğmesinden görürsünüz. Son siparişinizi ya da iç talebinizi tek dokunuşla tekrar doldurabilirsiniz; miktarları kontrol edin. Zayi yoksa 'Bugün zayi yok' düğmesine basın.",
-   "bitis": "2026-12-28"
+   "id": "2026-12-18-yenilendi",
+   "baslik": "Form yenilendi",
+   "metin": "Sayım artık en altta, 'Ay sonu sayımı' kartında; yalnız kendi alanınızı sayın. İzin, PDKS ve dış görev için kapaktaki İK Formları'nı kullanın. Adınızı listeden seçin, siparişinizin durumunu Siparişlerim'den görün.",
+   "bitis": "2027-01-10"
   },
   {
    "id": "2026-12-17-ekmek",
    "baslik": "Ekmek dağıtımı",
    "metin": "Mutfak ve Kurumsal kutuları eklendi. Müşterilere ayrılan ekmekleri genel nota değil, ürünün altındaki Kurumsal kutusuna yazın.",
    "bitis": "2026-12-28",
-   "bolumler": ["Ekmek"]
+   "bolumler": [
+    "Ekmek"
+   ]
   },
   {
    "id": "2026-12-16-paket-salon",
@@ -43,16 +45,55 @@
   }
  ],
  "personel": {
-  "Pastahane": ["Barış", "Onur", "Seda", "Ahmet Ö.", "Rıdvan", "Deniz"],
-  "Mutfak": ["Yunus", "Mikail", "Fahri", "Tarık", "Berat"],
-  "Bar": ["Özgür", "Hasan", "İbrahim"],
-  "Ekmek": ["Seydi", "Ahmet D."],
-  "Salon": ["Özgür", "Erkan", "Eda", "Duygu", "Ceren", "Musab", "Fatma K."],
-  "Kalealtı": ["Dilara", "Ahmet P.", "İlker"],
-  "HK (Temizlik)": ["Şahin K.", "Tuğba", "Ayşe", "Fatma T."]
+  "Pastahane": [
+   "Barış",
+   "Onur",
+   "Seda",
+   "Ahmet Ö.",
+   "Rıdvan",
+   "Deniz"
+  ],
+  "Mutfak": [
+   "Yunus",
+   "Mikail",
+   "Fahri",
+   "Tarık",
+   "Berat"
+  ],
+  "Bar": [
+   "Özgür",
+   "Hasan",
+   "İbrahim"
+  ],
+  "Ekmek": [
+   "Seydi",
+   "Ahmet D."
+  ],
+  "Salon": [
+   "Özgür",
+   "Erkan",
+   "Eda",
+   "Duygu",
+   "Ceren",
+   "Musab",
+   "Fatma K."
+  ],
+  "Kalealtı": [
+   "Dilara",
+   "Ahmet P.",
+   "İlker"
+  ],
+  "HK (Temizlik)": [
+   "Şahin K.",
+   "Tuğba",
+   "Ayşe",
+   "Fatma T."
+  ]
  },
  "yonetim": "https://script.google.com/macros/s/AKfycbzLMFsqjA6z_a0sxRgXeZZBn45CufFc7tGnpp16329nxg1EX4LUFOzXnwo73LjOEgBM/exec",
  "muhasebe": "https://script.google.com/macros/s/AKfycbwfcVpf3cNO8N2MIbSbQ3AafU1xCrlS2VDxIJ3h_ekuO-xarfE7DtdYPzE1tFEBFOiZ/exec",
  "siparis": "https://script.google.com/macros/s/AKfycbwfcVpf3cNO8N2MIbSbQ3AafU1xCrlS2VDxIJ3h_ekuO-xarfE7DtdYPzE1tFEBFOiZ/exec?sayfa=siparis",
- "durum": "https://script.google.com/macros/s/AKfycbxZh5wHwUZoTYbvCfOnRZarvdrWxTp6q12w4BRNOY0miwtCLcMxo4W3nKfFQ96vZI0U/exec"
+ "durum": "https://script.google.com/macros/s/AKfycbxZh5wHwUZoTYbvCfOnRZarvdrWxTp6q12w4BRNOY0miwtCLcMxo4W3nKfFQ96vZI0U/exec",
+ "ik": "https://script.google.com/macros/s/AKfycbxsubaT9LBz4xs8jh4mCViEf8Xne3P1pv3rj-yJ1BBPg7CFv-jQykla5rpAfAebwPmguw/exec",
+ "ikonay": "https://script.google.com/a/macros/firinobakery.com/s/AKfycbwjaWFaS7KJkonJIryqZB6DlCuJeQlCYcIN2cvoC0J97dbTbhKJjLwRHcD3g6LzQh-K9g/exec"
 }
