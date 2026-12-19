@@ -413,7 +413,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-18s';
+const BUILD='2026-12-19a';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1286,10 +1286,10 @@ function vekCiz(){const b=$('#vekb');if(!b)return;b.innerHTML=S.vek?`<div class=
 $('#vekb').addEventListener('click',e=>{if(e.target.closest('[data-vekb]'))vekBitir()});
 
 /* Reçete kütüphanesi: personel bakar, kaç tane yapacağını yazar, miktarlar hesaplanır */
-var rkV=null,rkY=false,rkH='';const RKK='firino-rk';
-try{const o=JSON.parse(localStorage.getItem(RKK)||'null');if(o&&o.m===S.mail)rkV=o.R}catch(e){}
+var rkV=null,rkY=false,rkH='',rkS=false;const RKK='firino-rk';
+try{const o=JSON.parse(localStorage.getItem(RKK)||'null');if(o&&o.m===S.mail){rkV=o.R;rkS=!!o.s}}catch(e){}
 async function rkAl(zorla){if(!rc)return;if(!S.mail||!S.tok){rkH='Reçeteleri görmek için mail adresinizle giriş yapın.';rcCiz();return}if(rkY||(rkV&&!zorla&&rkV._t&&Date.now()-rkV._t<6e5)){return}rkY=true;rkH='';if(!rkV)rcCiz();
- try{const r=await svPost({islem:'rcKutuphane',mail:S.mail,tok:S.tok});if(!r.ok)throw new Error(r.hata||'');rkV=r.R;rkV._t=Date.now();try{localStorage.setItem(RKK,JSON.stringify({m:S.mail,R:r.R}))}catch(e){}}catch(e){rkH=e.message||'Reçeteler alınamadı. İnternet bağlantınızı kontrol edin.'}
+ try{const r=await svPost({islem:'rcKutuphane',mail:S.mail,tok:S.tok});if(!r.ok)throw new Error(r.hata||'');rkV=r.R;rkS=!!r.sef;rkV._t=Date.now();try{localStorage.setItem(RKK,JSON.stringify({m:S.mail,s:rkS,R:r.R}))}catch(e){}}catch(e){rkH=e.message||'Reçeteler alınamadı. İnternet bağlantınızı kontrol edin.'}
  rkY=false;if(rc&&rc.sek==='kut')rcCiz()}
 function rkBul(k){return rkV?rkV.find(r=>r.k===k):null}
 function rkSayi(n){const r=Math.round(n*100)/100;return String(r).replace('.',',')}
@@ -1300,7 +1300,7 @@ function rkHTML(){if(!S.mail||!S.tok)return`<p class="empty">Reçeteleri görmek
   return`<button class="evd" data-rkg="1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Reçetelere dön</button>
   <h2 class="rkb">${esc(r.a)}</h2><p class="small" style="margin:0">${esc(r.k)} · ${esc(r.t)} · Reçete ${rkSayi(r.v)} ${esc(r.vb)} için${r.s>1?' · sürüm '+r.s:''}</p>
   <div class="rkn"><label for="rkn">Kaç ${esc(r.vb.toLocaleLowerCase('tr-TR'))} yapacaksınız?</label><input id="rkn" inputmode="decimal" value="${esc(rc.kn)}"></div>
-  <div id="rkh"></div>`}
+  <div id="rkh"></div>${rkS?`<button class="btn" data-rked="${esc(r.k)}" style="width:100%;margin-top:14px">Bu reçeteyi düzelt</button>`:''}`}
  return`<div class="srch" style="margin-top:0"><label class="lab" for="rkq">Reçete ara</label><input id="rkq" type="search" value="${esc(rc.kq)}" placeholder="Ürün adı ya da kodu" autocomplete="off"></div><div id="rkl"></div>${rkH?`<p class="small" style="color:var(--zay)">${esc(rkH)}</p>`:''}
  <button class="chip" data-rky="1" style="margin:14px auto 0;display:block">${rkY?'Yenileniyor…':'Listeyi yenile'}</button>`}
 function rkListeCiz(){const b=$('#rkl');if(!b||!rkV)return;const t=norm(rc.kq).split(' ').filter(Boolean);const L=rkV.filter(r=>{const s=norm(r.k+' '+r.a);return t.every(w=>s.includes(w))});
@@ -1322,7 +1322,8 @@ function rcAra(qs){const t=norm(qs).replace(/\s+/g,' ').trim().split(' ').filter
  for(const it of items){if(!it.s)continue;let p=0,ok=true;for(const w of t){const i=it.s.indexOf(w);if(i<0){ok=false;break}p+=i===0?3:(it.s[i-1]===' '?2:1);if((' '+it.s+' ').includes(' '+w+' '))p+=3}if(!ok)continue;if(norm(it.k)===t.join(' '))p+=20;if(it.t==='M')p+=.5;o.push([p,it])}
  return o.sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1])}
 function rcSay(v){const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:NaN}
-function rcCiz(){if(!rc)return;const b=$('#rec'),f=rc.f,s=rc.s,sek=rc.sek;
+function rcF(){return rc.e||rc.f}
+function rcCiz(){if(!rc)return;const b=$('#rec'),f=rcF(),s=rc.s,sek=rc.sek;
  const tab=(k,a)=>`<button role="tab" data-rct="${k}" aria-selected="${sek===k}">${a}</button>`;
  let h=`<button class="evd" data-rcx="1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Ana sayfa</button><h1>Reçete</h1>
  <p class="small" style="margin:0">Reçeteye bakın ve kaç tane yapacağınıza göre hesaplatın. Listede olmayan ürünün reçetesini Yeni'den yazın; reçetesi olmayan günlük işi Serbest'e kaydedin.</p>
@@ -1330,20 +1331,22 @@ function rcCiz(){if(!rc)return;const b=$('#rec'),f=rc.f,s=rc.s,sek=rc.sek;
  if(rc.cev)h+=`<div class="ann rcok"><p><b>Gönderildi</b>${esc(rc.cev)}</p><button data-rccev="1">Tamam</button></div>`;
  if(sek==='kut')h+=rkHTML();
  else if(sek==='yeni'){
-  h+=`<label class="lab" for="rcad">Reçete adı</label><input id="rcad" data-rcf="ad" value="${esc(f.ad)}" placeholder="Ör. Hindi füme kruvasan sandviç">
-  <p class="lab">Tür</p><div class="chips">${RC_TUR.map(x=>`<button class="chip${f.tur===x?' on':''}" data-rctur="${esc(x)}">${esc(x)}</button>`).join('')}</div>
-  <div class="rcv"><div><label class="lab" for="rcve">Verim</label><input id="rcve" data-rcf="verim" inputmode="decimal" value="${esc(f.verim)}" placeholder="Ör. 1"></div><div><p class="lab">Verim birimi</p><div class="chips">${RC_VB.map(x=>`<button class="chip${f.vb===x?' on':''}" data-rcvb="${x}">${x}</button>`).join('')}</div></div></div>
+  if(rc.e)h+=`<div class="ann"><p><b>Reçete düzeltiyorsunuz</b>${esc(rc.e.eskiKod)} · kaydedince yeni sürüm olur, eskisi geçmişte kalır.<span class="ra"><button data-rcev="1">Vazgeç</button></span></p></div>`;
+  else if(rkS)h+=`<p class="small" style="margin:0 0 6px">Birim şefi olarak yazdığınız reçete doğrudan kütüphaneye girer; Sinan Süme'ye bildirim gider.</p>`;
+  h+=`${rkS?`<label class="lab" for="rckod">Orion kodu <span style="font-weight:400">${rc.e?'':'(biliyorsanız; yoksa boş bırakın)'}</span></label><input id="rckod" data-rcf="kod" value="${esc(f.kod||'')}" placeholder="Ör. YM1250" autocapitalize="characters">`:''}<label class="lab" for="rcad">Reçete adı</label><input id="rcad" data-rcf="ad" value="${esc(f.ad)}" placeholder="Ör. Hindi füme kruvasan sandviç">
+  <p class="lab">Tür</p><div class="chips">${(RC_TUR.includes(f.tur)?RC_TUR:RC_TUR.concat(f.tur)).map(x=>`<button class="chip${f.tur===x?' on':''}" data-rctur="${esc(x)}">${esc(x)}</button>`).join('')}</div>
+  <div class="rcv"><div><label class="lab" for="rcve">Verim</label><input id="rcve" data-rcf="verim" inputmode="decimal" value="${esc(f.verim)}" placeholder="Ör. 1"></div><div><p class="lab">Verim birimi</p><div class="chips">${(RC_VB.includes(f.vb)?RC_VB:RC_VB.concat(f.vb)).map(x=>`<button class="chip${f.vb===x?' on':''}" data-rcvb="${x}">${x}</button>`).join('')}</div></div></div>
   <p class="small" style="margin:6px 0 0">Malzeme miktarları bu verim için yazılır. Ör. 1 porsiyon için 50 GR peynir.</p>
   <p class="lab" style="margin-top:18px">Malzemeler (${f.L.length})</p>
   <ol class="rcl">${f.L.map((l,i)=>{const it=l.kod?byCode.get(l.kod):null,bs=rcBirimler(it);if(!bs.includes(l.bir))bs.push(l.bir);
-   return`<li><div class="rch"><span class="no">${i+1}</span><span class="nm"><b>${esc(l.ad)}</b><small>${l.kod?esc(l.kod):'<span style="color:var(--zay)">Kodsuz, Orion\'da açılacak</span>'}</small></span><button class="x" data-rcsil="${i}" aria-label="${esc(l.ad)} satırını sil">×</button></div>
+   return`<li><div class="rch"><span class="no">${i+1}</span><span class="nm"><b>${esc(l.ad)}</b><small>${l.kod?esc(l.kod):'<span style="color:var(--zay)">Kodsuz, Orion\'da açılacak</span>'}${l.not?' · '+esc(l.not):''}</small></span><button class="x" data-rcsil="${i}" aria-label="${esc(l.ad)} satırını sil">×</button></div>
    <div class="rcm"><input data-rcmik="${i}" inputmode="decimal" value="${esc(l.mik)}" placeholder="Miktar" aria-label="${esc(l.ad)} miktarı"><div class="chips">${bs.map(x=>`<button class="chip${l.bir===x?' on':''}" data-rcbir="${i}" data-b="${esc(x)}">${esc(x)}</button>`).join('')}</div></div></li>`}).join('')}</ol>
   ${f.L.length?'':'<p class="empty">Henüz malzeme yok. Aşağıdan kod ya da adla arayın.</p>'}
   <div class="srch"><label class="lab" for="rcq">Malzeme ekle</label><input id="rcq" type="search" value="${esc(rc.q)}" placeholder="${items.length?'Kod ya da ad yazın':'Liste yükleniyor…'}" autocomplete="off"><div id="rcres"></div></div>
-  <label class="lab" for="rchz">Hazırlanışı ve notlar <span style="font-weight:400">(isteğe bağlı)</span></label><textarea id="rchz" data-rcf="hz" rows="3" placeholder="Ör. Kruvasan ikiye kesilir, önce peynir sonra hindi konur, 2 dk tost makinesinde.">${esc(f.hz)}</textarea>
+  ${rkS?`<label class="lab" for="rcne">${rc.e?'Neyi değiştirdiniz?':'Not'} <span style="font-weight:400">(isteğe bağlı)</span></label><input id="rcne" data-rcf="neden" value="${esc(f.neden||'')}" placeholder="${rc.e?'Ör. peynir gramajı 40 GR oldu':'Ör. yeni kış menüsü'}">`:`<label class="lab" for="rchz">Hazırlanışı ve notlar <span style="font-weight:400">(isteğe bağlı)</span></label><textarea id="rchz" data-rcf="hz" rows="3" placeholder="Ör. Kruvasan ikiye kesilir, önce peynir sonra hindi konur, 2 dk tost makinesinde.">${esc(f.hz)}</textarea>`}
   <p class="small" role="status" style="color:var(--zay);min-height:1.4em;margin:8px 0">${esc(rc.msg)}</p>
-  <div class="rca"><button class="btn ghost" data-rctem="f">Temizle</button><button class="btn pri" data-rcgon="f"${rc.gon?' disabled':''}>${rc.gon?'Gönderiliyor…':'Reçeteyi onaya gönder'}</button></div>
-  <p class="small">Sinan Süme ürünün kartını Orion'da açıp kodunu verir; onaylanınca size bildirim gelir.</p>`}
+  <div class="rca"><button class="btn ghost" data-rctem="f">Temizle</button><button class="btn pri" data-rcgon="f"${rc.gon?' disabled':''}>${rc.gon?'Kaydediliyor…':rkS?(rc.e?'Düzeltmeyi kaydet':'Kütüphaneye kaydet'):'Reçeteyi onaya gönder'}</button></div>
+  ${rkS?'':`<p class="small">Sinan Süme ürünün kartını Orion'da açıp kodunu verir; onaylanınca size bildirim gelir.</p>`}`}
  else if(sek==='serbest'){
   h+=`<p class="small" style="margin:0 0 4px">Reçetesi olmayan, o gün yaptığınız işler için. Ör. sabah sandviçleri: adını ve kaç tane yaptığınızı yazın, içine ne koyduğunuzu kısaca not edin.</p>
   <label class="lab" for="rsur">Ne yaptınız?</label><input id="rsur" data-rcs="urun" value="${esc(s.urun)}" placeholder="Ör. Karışık sandviç">
@@ -1364,10 +1367,12 @@ function rcSonuc(){const r=$('#rcres');if(!r||!rc)return;const q=rc.q.trim();if(
  r.innerHTML=`<ul class="res">${s.map(it=>`<li><button data-rcek="${esc(it.k)}"><span class="cd">${esc(it.k)}</span><span class="rn">${esc(it.a)}</span><span class="rg">${esc(it.b)}${it.t==='Y'?' · yarı mamul':''}${it.g?' · '+esc(it.g):''}</span></button></li>`).join('')}<li><button data-rcel="1"><span class="cd">+</span><span class="rn">"${esc(q)}" listede yok, kodsuz ekle</span><span class="rg">Sinan Süme Orion'da kodunu açar</span></button></li></ul>`}
 async function rcGecmis(){if(!rc)return;rc.gy=true;rcCiz();try{const r=await svPost({islem:'rcListe',ad:S.name,bolum:S.dept});if(rc&&r.ok)rc.gec=r}catch(e){}if(rc){rc.gy=false;rcCiz()}}
 async function rcGonder(t){if(!rc||rc.gon)return;rc.msg='';
- if(t==='f'){const f=rc.f;if(!f.ad.trim()){rc.msg='Reçete adını yazın.';rcCiz();return}const ve=rcSay(f.verim);if(!(ve>0)){rc.msg='Verimi yazın: bu malzemelerle kaç adet ya da porsiyon çıkıyor?';rcCiz();return}
+ if(t==='f'){const f=rcF();if(!f.ad.trim()){rc.msg='Reçete adını yazın.';rcCiz();return}const ve=rcSay(f.verim);if(!(ve>0)){rc.msg='Verimi yazın: bu malzemelerle kaç adet ya da porsiyon çıkıyor?';rcCiz();return}
   if(!f.L.length){rc.msg='En az bir malzeme ekleyin.';rcCiz();return}const bos=f.L.findIndex(l=>!(rcSay(l.mik)>0));if(bos>=0){rc.msg=(bos+1)+'. satırın miktarını yazın: '+f.L[bos].ad;rcCiz();return}
-  rc.gon=true;rcCiz();try{const r=await svPost({islem:'rcKaydet',ad:S.name,bolum:S.dept,recete:f.ad.trim(),tur:f.tur,verim:ve,verimBirim:f.vb,hazirlama:f.hz,serbest:f.serbest||'',L:f.L.map(l=>({kod:l.kod,ad:l.ad,mik:rcSay(l.mik),bir:l.bir}))});
-   if(!r.ok)throw new Error(r.hata||'');rc.f=rcBos().f;rc.cev=r.no+' numarasıyla onaya gitti. Kodu verilince haber gelecek.'}catch(e){rc.msg=e.message||'Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'}}
+  if(rkS){rc.gon=true;rcCiz();try{const r=await svPost({islem:'rcSefKaydet',mail:S.mail,tok:S.tok,neden:f.neden||'',y:{kod:(f.kod||'').trim(),eskiKod:f.eskiKod||'',ad:f.ad.trim(),tur:f.tur,verim:ve,vb:f.vb,L:f.L.map(l=>({kod:l.kod,ad:l.ad,mik:rcSay(l.mik),bir:l.bir,not:l.not||''}))}});
+   if(!r.ok)throw new Error(r.hata||'');const duz=!!rc.e;if(rc.e)rc.e=null;else rc.f=rcBos().f;rc.cev=f.ad.trim()+' '+(duz?'düzeltildi':'kütüphaneye eklendi')+' ('+r.kod+', sürüm '+r.surum+').';rc.sek='kut';rc.ks=r.kod;rc.kn='';rkV=null;rkAl(true)}catch(e){rc.msg=e.message||'Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'}}
+  else{rc.gon=true;rcCiz();try{const r=await svPost({islem:'rcKaydet',ad:S.name,bolum:S.dept,recete:f.ad.trim(),tur:f.tur,verim:ve,verimBirim:f.vb,hazirlama:f.hz,serbest:f.serbest||'',L:f.L.map(l=>({kod:l.kod,ad:l.ad,mik:rcSay(l.mik),bir:l.bir}))});
+   if(!r.ok)throw new Error(r.hata||'');rc.f=rcBos().f;rc.cev=r.no+' numarasıyla onaya gitti. Kodu verilince haber gelecek.'}catch(e){rc.msg=e.message||'Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'}}}
  else{const s=rc.s;if(!s.urun.trim()){rc.msg='Ne yaptığınızı yazın.';rcCiz();return}const a=rcSay(s.adet);if(!(a>0)){rc.msg='Kaç tane yaptığınızı yazın.';rcCiz();return}
   rc.gon=true;rcCiz();try{const r=await svPost({islem:'rcSerbest',ad:S.name,bolum:S.dept,urun:s.urun.trim(),adet:a,birim:s.bir,icerik:s.icerik,not:s.not});if(!r.ok)throw new Error(r.hata||'');rc.s=rcBos().s;rc.cev=s.urun.trim()+' kaydedildi ('+r.no+').'}catch(e){rc.msg=e.message||'Kaydedilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.'}}
  if(rc){rc.gon=false;rcYaz();rcCiz();scrollTo(0,0)}}
@@ -1375,26 +1380,28 @@ $('#rec').addEventListener('input',e=>{if(!rc)return;const t=e.target;
  if(t.id==='rkq'){rc.kq=t.value;rkListeCiz();return}
  if(t.id==='rkn'){rc.kn=t.value;rkHesapCiz();return}
  if(t.id==='rcq'){rc.q=t.value;rcSonuc();return}
- if(t.dataset.rcf){rc.f[t.dataset.rcf]=t.value;rcYaz();return}if(t.dataset.rcs){rc.s[t.dataset.rcs]=t.value;rcYaz();return}
- if(t.dataset.rcmik!==undefined){rc.f.L[+t.dataset.rcmik].mik=t.value;rcYaz()}});
+ if(t.dataset.rcf){rcF()[t.dataset.rcf]=t.value;rcYaz();return}if(t.dataset.rcs){rc.s[t.dataset.rcs]=t.value;rcYaz();return}
+ if(t.dataset.rcmik!==undefined){rcF().L[+t.dataset.rcmik].mik=t.value;rcYaz()}});
 $('#rec').addEventListener('click',e=>{if(!rc)return;const g=x=>e.target.closest('['+x+']');let b;
  if(g('data-rcx')){rcKapat();return}
  if(b=g('data-rks')){rc.ks=b.dataset.rks;const r=rkBul(rc.ks);rc.kn=r?String(r.v).replace('.',','):'';rcCiz();scrollTo(0,0);return}
  if(g('data-rkg')){rc.ks=null;rcCiz();return}
  if(g('data-rky')){rkV=null;rkAl(true);return}
+ if(b=g('data-rked')){const r=rkBul(b.dataset.rked);if(!r)return;rc.e={kod:r.k,eskiKod:r.k,ad:r.a,tur:r.t,verim:String(r.v).replace('.',','),vb:r.vb,hz:'',neden:'',L:r.L.map(l=>({kod:l[0],ad:l[1],mik:l[2]===''?'':String(l[2]).replace('.',','),bir:l[3],not:l[4]}))};rc.sek='yeni';rc.msg='';rc.q='';rcCiz();scrollTo(0,0);return}
+ if(g('data-rcev')){rc.e=null;rc.sek='kut';rcCiz();return}
  if(b=g('data-rct')){rc.sek=b.dataset.rct;rc.msg='';rcCiz();if(rc.sek==='gecmis')rcGecmis();if(rc.sek==='kut')rkAl();return}
  if(g('data-rccev')){rc.cev='';rcCiz();return}
- if(b=g('data-rctur')){rc.f.tur=b.dataset.rctur;rcYaz();rcCiz();return}
- if(b=g('data-rcvb')){rc.f.vb=b.dataset.rcvb;rcYaz();rcCiz();return}
+ if(b=g('data-rctur')){rcF().tur=b.dataset.rctur;rcYaz();rcCiz();return}
+ if(b=g('data-rcvb')){rcF().vb=b.dataset.rcvb;rcYaz();rcCiz();return}
  if(b=g('data-rcsb')){rc.s.bir=b.dataset.rcsb;rcYaz();rcCiz();return}
- if(b=g('data-rcbir')){rc.f.L[+b.dataset.rcbir].bir=b.dataset.b;rcYaz();rcCiz();return}
- if(b=g('data-rcsil')){rc.f.L.splice(+b.dataset.rcsil,1);rcYaz();rcCiz();return}
- if(b=g('data-rcek')){const it=byCode.get(b.dataset.rcek);if(!it)return;if(rc.f.L.some(l=>l.kod===it.k)){rc.msg=it.a+' zaten listede.';rc.q='';rcCiz();return}rc.f.L.push({kod:it.k,ad:it.a,mik:'',bir:rcBirimler(it)[0]});rc.q='';rc.msg='';rcYaz();rcCiz();const i=$('[data-rcmik="'+(rc.f.L.length-1)+'"]');if(i)i.focus();return}
- if(g('data-rcel')){const a=rc.q.trim();if(!a)return;rc.f.L.push({kod:'',ad:a,mik:'',bir:'GR'});rc.q='';rcYaz();rcCiz();const i=$('[data-rcmik="'+(rc.f.L.length-1)+'"]');if(i)i.focus();return}
- if(b=g('data-rctem')){if(!confirm('Yazdıklarınız silinsin mi?'))return;if(b.dataset.rctem==='f')rc.f=rcBos().f;else rc.s=rcBos().s;rc.msg='';rcYaz();rcCiz();return}
+ if(b=g('data-rcbir')){rcF().L[+b.dataset.rcbir].bir=b.dataset.b;rcYaz();rcCiz();return}
+ if(b=g('data-rcsil')){rcF().L.splice(+b.dataset.rcsil,1);rcYaz();rcCiz();return}
+ if(b=g('data-rcek')){const it=byCode.get(b.dataset.rcek);if(!it)return;if(rcF().L.some(l=>l.kod===it.k)){rc.msg=it.a+' zaten listede.';rc.q='';rcCiz();return}rcF().L.push({kod:it.k,ad:it.a,mik:'',bir:rcBirimler(it)[0]});rc.q='';rc.msg='';rcYaz();rcCiz();const i=$('[data-rcmik="'+(rcF().L.length-1)+'"]');if(i)i.focus();return}
+ if(g('data-rcel')){const a=rc.q.trim();if(!a)return;rcF().L.push({kod:'',ad:a,mik:'',bir:'GR'});rc.q='';rcYaz();rcCiz();const i=$('[data-rcmik="'+(rcF().L.length-1)+'"]');if(i)i.focus();return}
+ if(b=g('data-rctem')){if(!confirm('Yazdıklarınız silinsin mi?'))return;if(b.dataset.rctem==='f'){if(rc.e)rc.e=null;else rc.f=rcBos().f}else rc.s=rcBos().s;rc.msg='';rcYaz();rcCiz();return}
  if(b=g('data-rcgon')){rcGonder(b.dataset.rcgon);return}
  if(g('data-rcyen')){rcGecmis();return}
- if(g('data-rcrec')){const s=rc.s;if(!rc.f.ad)rc.f.ad=s.urun;if(!rc.f.verim&&s.adet)rc.f.verim=s.adet;rc.f.hz=rc.f.hz||s.icerik;rc.sek='yeni';rcYaz();rcCiz();scrollTo(0,0)}});
+ if(g('data-rcrec')){const s=rc.s;rc.e=null;if(!rc.f.ad)rc.f.ad=s.urun;if(!rc.f.verim&&s.adet)rc.f.verim=s.adet;rc.f.hz=rc.f.hz||s.icerik;rc.sek='yeni';rcYaz();rcCiz();scrollTo(0,0)}});
 
 /* Yönetim özeti (Sinan Süme ve Şahin Deveci): ana sayfanın en üstünde günün durumu */
 var yozV=null,yozT=0,yozY=false;
