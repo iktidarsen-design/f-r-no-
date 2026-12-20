@@ -413,7 +413,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-19b';
+const BUILD='2026-12-20a';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -455,6 +455,7 @@ const $=s=>document.querySelector(s);
 const blank=()=>({lines:[],note:'',start:0,shift:'Sabah',src:'',depo:'',ph:[],sent:0,counted:''});
 let S={name:'',dept:'',tab:'sip',fd:{},rec:{sip:[],zay:[],ure:[],ict:[],say:[],pak:[]},freq:{},dis:[],nameOk:''};
 try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v&&v.fd)S={...S,...v,rec:{...S.rec,...(v.rec||{})},freq:v.freq||{},dis:v.dis||[]}}catch(e){}
+if(S.mail&&S.name&&yonAd(S.mail,S.name)!==S.name){S.name=yonAd(S.mail,S.name);S.dogru=S.dept+'|'+S.name;S.nameOk='2|'+S.dept+'|'+S.name;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).replace(/[İIı]/g,'i').toLowerCase().replace(/ş/g,'s').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ç/g,'c').replace(/[âà]/g,'a').replace(/̇/g,'').replace(/simid/g,'simit');
@@ -1433,7 +1434,7 @@ async function mgGit(){const m=$('#mgmail').value.trim().toLowerCase();if(!/^[^@
    if(!r.ok){mgh(r.hata||'Kod gönderilemedi.');return}mgAdim=1;mgYaz({mail:m,kodT:Date.now(),maske:r.maske||''});$('#mgkk').hidden=false;$('#mgbil').textContent=`Kod ${r.maske||m} adresine gönderildi. Gelen kutusunda yoksa gereksiz (spam) klasörüne bakın. Kod 10 dakika geçerli.`;$('#mggo').textContent='Giriş';mgh('');$('#mgkod').focus()}
   else{const k=$('#mgkod').value.replace(/\D/g,'');if(k.length!==6){mgh('6 haneli kodu yazın.');return}mgh('Kontrol ediliyor…');
    const r=await gPost({islem:'maildogrula',mail:m,kod:k});if(!r.ok){mgh(r.hata||'Kod yanlış.');return}
-   mgYaz({mail:m,kodT:0});const d=DORD.includes(r.bolum)?r.bolum:ANA;S.name=r.ad;S.dept=d;S.gb=r.bolum||'';S.mail=m;S.tok=r.tok||'';S.liste=false;S.dogru=d+'|'+r.ad;S.nameOk='2|'+d+'|'+r.ad;evde=true;editing=false;listeMod=false;pick='';mgAdim=0;$('#mgkod').value='';$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder';mgh('');
+   mgYaz({mail:m,kodT:0});const d=DORD.includes(r.bolum)?r.bolum:ANA;S.name=yonAd(m,r.ad);S.dept=d;S.gb=r.bolum||'';S.mail=m;S.tok=r.tok||'';S.liste=false;S.dogru=d+'|'+r.ad;S.nameOk='2|'+d+'|'+r.ad;evde=true;editing=false;listeMod=false;pick='';mgAdim=0;$('#mgkod').value='';$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder';mgh('');
    fixTab();save();render();durAl();pushKur();toast('Giriş yapıldı. Bu telefon sizi hatırlayacak.')}}
  catch(e){mgh('İnternet bağlantısı yok. Bağlanınca tekrar deneyin.')}finally{$('#mggo').disabled=false}}
 $('#mggo').addEventListener('click',mgGit);
@@ -1443,6 +1444,8 @@ $('#mgkod').addEventListener('input',e=>{e.target.value=e.target.value.replace(/
 $('#mgyok').addEventListener('click',()=>{listeMod=true;renderSetup();scrollTo(0,0)});
 $('#mgdon').addEventListener('click',()=>{listeMod=false;renderSetup();scrollTo(0,0)});
 $('#cikis').addEventListener('click',()=>{S.liste=false;S.tok='';S.name='';S.dept='';S.mail='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;listeMod=false;pick='';save();render();scrollTo(0,0)});
+/* Sinan Süme'nin iş hesabı da her ekranda yönetici olarak açılır (20.12, Sinan'ın isteği) */
+function yonAd(m,ad){return String(m||'').toLowerCase()==='sinansume@firinobakery.com'?'Sinan Süme':ad}
 /* Eski sürümde adını listeden seçmiş olanlar bir kez mail ile girer; yazılmış formlar kalır */
 if(S.name&&((!S.mail&&!S.liste)||(S.mail&&!S.tok))){S.mail='';S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
 /* Web bildirimleri (tarayıcı ve ana ekrana eklenmiş iPhone): Firebase ile telefonu kaydeder */
