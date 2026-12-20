@@ -60,7 +60,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
     <div id="mgkk" hidden><p class="small" id="mgbil" style="margin:10px 0 0"></p><label class="lab" for="mgkod">Mailinize gelen kod</label><input id="mgkod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 haneli kod" style="letter-spacing:.3em;text-align:center;font-size:22px"></div>
     <p class="small" id="mgh" role="status" style="color:var(--zay);min-height:1.4em;margin:8px 0"></p>
     <button class="btn pri" id="mggo" style="width:100%">Kod gönder</button>
-    <button class="chip" id="mgyok" style="margin:16px auto 0;display:block">Mailim yok, listeden seçeceğim</button>
+    <p class="small" id="mgyok" style="margin:16px 0 0;text-align:center">Mail adresiniz kayıtlı değilse giriş yapamazsınız; Sinan Süme'ye söyleyin.</p>
   </div>
   <div id="eski">
   <h1 id="sh">Bölümünüzü seçin</h1>
@@ -84,7 +84,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
       <p id="yon" hidden><a href="#" id="yonl"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 74H78"/><path d="M27 74V54H37V74M44 74V42H54V74M61 74V30H71V74"/><path d="M26 40L42 28L52 32L70 18" stroke="currentColor"/></svg><b>YÖNETİM</b><span id="yform"></span></a></p>
       <p id="iko" hidden><a href="#" id="ikol"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M26 18H58L72 32V78H26Z"/><path d="M58 18V32H72"/><path d="M38 52L46 60L62 42"/></svg><b>İK ONAY</b></a></p>
       <p id="bil" hidden><a href="#" id="bill"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M30 62V44C30 33 38 26 48 26C58 26 66 33 66 44V62L72 68H24Z"/><path d="M42 74C43 78 45 80 48 80C51 80 53 78 54 74"/><path d="M48 20V26"/></svg><b>BİLDİRİM</b></a></p>
-      <p id="anas"><button id="anab"><svg viewBox="8 8 80 80" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 24H76M20 46H76M20 68H76M20 18V76M76 18V76"/><path d="M28 24V14H40V24M46 24V16H56V24M28 46V35H36V46M42 46V33H54V46M60 46V37H69V46M30 68V56H44V68M52 68V58H68V68"/></svg><b>ANA SAYIM</b></button></p>
+      
     </div>
   </div>
 </section>
@@ -1000,7 +1000,7 @@ async function ozetAl(){if(!yAcik||!durOk()||$('#setup').hidden||Date.now()-ozT<
   $('#yonay').hidden=!o;$('#yonay').textContent=o;$('#yonay').setAttribute('aria-label',o+' sipariş onay bekliyor');$('#yform').textContent=f?`Bugün ${f} form`:'Bugün form yok'}catch(e){ozT=0}}
 function yetCiz(){$('#yg').hidden=!yAcik;$('#yet').classList.toggle('kapali',!yAcik);$('#yac').setAttribute('aria-expanded',yAcik);ozetAl()}
 $('#yac').addEventListener('click',()=>{yAcik=!yAcik;if(!yAcik)lsSet(YKEY,0);yetCiz();if(yAcik)$('#yet').scrollIntoView({block:'end',behavior:'smooth'})});
-$('#anab').addEventListener('click',()=>{lsSet(YKEY,1);editing=true;pick=ANA;picking=false;freeNm=false;$('#nm').value='';render();scrollTo(0,0)});
+
 $('#yg').addEventListener('click',e=>{if(e.target.closest('a'))lsSet(YKEY,1)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)ozetAl()});yetCiz();
 /* İmza kutusu: parmakla çizilir ya da fotoğraftan alınır; arka plan silinir, küçük PNG olur */
@@ -1455,13 +1455,13 @@ $('#mggo').addEventListener('click',mgGit);
 $('#mgmail').addEventListener('input',()=>{if(mgAdim){mgYaz({kodT:0});mgAdim=0;$('#mgkk').hidden=true;$('#mggo').textContent='Kod gönder'}});
 $('#mgmail').addEventListener('keydown',e=>{if(e.key==='Enter')mgGit()});
 $('#mgkod').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);if(e.target.value.length===6)mgGit()});
-$('#mgyok').addEventListener('click',()=>{listeMod=true;renderSetup();scrollTo(0,0)});
+
 $('#mgdon').addEventListener('click',()=>{listeMod=false;renderSetup();scrollTo(0,0)});
 $('#cikis').addEventListener('click',()=>{S.liste=false;S.tok='';S.name='';S.dept='';S.mail='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;listeMod=false;pick='';save();render();scrollTo(0,0)});
 /* Sinan Süme'nin iş hesabı da her ekranda yönetici olarak açılır (20.12, Sinan'ın isteği) */
 function YONM_(){return['sinansume@firinobakery.com','iktidar.sen@gmail.com']}function yonAd(m,ad){return YONM_().includes(String(m||'').toLowerCase())?'Sinan Süme':ad}function ymOn(){return YONM_().includes(String(S.mail||'').toLowerCase())}
-/* Eski sürümde adını listeden seçmiş olanlar bir kez mail ile girer; yazılmış formlar kalır */
-if(S.name&&((!S.mail&&!S.liste)||(S.mail&&!S.tok))){S.mail='';S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
+/* Yalnız maili kayıtlı olan girer (20.12, Sinan'ın isteği): listeden seçmiş olanlar bir kez mail ile girer; yazılmış formlar kalır */
+if(S.name&&(!S.mail||!S.tok)){S.mail='';S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
 /* Web bildirimleri (tarayıcı ve ana ekrana eklenmiş iPhone): Firebase ile telefonu kaydeder */
 var WPK={apiKey:'AIzaSyDCGWXE80M8J9X4VRNGONwXdQ1MWmcLjaA',authDomain:'firino-personel.firebaseapp.com',projectId:'firino-personel',messagingSenderId:'1032005398334',appId:'1:1032005398334:web:0900d51c2353166fbf466f'},VAPID='BMofbuvRM1M6lmHUoRoRRPhWrI5lyUDMx-q2oCRGvlxnKS1PexsQ9myK_0BTku4Wb_u6OIFqPh7y1n9XlaXPDU8',wpYukl=null;
 const wpVar=()=>!NATIVE&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
