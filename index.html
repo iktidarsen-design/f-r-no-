@@ -610,7 +610,7 @@ function renderTabs(){const TT=tabs(),T=TT.length>1?TT.filter(x=>x!=='say'):TT,n
 
 function sayGit(t){evde=false;$('#app').prepend($('#ann'));S.tab=t;qfilter='';$('#q').value='';save();render();scrollTo({top:0})}
 function render(){const set=!S.name||!S.dept||editing;$('#setup').hidden=!set;$('#app').hidden=set||evde;$('#bar').hidden=set||evde;$('#ev').hidden=set||!evde;
- $('#who').innerHTML=S.name&&!set?`<button id="hist">Geçmiş</button><span><b>${esc(S.name)}</b>${esc(ymOn()&&!S.vek?'Yönetici':S.dept)}</span><button id="chg">${S.mail?'Çıkış':'Değiştir'}</button>`:'';
+ $('#who').innerHTML=S.name&&!set?`<button id="hist">Geçmiş</button><span><b>${esc(S.name)}</b>${esc(ymOn()&&!S.vek?'Yönetici':S.gb==='Depo'&&!S.vek?'Depo':S.dept)}</span><button id="chg">${S.mail?'Çıkış':'Değiştir'}</button>`:'';
  if(set){renderSetup();return}
  if(evde){renderEv();return}
  vekCiz();
@@ -1268,11 +1268,12 @@ const EVA={sip:'Satın almaya malzeme isteyin',ict:'Başka bölümden ya da depo
 function renderEv(){if(S.vek){S.dept=S.vek.dept;delete S.vek;fixTab();save()}if(ymOn()){renderYon();return}const TT=tabs(),T=TT.filter(x=>x!=='say'),h=new Date().getHours(),sel=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar',ad=String(S.name).split(' ')[0];
  const dolu=t=>{try{const f=((S.fd||{})[S.dept]||{})[t];return f&&!f.sent?f.lines.filter(l=>String(l.q||'').trim()).length:0}catch(e){return 0}};
  const g=new Date(),son=new Date(g.getFullYear(),g.getMonth()+1,0).getDate(),yakin=g.getDate()>=son-2||g.getDate()<=3;
- let k=T.map(t=>{const n=dolu(t);return `<button data-ev="${t}">${n?`<span class="rozet" aria-label="${n} satır yazılı">${n}</span>`:''}${evIk(t)}<b>${esc(F[t].full)}</b><small>${EVA[t]||''}</small></button>`}).join('');
+ let k=svFatih()?'':T.map(t=>{const n=dolu(t);return `<button data-ev="${t}">${n?`<span class="rozet" aria-label="${n} satır yazılı">${n}</span>`:''}${evIk(t)}<b>${esc(F[t].full)}</b><small>${EVA[t]||''}</small></button>`}).join('');
  if(TT.includes('sip')&&durOk())k+=`<button data-ev="sipd">${evIk('sipd')}<b>Siparişlerim</b><small>Onaylandı mı, geldi mi?</small></button>`;
  if(svFatih())k+=`<button data-ev="vek">${evIk('sip')}<b>Birim siparişi gir</b><small>Bölüm adına sipariş</small></button>`;
- if(svOk())k+=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>${svFatih()||svSinan()?'İstekler, kurumsal, dış alım':S.dept==='Kalealtı'?'Merkezden gelenleri onayla':'İstekler, gelenleri onayla'}</small></button>`;
- if(svOk()&&S.dept!=='Kalealtı')k+=`<button data-ev="rec">${evIk('ure')}<b>Reçeteler</b><small>Bak, hesapla, yenisini yaz</small></button>`;
+ if(svOk()&&svFatih())k=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>Bölüm istekleri, Kalealtı ve depo teslimleri</small></button><button data-ev="sevk-kur">${evIk('sipd')}<b>Kurumsal teslimat</b><small>Teslim ettiğin ürünü ve adedi bildir</small></button><button data-ev="sevk-alim">${evIk('sip')}<b>Dış alım</b><small>Onaylı kalemleri al, fiyatını yaz</small></button>`+k;
+ else if(svOk())k+=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>${svFatih()||svSinan()?'İstekler, kurumsal, dış alım':S.dept==='Kalealtı'?'Merkezden gelenleri onayla':'İstekler, gelenleri onayla'}</small></button>`;
+ if(svOk()&&S.dept!=='Kalealtı'&&!svFatih())k+=`<button data-ev="rec">${evIk('ure')}<b>Reçeteler</b><small>Bak, hesapla, yenisini yaz</small></button>`;
  if(TT.includes('say'))k+=`<button data-ev="say" class="gen${yakin||TT.length===1?' yakin':''}">${evIk('say')}<span><b>${S.dept===ANA?'Ana sayım':'Ay sonu sayımı'}</b><br><small>${yakin?'Sayım zamanı: buradan yapın.':'Ayda bir, ay sonunda yapılır.'}</small></span></button>`;
  if(ikOk()){const n=ikEvN;k+=`<button data-ev="ik" class="gen${n?' yakin':''}">${n?`<span class="rozet" aria-label="${n} form bekliyor">${n}</span>`:''}${evIk('ik')}<span><b>İK Formları</b><br><small>${n?`Kart dökümünüzde ${n} eksik gün var: formunu doldurun.`:'İzin, PDKS, dış görev, rapor'}</small></span></button>`;ikEvAl()}
  const yk=norm(S.name),SN=norm('Sinan Süme'),SD=yk.startsWith(norm('Şahin D'))?yk:norm('Şahin Deveci'),YL=[['siparis','Sipariş takip','Onay ve alım','sipd'],['muhasebe','Satın alma','Fiş ve tutar','sip'],['yonetim','Yönetim','Zayi onayı, özet','ure'],['ikonay','İK onay','İzin, PDKS, kart kontrolü','ik'],['bildirimpanel','Bildirim gönder','Personele mesaj','say']].filter(x=>(yk===SN||(yk===SD&&/siparis|muhasebe/.test(x[0])))&&/^https:\/\/script\.google\.com\//.test(String(CFG[x[0]]||'')));
@@ -1435,7 +1436,7 @@ async function yozAl(){if(yozY)return;yozY=true;const b=$('#yoz');if(b&&!yozV)b.
  yozY=false;const c=$('#yoz');if(c)c.innerHTML=yozHTML(norm(S.name)===norm('Sinan Süme'))}
 function evGit(t){evde=false;$('#app').prepend($('#ann'));S.tab=t;qfilter='';$('#q').value='';save();render();scrollTo(0,0)}
 $('#evic').addEventListener('click',e=>{const ym=e.target.closest('[data-ymd]');if(ym){S.ymd=ym.dataset.ymd;save();renderEv();return}const vd=e.target.closest('[data-vekd]');if(vd){vekBasla(vd.dataset.vekd);return}const y=e.target.closest('[data-yu]');if(y){const u=CFG[y.dataset.yu];if(NATIVE){const br=plug('Browser');if(br&&br.open){br.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener');return}const b=e.target.closest('[data-ev]');if(!b)return;const k=b.dataset.ev;
- if(k==='vek'){const v=$('#vekc');v.hidden=!v.hidden;if(!v.hidden)v.scrollIntoView({block:'nearest'})}else if(k==='bildirim')webPushAc(false);else if(k==='ik')ikAc();else if(k==='sevk')svAc();else if(k==='rec')rcAc();else if(k==='sipd'){renderSipd();$('#sdlg').hidden=false;durAl()}else if(k==='gecmis'){renderHist();$('#hdlg').hidden=false;durAl()}else if(ymOn()&&S.ymd&&S.ymd!==S.dept&&(TABS[S.ymd]||[]).includes(k)){S.vek={dept:S.dept};S.dept=S.ymd;S.gun=dstr(new Date());S.gunB=S.ymd;evGit(k)}else evGit(k)});
+ if(k==='vek'){const v=$('#vekc');v.hidden=!v.hidden;if(!v.hidden)v.scrollIntoView({block:'nearest'})}else if(k==='bildirim')webPushAc(false);else if(k==='ik')ikAc();else if(k==='sevk')svAc();else if(k==='sevk-kur')svAc('kur');else if(k==='sevk-alim')svAc('alim');else if(k==='rec')rcAc();else if(k==='sipd'){renderSipd();$('#sdlg').hidden=false;durAl()}else if(k==='gecmis'){renderHist();$('#hdlg').hidden=false;durAl()}else if(ymOn()&&S.ymd&&S.ymd!==S.dept&&(TABS[S.ymd]||[]).includes(k)){S.vek={dept:S.dept};S.dept=S.ymd;S.gun=dstr(new Date());S.gunB=S.ymd;evGit(k)}else evGit(k)});
 $('#evd').addEventListener('click',()=>{if(S.vek){vekBitir();return}evde=true;render();scrollTo(0,0)});
 /* Mail ile giriş: kayıtlı maile kod gider, ad ve bölüm İK personel kaydından gelir */
 var listeMod=false,mgAdim=0;
