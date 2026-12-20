@@ -610,7 +610,7 @@ function renderTabs(){const TT=tabs(),T=TT.length>1?TT.filter(x=>x!=='say'):TT,n
 
 function sayGit(t){evde=false;$('#app').prepend($('#ann'));S.tab=t;qfilter='';$('#q').value='';save();render();scrollTo({top:0})}
 function render(){const set=!S.name||!S.dept||editing;$('#setup').hidden=!set;$('#app').hidden=set||evde;$('#bar').hidden=set||evde;$('#ev').hidden=set||!evde;
- $('#who').innerHTML=S.name&&!set?`<button id="hist">Geçmiş</button><span><b>${esc(S.name)}</b>${esc(ymOn()&&!S.vek?'Yönetici':S.gb==='Depo'&&!S.vek?'Depo':S.dept)}</span><button id="chg">${S.mail?'Çıkış':'Değiştir'}</button>`:'';
+ $('#who').innerHTML=S.name&&!set?profHTML():'';
  if(set){renderSetup();return}
  if(evde){renderEv();return}
  vekCiz();
@@ -1462,6 +1462,10 @@ function anaDon(){if(!S.name||!S.dept||editing)return;document.querySelectorAll(
 $('#marka-ana').addEventListener('click',anaDon);$('#marka-ana').addEventListener('keydown',e=>{if(e.key==='Enter')anaDon()});
 $('#cikis').addEventListener('click',()=>{S.liste=false;S.tok='';S.name='';S.dept='';S.mail='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;listeMod=false;pick='';save();render();scrollTo(0,0)});
 /* Sinan Süme'nin iş hesabı da her ekranda yönetici olarak açılır (20.12, Sinan'ın isteği) */
+/* Profil menüsü (20.12, Sinan'ın isteği): sağ üstte ad ve görev; Geçmiş ve Çıkış menüde */
+function rolAd(){return ymOn()&&!S.vek?'Yönetici':S.gb==='Depo'&&!S.vek?'Depo':S.vek?S.dept+' adına':S.dept}
+function profHTML(){const ini=String(S.name).split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toLocaleUpperCase('tr-TR');return`<button id="prof" aria-haspopup="menu" aria-expanded="false"><span class="av">${esc(ini)}</span><span class="pn"><b>${esc(S.name)}</b>${esc(rolAd())}</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg></button><div id="pmenu" role="menu" hidden><p class="pmh"><b>${esc(S.name)}</b><span>${esc(S.mail||'')}</span><span>${esc(rolAd())}</span></p><button role="menuitem" id="hist">Geçmiş formlarım</button><button role="menuitem" id="chg">${S.mail?'Çıkış yap':'Değiştir'}</button></div>`}
+document.addEventListener('click',e=>{const m=$('#pmenu');if(!m)return;const b=e.target.closest('#prof');if(b){m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);return}if(!e.target.closest('#pmenu')||e.target.closest('[role=menuitem]'))m.hidden=true},true);
 function YONM_(){return['sinansume@firinobakery.com','iktidar.sen@gmail.com']}function yonAd(m,ad){return YONM_().includes(String(m||'').toLowerCase())?'Sinan Süme':ad}function ymOn(){return YONM_().includes(String(S.mail||'').toLowerCase())}
 /* Yalnız maili kayıtlı olan girer (20.12, Sinan'ın isteği): listeden seçmiş olanlar bir kez mail ile girer; yazılmış formlar kalır */
 if(S.name&&(!S.mail||!S.tok)){S.mail='';S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
@@ -1534,6 +1538,21 @@ claude-header .brand img{filter:brightness(0) invert(.96) sepia(.15)}
 .box{border-top:4px solid var(--altin)}
 .bar{border-top:3px solid var(--altin);background:light-dark(#fff,#1e1f26)}
 .svk,.rkn,.ikkim{background:light-dark(#fff,#24252d)}
+.who #prof{display:flex;align-items:center;gap:8px;border:0;background:none;color:#faf3e9;padding:2px 0 2px 4px;min-height:44px;cursor:pointer;max-width:62vw}
+.who .av{flex:none;width:34px;height:34px;border-radius:50%;background:#86601f;color:#faf3e9;font:600 13px/34px Montserrat,sans-serif;text-align:center;letter-spacing:.04em}
+.who .pn{display:flex;flex-direction:column;align-items:flex-start;min-width:0;font:500 11.5px/1.3 Montserrat,sans-serif;color:#cfc5b8;text-align:left}
+.who .pn b{font-size:13px;font-weight:600;color:#faf3e9;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who #prof svg{width:16px;height:16px;flex:none;color:#e6bf78}
+.who{position:relative}
+#pmenu{position:absolute;right:0;top:calc(100% + 8px);min-width:220px;background:light-dark(#fff,#24252d);border:1px solid var(--line);border-top:3px solid #86601f;box-shadow:0 8px 24px rgb(0 0 0/.18);z-index:20;padding:6px 0}
+#pmenu .pmh{margin:0;padding:10px 14px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:2px;font-size:12.5px;color:var(--mute)}
+#pmenu .pmh b{color:var(--ink);font-size:14px}
+#pmenu button{display:block;width:100%;text-align:left;border:0;background:none;color:var(--ink)!important;font:500 14px Montserrat,sans-serif;padding:12px 14px;min-height:44px;cursor:pointer;border-radius:0}
+#pmenu button+button{border-top:1px solid var(--line)}
+#pmenu #chg{color:#b2401c!important}
+.who #pmenu #hist,.who #pmenu #chg{border:0;border-radius:0;margin:0;padding:12px 14px;min-height:44px;font-size:14px;background:none}
+.who #pmenu #chg{border-top:1px solid var(--line)}
+.who #pmenu .pmh span{padding:0;color:var(--mute);font-size:12.5px;white-space:normal}
 </style>
 </body>
 </html>
