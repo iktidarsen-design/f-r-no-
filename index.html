@@ -149,6 +149,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 .evalt{display:flex;justify-content:center;gap:22px;margin-top:22px}.evalt button{border:0;background:none;color:var(--ink);font:600 14px Montserrat,sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer;padding:10px}
 .evd{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font:600 14px Montserrat,sans-serif;padding:10px 0 4px;cursor:pointer}.evd svg{width:18px;height:18px}
 #app .tabs,#app #ayson,#app #ikk,#app #aysd{display:none!important}
+.ymr{display:inline-block;margin:0 0 4px;padding:3px 10px;border:1px solid var(--ink);font:600 11.5px/1.4 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase}.ymc{margin:0 0 10px}.ymc .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .yoz{border:1px solid var(--line);background:var(--card);padding:12px 14px 14px;margin:0 0 18px}.yoz .lab{margin-top:0}.yk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.yk div{background:var(--bg);border:1px solid var(--line);padding:8px 10px}.yk b{display:block;font:600 22px/1.1 Montserrat,sans-serif}.yk span{font-size:11.5px;color:var(--mute);line-height:1.25;display:block}.yk .uy{border-color:var(--zay)}.yk .uy b{color:var(--zay)}.ys{list-style:none;margin:10px 0 0;padding:0}.ys li{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.ys small{display:block;color:var(--mute);font-size:12px}.ys .o{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;margin-right:6px;background:var(--bg);border:1px solid var(--line)}.ys .o.y{background:var(--zay);color:#fff;border-color:var(--zay)}
 
 </style>
@@ -413,7 +414,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-20b';
+const BUILD='2026-12-20y';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -609,7 +610,7 @@ function renderTabs(){const TT=tabs(),T=TT.length>1?TT.filter(x=>x!=='say'):TT,n
 
 function sayGit(t){evde=false;$('#app').prepend($('#ann'));S.tab=t;qfilter='';$('#q').value='';save();render();scrollTo({top:0})}
 function render(){const set=!S.name||!S.dept||editing;$('#setup').hidden=!set;$('#app').hidden=set||evde;$('#bar').hidden=set||evde;$('#ev').hidden=set||!evde;
- $('#who').innerHTML=S.name&&!set?`<button id="hist">Geçmiş</button><span><b>${esc(S.name)}</b>${esc(S.dept)}</span><button id="chg">Değiştir</button>`:'';
+ $('#who').innerHTML=S.name&&!set?`<button id="hist">Geçmiş</button><span><b>${esc(S.name)}</b>${esc(ymOn()&&!S.vek?'Yönetici':S.dept)}</span><button id="chg">Değiştir</button>`:'';
  if(set){renderSetup();return}
  if(evde){renderEv();return}
  vekCiz();
@@ -1264,7 +1265,7 @@ const EVI={sip:'<path d="M6 4h12v16H6z"/><path d="M9 9h6M9 13h6M9 17h3"/>',ict:'
  say:'<rect x="4" y="5" width="16" height="15"/><path d="M4 10h16M8 3v4M16 3v4M8 14h3"/>',sipd:'<path d="M5 12l4 4 10-10"/><path d="M4 20h16"/>',ik:'<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h5"/>'};
 const evIk=k=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${EVI[k]}</svg>`;
 const EVA={sip:'Satın almaya malzeme isteyin',ict:'Başka bölümden ya da depodan isteyin',zay:'Atılan ürünleri yazın',ure:'Üretilenleri yazın',pak:'Gelen paketleri sayın'};
-function renderEv(){if(S.vek){S.dept=S.vek.dept;delete S.vek;fixTab();save()}const TT=tabs(),T=TT.filter(x=>x!=='say'),h=new Date().getHours(),sel=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar',ad=String(S.name).split(' ')[0];
+function renderEv(){if(S.vek){S.dept=S.vek.dept;delete S.vek;fixTab();save()}if(ymOn()){renderYon();return}const TT=tabs(),T=TT.filter(x=>x!=='say'),h=new Date().getHours(),sel=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar',ad=String(S.name).split(' ')[0];
  const dolu=t=>{try{const f=((S.fd||{})[S.dept]||{})[t];return f&&!f.sent?f.lines.filter(l=>String(l.q||'').trim()).length:0}catch(e){return 0}};
  const g=new Date(),son=new Date(g.getFullYear(),g.getMonth()+1,0).getDate(),yakin=g.getDate()>=son-2||g.getDate()<=3;
  let k=T.map(t=>{const n=dolu(t);return `<button data-ev="${t}">${n?`<span class="rozet" aria-label="${n} satır yazılı">${n}</span>`:''}${evIk(t)}<b>${esc(F[t].full)}</b><small>${EVA[t]||''}</small></button>`}).join('');
@@ -1280,6 +1281,19 @@ function renderEv(){if(S.vek){S.dept=S.vek.dept;delete S.vek;fixTab();save()}con
  const bk=bildKutu();
  $('#evic').innerHTML=`${bk}<h1>${sel}, ${esc(ad)}</h1><p class="evs">${esc(S.gb==='Depo'?'Depo':S.dept)}. Ne yapmak istiyorsunuz?</p>${yo}${yh}${yh?'<p class="lab" style="margin-top:24px">Formlar</p>':''}<div class="evg">${k}</div><div id="vekc" hidden><p class="lab" style="margin-top:18px">Hangi bölüm adına?</p><div class="chips">${DORD.map(d=>`<button class="chip" data-vekd="${esc(d)}">${esc(d)}</button>`).join('')}</div></div><div class="evalt"><button data-ev="gecmis">Geçmiş formlarım</button></div>`;
  $('#evann').append($('#ann'));renderAnn();if(YL.some(x=>x[0]==='ikonay'))ikSay();if(yo&&(!yozV||Date.now()-yozT>18e4))yozAl()}
+/* Yönetici görünümü: yalnız YONM listesindeki maillerle girince; bütün bölümlerin formları, yönetim araçları ve özet tek sayfada */
+function renderYon(){const h=new Date().getHours(),sel=h<12?'Günaydın':h<18?'İyi günler':'İyi akşamlar',ad=String(S.name).split(' ')[0],B=S.ymd&&TABS[S.ymd]?S.ymd:S.dept,TT=TABS[B]||[],T=TT.filter(x=>x!=='say');
+ const YL=[['siparis','Sipariş takip','Onay ve alım','sipd'],['muhasebe','Satın alma','Fiş ve tutar','sip'],['yonetim','Yönetim paneli','Zayi onayı, özet','ure'],['ikonay','İK onay','İzin, PDKS, kart kontrolü','ik'],['bildirimpanel','Bildirim gönder','Personele mesaj','say']].filter(x=>/^https:\/\/script\.google\.com\//.test(String(CFG[x[0]]||'')));
+ const yo=S.tok&&CFG.sheets?`<div id="yoz" class="yoz">${yozHTML(true)}</div>`:'';
+ const bt=[...DORD,ANA].map(d=>`<button class="chip${d===B?' on':''}" data-ymd="${esc(d)}">${esc(d)}</button>`).join('');
+ let fk=T.map(t=>`<button data-ev="${t}">${evIk(t)}<b>${esc(F[t].full)}</b><small>${esc(B)}</small></button>`).join('');
+ if(TT.includes('say'))fk+=`<button data-ev="say">${evIk('say')}<b>${B===ANA?'Ana sayım':'Ay sonu sayımı'}</b><small>${esc(B)}</small></button>`;
+ let o='';if(durOk())o+=`<button data-ev="sipd">${evIk('sipd')}<b>Siparişlerim</b><small>Onaylandı mı, geldi mi?</small></button>`;
+ if(svOk())o+=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>İstekler, kurumsal, dış alım</small></button><button data-ev="rec">${evIk('ure')}<b>Reçeteler</b><small>Bütün bölümler</small></button>`;
+ if(ikOk())o+=`<button data-ev="ik">${evIk('ik')}<b>İK Formları</b><small>Kendi izin ve PDKS formların</small></button>`;
+ if($('#evann').contains($('#ann')))$('#app').prepend($('#ann'));
+ $('#evic').innerHTML=`${bildKutu()}<p class="ymr">Yönetici görünümü</p><h1>${sel}, ${esc(ad)}</h1><p class="evs">Bütün bölümler tek sayfada. Personel bu sayfayı görmez.</p>${yo}${YL.length?`<p class="lab" style="margin-top:4px">Yönetim</p><div class="evg">${YL.map(x=>`<button data-yu="${x[0]}">${x[0]==='ikonay'?'<span class="rozet" id="ikrz" hidden></span>':''}${evIk(x[3])}<b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>`:''}<p class="lab" style="margin-top:24px">Bölüm formları</p><div class="chips ymc">${bt}</div><div class="evg">${fk}</div><p class="lab" style="margin-top:24px">Ortak</p><div class="evg">${o}</div><div class="evalt"><button data-ev="gecmis">Geçmiş formlarım</button></div>`;
+ if(YL.some(x=>x[0]==='ikonay'))ikSay();if(yo&&(!yozV||Date.now()-yozT>18e4))yozAl()}
 /* Fatih: başka bölüm adına sipariş (Kalealtı'nda İç Talep) */
 function vekBasla(d){S.vek={dept:S.dept};S.dept=d;S.gun=dstr(new Date());S.gunB=d;const T=TABS[d]||[];evGit(T.includes('sip')?'sip':'ict')}
 function vekBitir(){if(S.vek){S.dept=S.vek.dept;delete S.vek}fixTab();evde=true;save();render();scrollTo(0,0)}
@@ -1420,8 +1434,8 @@ async function yozAl(){if(yozY)return;yozY=true;const b=$('#yoz');if(b&&!yozV)b.
  try{const r=await fetch(CFG.sheets,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({islem:'svOzet',mail:S.mail,tok:S.tok})}).then(r=>r.json());yozV=r;yozT=Date.now()}catch(e){}
  yozY=false;const c=$('#yoz');if(c)c.innerHTML=yozHTML(norm(S.name)===norm('Sinan Süme'))}
 function evGit(t){evde=false;$('#app').prepend($('#ann'));S.tab=t;qfilter='';$('#q').value='';save();render();scrollTo(0,0)}
-$('#evic').addEventListener('click',e=>{const vd=e.target.closest('[data-vekd]');if(vd){vekBasla(vd.dataset.vekd);return}const y=e.target.closest('[data-yu]');if(y){const u=CFG[y.dataset.yu];if(NATIVE){const br=plug('Browser');if(br&&br.open){br.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener');return}const b=e.target.closest('[data-ev]');if(!b)return;const k=b.dataset.ev;
- if(k==='vek'){const v=$('#vekc');v.hidden=!v.hidden;if(!v.hidden)v.scrollIntoView({block:'nearest'})}else if(k==='bildirim')webPushAc(false);else if(k==='ik')ikAc();else if(k==='sevk')svAc();else if(k==='rec')rcAc();else if(k==='sipd'){renderSipd();$('#sdlg').hidden=false;durAl()}else if(k==='gecmis'){renderHist();$('#hdlg').hidden=false;durAl()}else evGit(k)});
+$('#evic').addEventListener('click',e=>{const ym=e.target.closest('[data-ymd]');if(ym){S.ymd=ym.dataset.ymd;save();renderEv();return}const vd=e.target.closest('[data-vekd]');if(vd){vekBasla(vd.dataset.vekd);return}const y=e.target.closest('[data-yu]');if(y){const u=CFG[y.dataset.yu];if(NATIVE){const br=plug('Browser');if(br&&br.open){br.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}window.open(u,'_blank','noopener');return}const b=e.target.closest('[data-ev]');if(!b)return;const k=b.dataset.ev;
+ if(k==='vek'){const v=$('#vekc');v.hidden=!v.hidden;if(!v.hidden)v.scrollIntoView({block:'nearest'})}else if(k==='bildirim')webPushAc(false);else if(k==='ik')ikAc();else if(k==='sevk')svAc();else if(k==='rec')rcAc();else if(k==='sipd'){renderSipd();$('#sdlg').hidden=false;durAl()}else if(k==='gecmis'){renderHist();$('#hdlg').hidden=false;durAl()}else if(ymOn()&&S.ymd&&S.ymd!==S.dept&&(TABS[S.ymd]||[]).includes(k)){S.vek={dept:S.dept};S.dept=S.ymd;S.gun=dstr(new Date());S.gunB=S.ymd;evGit(k)}else evGit(k)});
 $('#evd').addEventListener('click',()=>{if(S.vek){vekBitir();return}evde=true;render();scrollTo(0,0)});
 /* Mail ile giriş: kayıtlı maile kod gider, ad ve bölüm İK personel kaydından gelir */
 var listeMod=false,mgAdim=0;
@@ -1445,7 +1459,7 @@ $('#mgyok').addEventListener('click',()=>{listeMod=true;renderSetup();scrollTo(0
 $('#mgdon').addEventListener('click',()=>{listeMod=false;renderSetup();scrollTo(0,0)});
 $('#cikis').addEventListener('click',()=>{S.liste=false;S.tok='';S.name='';S.dept='';S.mail='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;listeMod=false;pick='';save();render();scrollTo(0,0)});
 /* Sinan Süme'nin iş hesabı da her ekranda yönetici olarak açılır (20.12, Sinan'ın isteği) */
-function yonAd(m,ad){return String(m||'').toLowerCase()==='sinansume@firinobakery.com'?'Sinan Süme':ad}
+function YONM_(){return['sinansume@firinobakery.com','iktidar.sen@gmail.com']}function yonAd(m,ad){return YONM_().includes(String(m||'').toLowerCase())?'Sinan Süme':ad}function ymOn(){return YONM_().includes(String(S.mail||'').toLowerCase())}
 /* Eski sürümde adını listeden seçmiş olanlar bir kez mail ile girer; yazılmış formlar kalır */
 if(S.name&&((!S.mail&&!S.liste)||(S.mail&&!S.tok))){S.mail='';S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
 /* Web bildirimleri (tarayıcı ve ana ekrana eklenmiş iPhone): Firebase ile telefonu kaydeder */
