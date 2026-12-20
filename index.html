@@ -413,7 +413,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-20a';
+const BUILD='2026-12-20b';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1486,7 +1486,7 @@ $('#muhl').addEventListener('click',e=>{e.preventDefault();const u=CFG.muhasebe;
  if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}
  window.open(u,'_blank','noopener')});
 /* Sipariş takip: Muhasebe uygulamasının ikinci ekranı; Sinan Süme onaylar, Şahin Deveci alır. */
-function sipGoster(){const u=String(CFG.siparis||'');$('#sipy').hidden=!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec\?sayfa=siparis$/.test(u)}
+function sipGoster(){const u=String(CFG.siparis||'');$('#sipy').hidden=!/^https:\/\/script\.google\.com\/(a\/macros\/[\w.-]+|macros)\/s\/[\w-]+\/exec\?sayfa=siparis$/.test(u)}
 $('#sipl').addEventListener('click',e=>{e.preventDefault();const u=CFG.siparis;if($('#sipy').hidden||!u)return;
  if(NATIVE){const b=plug('Browser');if(b&&b.open){b.open({url:u}).catch(()=>{location.href=u});return}location.href=u;return}
  window.open(u,'_blank','noopener')});
