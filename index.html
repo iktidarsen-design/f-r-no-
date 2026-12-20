@@ -557,7 +557,7 @@ function rowHTML([k,a,b],f,ek,g){const l=lineOf(k,f)||{},kg=b==='KG',gr=kg&&l.u=
 function renderQuick(){const Q=quick(),box=$('#quick');
  if(!Q){box.innerHTML=(S.tab!=='zay'&&!LISTS)?'<p class="empty">Liste yükleniyor…</p>':'';return}
  const f=cur(),ek=S.tab==='ure'&&S.dept==='Ekmek',total=Q.reduce((s,g)=>s+g[1].length,0),fold=total>30||(S.tab==='ure'&&!!(LISTS.gun||{})[S.dept]),gm=!ek&&Q.some(g=>g[1].some(r=>r[2]==='KG'));
- const head=`<div class="qh"><span>${S.tab==='ure'?'Ürün':S.tab==='pak'?'Paket':'Ürün / malzeme'}</span><span>${S.tab==='ure'?'Üretilen':S.tab==='say'?'Sayılan':S.tab==='pak'?'Gelen adet':S.tab==='zay'?'Atılan':'İstenen'}${gm?' · kg ya da gr':''}</span></div>`;
+ const head=`<div class="qh"><span>${S.tab==='ure'?'Ürün':S.tab==='pak'?'Paket':'Ürün / malzeme'}</span><span>${S.tab==='ure'?'Üretilen':S.tab==='say'?'Sayılan':S.tab==='pak'?'Gelen adet':S.tab==='zay'?'Atılan':S.tab==='per'?'Kullanılan':'İstenen'}${gm?' · kg ya da gr':''}</span></div>`;
  const groups=Q.map(([h,rows])=>{const n=rows.filter(r=>num((lineOf(r[0],f)||{}).q)).length;
   const body=rows.map(r=>rowHTML(r,f,ek,gm)).join('');
   if(!fold)return `<div class="qg"><p class="qgh">${esc(h)}</p>${S.tab==='ure'&&(LISTS.gnot||{})[h]?`<p class="gn">${esc(LISTS.gnot[h])}</p>`:''}${body}</div>`;
@@ -647,7 +647,7 @@ let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
 let pdfP=null;function loadPdf(){if(!pdfP)pdfP=loadScript(PDFJS).then(()=>loadScript(VFS)).then(()=>window.pdfMake).catch(e=>{pdfP=null;throw e});return pdfP}
 function pdfDoc(){const f=cur(),fd=F[S.tab],d=new Date(f.start||Date.now()),ek=S.tab==='ure'&&S.dept==='Ekmek',T=S.tab;
- const H=T==='say'?['#','Kod','Malzeme','Sayılan','Birim','Not']:T==='sip'?['#','Kod','Malzeme','İstenen','Birim','Verilen','Not']:T==='ict'?['#','Nereden','Kod','Ürün / malzeme','İstenen','Birim','Verilen','Not']:T==='zay'?['#','Kod','Ürün','Miktar','Birim','Neden','Saat','Not']:T==='pak'?['#','Kod','Paket','Gelen','Birim','Saat','Not']:ek?['#','Kod','Ürün','Üretilen','Birim',...DIST.map(d=>d[1]),'Kurumsal','Not']:['#','Kod','Ürün','Üretilen','Birim','Saat','Not'];
+ const H=T==='say'?['#','Kod','Malzeme','Sayılan','Birim','Not']:T==='sip'?['#','Kod','Malzeme','İstenen','Birim','Verilen','Not']:T==='ict'?['#','Nereden','Kod','Ürün / malzeme','İstenen','Birim','Verilen','Not']:T==='zay'?['#','Kod','Ürün','Miktar','Birim','Neden','Saat','Not']:T==='pak'?['#','Kod','Paket','Gelen','Birim','Saat','Not']:ek?['#','Kod','Ürün','Üretilen','Birim',...DIST.map(d=>d[1]),'Kurumsal','Not']:['#','Kod',T==='per'?'Malzeme':'Ürün',T==='per'?'Kullanılan':'Üretilen','Birim','Saat','Not'];
  const W=T==='say'?[16,56,'*',56,36,120]:T==='sip'?[16,52,'*',46,32,46,90]:T==='ict'?[16,58,48,'*',42,30,42,64]:T==='zay'?[16,52,'*',42,32,54,32,78]:ek?[16,46,'*',46,28,46,46,46,50,46,150,70]:[16,52,'*',46,32,34,90];
  const R=t=>({text:t,alignment:'right'});
  let L=filled();if(T==='ict')L=[...bySrc(L).values()].flat();
