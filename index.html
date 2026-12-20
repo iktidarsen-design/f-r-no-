@@ -1272,7 +1272,7 @@ function renderEv(){if(S.vek){S.dept=S.vek.dept;delete S.vek;fixTab();save()}if(
  if(TT.includes('sip')&&durOk())k+=`<button data-ev="sipd">${evIk('sipd')}<b>Siparişlerim</b><small>Onaylandı mı, geldi mi?</small></button>`;
  if(svFatih())k+=`<button data-ev="vek">${evIk('sip')}<b>Birim siparişi gir</b><small>Bölüm adına sipariş</small></button>`;
  if(svOk())k+=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>${svFatih()||svSinan()?'İstekler, kurumsal, dış alım':S.dept==='Kalealtı'?'Merkezden gelenleri onayla':'İstekler, gelenleri onayla'}</small></button>`;
- if(svOk())k+=`<button data-ev="rec">${evIk('ure')}<b>Reçeteler</b><small>Bak, hesapla, yenisini yaz</small></button>`;
+ if(svOk()&&S.dept!=='Kalealtı')k+=`<button data-ev="rec">${evIk('ure')}<b>Reçeteler</b><small>Bak, hesapla, yenisini yaz</small></button>`;
  if(TT.includes('say'))k+=`<button data-ev="say" class="gen${yakin||TT.length===1?' yakin':''}">${evIk('say')}<span><b>${S.dept===ANA?'Ana sayım':'Ay sonu sayımı'}</b><br><small>${yakin?'Sayım zamanı: buradan yapın.':'Ayda bir, ay sonunda yapılır.'}</small></span></button>`;
  if(ikOk()){const n=ikEvN;k+=`<button data-ev="ik" class="gen${n?' yakin':''}">${n?`<span class="rozet" aria-label="${n} form bekliyor">${n}</span>`:''}${evIk('ik')}<span><b>İK Formları</b><br><small>${n?`Kart dökümünüzde ${n} eksik gün var: formunu doldurun.`:'İzin, PDKS, dış görev, rapor'}</small></span></button>`;ikEvAl()}
  const yk=norm(S.name),SN=norm('Sinan Süme'),SD=yk.startsWith(norm('Şahin D'))?yk:norm('Şahin Deveci'),YL=[['siparis','Sipariş takip','Onay ve alım','sipd'],['muhasebe','Satın alma','Fiş ve tutar','sip'],['yonetim','Yönetim','Zayi onayı, özet','ure'],['ikonay','İK onay','İzin, PDKS, kart kontrolü','ik'],['bildirimpanel','Bildirim gönder','Personele mesaj','say']].filter(x=>(yk===SN||(yk===SD&&/siparis|muhasebe/.test(x[0])))&&/^https:\/\/script\.google\.com\//.test(String(CFG[x[0]]||'')));
@@ -1512,5 +1512,27 @@ $('#pdf').hidden=false;
 (async()=>{try{if(!NATIVE&&window.claude&&typeof window.claude.use==='function'){dl=await window.claude.use('downloads');if(dl){$('#pdf').hidden=false;renderBar()}}}catch(e){dl=null}})();
 }
 </script>
+<style id="kurumsal">
+/* Kurumsal renkler (20.12, Sinan'ın isteği): kömür #292a33, krem #faf3e9, altın #86601f */
+:root{--altin:light-dark(#86601f,#e6bf78)}
+body{background:light-dark(#faf3e9,#1e1f26)}
+claude-header{background:#292a33;border-bottom:3px solid #86601f;color:#faf3e9}
+claude-header .brand img{filter:brightness(0) invert(.96) sepia(.15)}
+.who{color:#cfc5b8}.who span{color:#cfc5b8}.who span b{color:#faf3e9}.who #hist{color:#faf3e9;border-color:#55565f;background:none}.who button{color:#e6bf78}
+#ev h1,#svk h1,#rec h1{color:var(--ink)}
+#ev .lab{color:var(--altin);letter-spacing:.1em;text-transform:uppercase;font-size:12px}
+.evg button{background:light-dark(#fff,#24252d);border-color:var(--line);border-top:3px solid var(--altin)}
+.evg button svg{color:var(--altin)}
+.evg .yakin{background:light-dark(#fff6e6,#2f2a22);border-color:var(--altin)}
+.evg .rozet{background:var(--altin)}
+.yoz{background:light-dark(#fff,#24252d);border-top:3px solid var(--altin)}
+.evd,.evalt button{color:var(--altin)}
+.ymr{color:var(--altin);border-color:var(--altin)}
+.ymc .chip.on{background:#292a33;border-color:#292a33;color:#faf3e9}
+.slip,.box{background:light-dark(#fff,#24252d)}
+.box{border-top:4px solid var(--altin)}
+.bar{border-top:3px solid var(--altin);background:light-dark(#fff,#1e1f26)}
+.svk,.rkn,.ikkim{background:light-dark(#fff,#24252d)}
+</style>
 </body>
 </html>
