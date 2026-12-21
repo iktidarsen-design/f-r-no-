@@ -826,8 +826,18 @@ function goItem(k){const row=document.querySelector(`#quick .qr[data-k="${CSS.es
  if(row){const d=row.closest('details');if(d)d.open=true;row.hidden=false;const inp=row.querySelector('input');row.scrollIntoView({block:'center',behavior:'smooth'});if(inp)inp.focus({preventScroll:true});return}
  addItem(byCode.get(k))}
 
+/* 21.12 sürümü duyuruları (Sinan: "Herkese kendi görevi neler yapması gerektiği iletilsin") */
+const DUY21=[
+ {id:'2026-12-21-giris',baslik:'Giriş ve menü',bitis:'2027-01-15',metin:'Uygulamaya yalnız kendi mail adresinizle girilir; listeden seçerek giriş kalktı. Başkasının mailiyle girmeyin. Sağ üstte adınıza dokununca Geçmiş formlarım ve Çıkış yap var. Üstteki FIRIN’O yazısına basınca ana sayfaya dönersiniz.'},
+ {id:'2026-12-21-ik',baslik:'İK formları',bitis:'2027-01-15',metin:'İK Formları ana sayfanın en altında. Kart dökümünüzde eksik gün varsa kutu renklenir; o günün formunu doldurun. Ekranda imza yok: form kâğıda basılınca imzanızı elle atacaksınız. Rapor bildirimi formu kaldırıldı.'},
+ {id:'2026-12-21-ikram',baslik:'İkramlık ve pasta isteği',bitis:'2027-01-15',bolumler:['Salon','Kalealtı'],kim:'genel',metin:'İç Talep’te Pastahane’yi seçin. İkramlıkta ve 4 ya da 6 kişilik pastada içine giren ürünleri Orion koduyla arayıp miktarını yazın. Özel boy pastada (10, 12, 20, 40 kişilik) kişi sayısını seçin; içeriğini Pastahane yazar.'},
+ {id:'2026-12-21-pasta',baslik:'Özel pasta ve personel tatlısı',bitis:'2027-01-15',bolumler:['Pastahane'],metin:'Özel boy pasta yaptığınızda ana sayfadaki Özel pasta formunda kişi sayısını ve kimin için olduğunu seçin, içine giren malzeme ve ara ürünleri Orion koduyla yazın. Personel tatlısı için haftada bir kullandığınız malzemeleri Personel tatlısı formuna yazın, zayiye yazmayın.'},
+ {id:'2026-12-21-mutfak',baslik:'Personel yemeği',bitis:'2027-01-15',bolumler:['Mutfak'],metin:'Haftada bir, personel yemeği için kullandığınız malzemeleri ana sayfadaki Personel yemeği formuna yazın. Zayiye yazmayın.'},
+ {id:'2026-12-21-fatih',baslik:'Yeni ana sayfanız',bitis:'2027-01-15',kim:'fatih',metin:'Sevkiyat, Kurumsal teslimat ve Dış alım en üstte. Kurumsal müşteriye bıraktığınız her ürünü Kurumsal teslimat’a müşteri ve adediyle yazın. Hışvahan için aioli sos, patates baharatı ve 4 ile 6 kişilik pasta da listeye eklendi.'},
+ {id:'2026-12-21-ozgur',baslik:'Bar ve Salon',bitis:'2027-01-15',kim:'ozgur',metin:'Ana sayfanızdaki Bar ve Salon düğmeleriyle bölümü seçin. Form seçtiğiniz bölümden ve sizin adınızla gider.'}];
+function duyKim(a){if(!a.kim)return true;try{return a.kim==='fatih'?svFatih():a.kim==='ozgur'?cokB().length>0:a.kim==='genel'?!svFatih():true}catch(e){return false}}
 function renderAnn(){const today=new Date().toISOString().slice(0,10);
- const list=(CFG.duyurular||[]).filter(a=>a&&a.metin&&!S.dis.includes(a.id)&&(!a.bitis||a.bitis>=today)&&(!a.bolumler||!a.bolumler.length||a.bolumler.includes(S.dept)));
+ const list=[...(CFG.duyurular||[]),...DUY21].filter(a=>a&&a.metin&&!S.dis.includes(a.id)&&(!a.bitis||a.bitis>=today)&&(!a.bolumler||!a.bolumler.length||a.bolumler.includes(S.dept))&&duyKim(a));
  $('#ann').innerHTML=list.map(a=>`<div class="ann"><p><b>${esc(a.baslik||'Duyuru')}</b>${esc(a.metin)}</p><button data-dis="${esc(a.id)}">Okudum ✕</button></div>`).join('')}
 
 function renderPhotos(){const box=$('#photos');if(S.tab!=='zay'&&S.tab!=='say'){box.hidden=true;return}box.hidden=false;$('#phlab').textContent=S.tab==='say'?'Raf ve depo fotoğrafları':'Fotoğraflar';const ids=cur().ph||[];
