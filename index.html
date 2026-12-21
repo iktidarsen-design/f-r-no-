@@ -685,8 +685,8 @@ $('#ozpb').addEventListener('click',e=>{const t=e.target.closest('[data-pk],[dat
  save();renderOzpb();renderBar();const i=$('#ozpk');if(i&&t.dataset.pk==='dg')i.focus()});
 $('#ozpb').addEventListener('input',e=>{if(e.target.id==='ozpk'){cur().kisi=e.target.value;save();renderBar()}});
 /* Özel pasta maliyetleri: yalnız yönetici ve muhasebe */
-function MUHM_(){return[]}
-function muhOn(){return !!S.mail&&MUHM_().includes(String(S.mail).toLowerCase())}
+/* Muhasebe: Şahin Bey (Sinan, 21.12). Mail adresi koda yazılmaz; mail koduyla giren hesabın İK listesindeki adına bakılır. Sunucu listeyi verirken jetonu ayrıca kontrol etmeli. */
+function muhOn(){return !!(S.mail&&S.tok)&&norm(S.name).startsWith(norm('Şahin D'))}
 let ozpm=null;
 async function ozpmAc(){ozpm={yuk:true,L:null,hata:''};ozpmCiz();try{const r=await svPost({islem:'ozpListe',mail:S.mail||'',tok:S.tok||''});if(!ozpm)return;if(!r.ok)throw new Error(r.hata||'');ozpm.L=r.L||[]}catch(e){if(ozpm)ozpm.hata='Maliyet listesi sunucuya eklenince burada görünecek.'}if(ozpm){ozpm.yuk=false;ozpmCiz()}}
 function ozpmCiz(){if(!ozpm)return;const TL=x=>(Math.round(+x*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
