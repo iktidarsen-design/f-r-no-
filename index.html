@@ -418,7 +418,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-24a';
+const BUILD='2026-12-23e';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -578,11 +578,11 @@ const SONB='Son talebiniz';
 function sonTik(e){const t=e.target.closest('[data-son]');if(!t)return;e.preventDefault();const w=t.closest('.qr'),l=(sonTalep()||{M:new Map()}).M.get(w.dataset.k);if(!l)return;const i=w.querySelector(l.bir==='GR'?'[data-f=gq]':'[data-f=q]');if(!i)return;i.value=svN(l.ist);i.dispatchEvent(new Event('input',{bubbles:true}))}
 /* Bölümün son 3 günlük zayisi (sunucu: sonZayi). Gelmezse hiçbir şey yazılmaz; yokmuş gibi gösterilmez. */
 let zyV=null,zyD='',zyT=0,zyY=false;
-async function zyAl(){if(!CFG.sheets||zyY||S.tab!=='ict'||!S.tok||(zyD===S.dept&&Date.now()-zyT<6e5))return;zyY=true;const d=S.dept;try{const r=await svPost({islem:'sonZayi',bolum:d,gun:3,mail:S.mail,tok:S.tok});zyT=Date.now();zyD=d;zyV=r&&r.ok&&r.Z?r.Z:null;if(zyV&&!evde&&S.tab==='ict'&&S.dept===d)document.querySelectorAll('#quick .qr').forEach(w=>{const b=w.querySelector('.sonz'),h=zyM(w.dataset.k);if(b)b.outerHTML=h||'<span class="sonz"></span>'})}catch(e){zyT=Date.now();zyD=d;zyV=null}zyY=false}
+async function zyAl(){if(zyY||S.tab!=='ict'||!S.tok||(zyD===S.dept&&Date.now()-zyT<6e5))return;zyY=true;const d=S.dept;try{const r=await svPost({islem:'sonZayi',bolum:d,gun:3,mail:S.mail,tok:S.tok});zyT=Date.now();zyD=d;zyV=r&&r.ok&&r.Z?r.Z:null;if(zyV&&!evde&&S.tab==='ict'&&S.dept===d)document.querySelectorAll('#quick .qr').forEach(w=>{const b=w.querySelector('.sonz'),h=zyM(w.dataset.k);if(b)b.outerHTML=h||'<span class="sonz"></span>'})}catch(e){zyT=Date.now();zyD=d;zyV=null}zyY=false}
 function zyM(k){if(S.dept!=='Kalealtı')return'';const l=((sonTalep()||{M:new Map()}).M).get(k);if(!l||!zyV||zyD!==S.dept)return'<span class="sonz"></span>';const z=num((zyV[k]||0));return`<span class="sonz${z&&z>=num(l.ist)/2?' cok':''}">${z?`3 günde zayi: ${svN(z)}`:'3 günde zayi yazılmadı'}</span>`}
 /* Bugün aynı bölümden yazılmış üretim: bu telefonun geçmişi + sunucu (bugunUretim). Çift yazmayı önler. */
 let byV=[],byD='',byT=0,byY=false;
-async function byAl(){const d=S.dept;if(!CFG.sheets||byY||S.tab!=='ure'||!KISD.includes(d)||!S.tok||(byD===d&&Date.now()-byT<12e4))return;byY=true;try{const r=await svPost({islem:'bugunUretim',bolum:d,mail:S.mail,tok:S.tok});byV=r&&r.ok&&r.L?r.L:[]}catch(e){byV=[]}byT=Date.now();byD=d;byY=false;if(!evde&&S.tab==='ure'&&S.dept===d)document.querySelectorAll('#quick .qr').forEach(w=>{const e=w.querySelector('.bgy');if(e)e.outerHTML=byM(w.dataset.k)})}
+async function byAl(){const d=S.dept;if(byY||S.tab!=='ure'||!KISD.includes(d)||!S.tok||(byD===d&&Date.now()-byT<12e4))return;byY=true;try{const r=await svPost({islem:'bugunUretim',bolum:d,mail:S.mail,tok:S.tok});byV=r&&r.ok&&r.L?r.L:[]}catch(e){byV=[]}byT=Date.now();byD=d;byY=false;if(!evde&&S.tab==='ure'&&S.dept===d)document.querySelectorAll('#quick .qr').forEach(w=>{const e=w.querySelector('.bgy');if(e)e.outerHTML=byM(w.dataset.k)})}
 function bugunY(k){if(S.tab!=='ure'||!KISD.includes(S.dept))return[];const td=dstr(new Date()),no=fno(),H=lsGet(HKEY,[]).filter(x=>x.tab==='ure'&&x.dept===S.dept&&x.id!==no&&dstr(new Date(x.at))===td),V=(byD===S.dept?byV:[]).filter(x=>x.no!==no&&!H.some(h=>h.id===x.no));
  return[...H.flatMap(x=>histLines(x).filter(l=>l.k===k).map(l=>({q:num(l.q),u:l.u,s:tstr(new Date(x.at)),ad:''}))),...V.filter(x=>x.k===k).map(x=>({q:num(x.q),u:x.u,s:x.s,ad:x.ad}))]}
 function byM(k){const L=bugunY(k);return L.length?`<span class="bgy">Bugün yazıldı: ${L.map(x=>`${fmt(x.q)}${x.u==='AD'?'':' '+esc(x.u.toLocaleLowerCase('tr-TR'))} (${esc(x.s)}${x.ad?', '+esc(x.ad.split(' ')[0]):''})`).join(', ')}</span>`:'<span class="bgy"></span>'}
@@ -1432,7 +1432,7 @@ function kimlikHatirlat(){if(S.mail||!S.name||!S.dept||dogruMu()||S.kodsuz===S.d
 let evSvL=null,evSvT=0,evSvY=false,annAc=false;
 async function evSvAl(){if(evSvY||!svOk()||!S.tok||Date.now()-evSvT<12e4)return;evSvY=true;try{const r=await svPost({islem:'svListe',kurumsal:0});if(r&&r.ok){evSvL=r.L||[];evSvT=Date.now();if(!evde&&S.tab==='ure'&&S.dept==='Ekmek'&&!$('#quick').contains(document.activeElement)){cur().lines.forEach(otoMe);renderQuick()}if(!evde&&S.tab==='ict'&&!cur().lines.length&&$('#quick')&&!$('#quick').contains(document.activeElement)){renderQuick();renderRep()}}}catch(e){}evSvY=false;evIsCiz()}
 let evAl=null,evAlT=0,evAlY=false;
-async function evAlAl(){if(!CFG.sheets||evAlY||!S.mail||!S.tok||ymOn()||!(muhOn()||svFatih())||Date.now()-evAlT<12e4)return;evAlY=true;try{const r=await svPost({islem:'svAlimListe',mail:S.mail,tok:S.tok});if(r&&r.ok){evAl=r.L||[];evAlT=Date.now()}}catch(e){}evAlY=false;evIsCiz()}
+async function evAlAl(){if(evAlY||!S.mail||!S.tok||ymOn()||!(muhOn()||svFatih())||Date.now()-evAlT<12e4)return;evAlY=true;try{const r=await svPost({islem:'svAlimListe',mail:S.mail,tok:S.tok});if(r&&r.ok){evAl=r.L||[];evAlT=Date.now()}}catch(e){}evAlY=false;evIsCiz()}
 function evIsler(){const I=[],yeni=g=>!g.zaman||Date.now()-g.zaman<36*36e5;
  const G=(evSvL||[]).filter(g=>(svFatih()||S.dept===g.isteyen||S.dept===g.kaynak)&&yeni(g)),say=a=>G.filter(g=>svAdim(g)===a);
  const kim=L=>[...new Set(L.map(g=>svAdim(g)==='al'?g.kaynak:g.isteyen))].slice(0,3).join(', '),al=say('al'),haz=say('haz'),got=say('got');
@@ -1621,7 +1621,7 @@ $('#rec').addEventListener('click',e=>{if(!rc)return;const g=x=>e.target.closest
 /* Onaylar: yönetici zayi, sipariş, reçete ve sorunları tek ekranda görür. Karar 5 saniye içinde geri alınabilir, sonra sunucuya gider.
    Sunucu işlemleri: onListe, onZayi, onSip, onSorun ; sunucuya yayın günü eklenecek, eklenmezse bölüm görünmez */
 let onV=null,onT=0,onY=false,onA=false,onSek='zayi',onHata='',onBek={},onCik={};
-async function onAl(zorla){if(!CFG.sheets||!ymOn()||!S.tok||onY||(!zorla&&Date.now()-onT<6e4))return;onY=true;try{const r=await svPost({islem:'onListe',mail:S.mail,tok:S.tok});if(r&&r.ok){onV=r;onT=Date.now();onHata=''}else onHata=(r&&r.hata)||'Liste alınamadı.'}catch(e){onHata='Liste alınamadı. İnternet bağlantınızı kontrol edin.'}onY=false;onEvCiz();if(onA)onCiz()}
+async function onAl(zorla){if(!ymOn()||!S.tok||onY||(!zorla&&Date.now()-onT<6e4))return;onY=true;try{const r=await svPost({islem:'onListe',mail:S.mail,tok:S.tok});if(r&&r.ok){onV=r;onT=Date.now();onHata=''}else onHata=(r&&r.hata)||'Liste alınamadı.'}catch(e){onHata='Liste alınamadı. İnternet bağlantınızı kontrol edin.'}onY=false;onEvCiz();if(onA)onCiz()}
 const onZ=()=>((onV||{}).zayi||[]).filter(f=>!onBek['z'+f.no]),onS=()=>((onV||{}).sip||[]).filter(f=>!onBek['s'+f.no]),onR=()=>(onV||{}).rec||[],onP=()=>((onV||{}).sor||[]).filter(x=>!onBek['p'+x.a]);
 /* Gözden kaçabilecek noktalar: şube ürünü başka bölümde, çok yüksek miktar, aynı ürünün iki satırı */
 function onUyari(f){const U=[],T=f.satir.reduce((t,l)=>t+(l.bir==='AD'?num(l.mik):0),0),V=new Set(Object.values((LISTS||{}).vit||{}).flatMap(Q=>Q.flatMap(g=>g[1].map(x=>x[0])))),B=new Set(((LISTS||{}).zay||{})[f.bolum]?LISTS.zay[f.bolum].flatMap(g=>g[1].map(x=>x[0])):[]);
