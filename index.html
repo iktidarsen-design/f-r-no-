@@ -416,7 +416,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-23a';
+const BUILD='2026-12-23b';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1124,7 +1124,7 @@ const svRenk={'İstendi':'','Hazır':'','Yolda':'','Teslim alındı':' ok','Fark
 const svN=v=>v===''||v===undefined||v===null?'':String(+v).replace('.',',');
 const svDepo=k=>/depo/i.test(k);
 function svPost(o){return fetch(CFG.sheets,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(r=>r.json())}
-function svAc(sek){sv={sek:sek||'ist',L:null,K:[],acik:'',hata:'',yuk:true,kur:{mus:'',L:[],not:''},A:null,ted:[],al:{sec:{},ted:'',not:''}};document.body.classList.add('svk');svCiz();scrollTo(0,0);svYukle()}
+function svAc(sek){sv={sek:sek||'ist',L:null,K:[],acik:'',hata:'',yuk:true,kur:{mus:'',L:[],not:''},A:null,ted:[],al:{sec:{},ted:'',not:''}};document.body.classList.add('svk');svCiz();scrollTo(0,0);svYukle();if(sv.sek==='alim')svAlimYukle()}
 function svKapat(){sv=null;document.body.classList.remove('svk');$('#svk').innerHTML='';if(S.name&&S.dept&&!editing){evde=true;render()}scrollTo(0,0)}
 async function svYukle(){if(!sv)return;sv.yuk=true;svCiz();try{const r=await svPost({islem:'svListe',kurumsal:svFatih()||svSinan()?1:0});if(!sv)return;if(!r.ok)throw 0;sv.L=r.L;sv.K=r.K||[];sv.P=r.P||[];sv.hata=''}catch(e){if(sv)sv.hata='Liste alınamadı. İnternet bağlantınızı kontrol edip Yenile\'ye basın.'}if(sv){sv.yuk=false;svCiz()}}
 /* Kullanıcının bu talepte yapacağı adım: haz (hazırla), got (götür), al (teslim al) ya da boş */
