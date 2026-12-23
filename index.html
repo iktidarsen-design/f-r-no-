@@ -416,7 +416,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-22d';
+const BUILD='2026-12-23a';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -685,8 +685,8 @@ $('#ozpb').addEventListener('click',e=>{const t=e.target.closest('[data-pk],[dat
  save();renderOzpb();renderBar();const i=$('#ozpk');if(i&&t.dataset.pk==='dg')i.focus()});
 $('#ozpb').addEventListener('input',e=>{if(e.target.id==='ozpk'){cur().kisi=e.target.value;save();renderBar()}});
 /* Özel pasta maliyetleri: yalnız yönetici ve muhasebe */
-/* Muhasebe: Şahin Bey (Sinan, 21.12). Mail adresi koda yazılmaz; mail koduyla giren hesabın İK listesindeki adına bakılır. Sunucu listeyi verirken jetonu ayrıca kontrol etmeli. */
-function muhOn(){return !!(S.mail&&S.tok)&&norm(S.name).startsWith(norm('Şahin D'))}
+/* Muhasebe: Şahin Bey (Sinan, 21.12) ve Behzat Işık, muhasebe ve finans müdürü (Sinan, 23.12). Mail adresi koda yazılmaz; mail koduyla giren hesabın İK listesindeki adına bakılır. Sunucu listeyi verirken jetonu ayrıca kontrol etmeli. */
+function muhOn(){const n=norm(S.name);return !!(S.mail&&S.tok)&&(n.startsWith(norm('Şahin D'))||n===norm('Behzat Işık'))}
 let ozpm=null;
 async function ozpmAc(){ozpm={yuk:true,L:null,hata:''};ozpmCiz();try{const r=await svPost({islem:'ozpListe',mail:S.mail||'',tok:S.tok||''});if(!ozpm)return;if(!r.ok)throw new Error(r.hata||'');ozpm.L=r.L||[]}catch(e){if(ozpm)ozpm.hata='Maliyet listesi sunucuya eklenince burada görünecek.'}if(ozpm){ozpm.yuk=false;ozpmCiz()}}
 function ozpmCiz(){if(!ozpm)return;const TL=x=>(Math.round(+x*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
@@ -1205,7 +1205,7 @@ $('#svk').addEventListener('input',e=>{if(!sv)return;const t=e.target,d=t.datase
 $('#svk').addEventListener('keydown',e=>{if(e.target.id==='svkel'&&e.key==='Enter'){const v=e.target.value.trim();if(v){sv.kur.L.push({ad:v.slice(0,80),adet:''});svCiz();const i=$('#svk').querySelector(`[data-svku="${sv.kur.L.length-1}"]`);if(i)i.focus()}}});
 
 /* Dış alım: onaylı sipariş kalemleri, alınan miktar, tedarikçi ve fiyat */
-const svAlimOk=()=>svFatih()||svSinan()||/^şahin d/i.test(String(S.name||''));
+const svAlimOk=()=>svFatih()||svSinan()||/^şahin d/i.test(String(S.name||''))||muhOn();
 async function svAlimYukle(){if(!sv)return;sv.ayuk=true;svCiz();try{const r=await svPost({islem:'svAlimListe',mail:S.mail||'',tok:S.tok||''});if(!sv)return;if(!r.ok){sv.ahata=r.hata||'Liste alınamadı.';sv.A=null}else{sv.A=r.L;sv.ted=r.ted||[];sv.ahata=''}}catch(e){if(sv)sv.ahata='Liste alınamadı. İnternet bağlantınızı kontrol edip Yenile\'ye basın.'}if(sv){sv.ayuk=false;svCiz()}}
 function svAlimCiz(){const a=sv.al;let h=`<p class="small">Sinan Bey'in onayladığı sipariş kalemleri. Aldıklarınızı işaretleyin, miktarı ve birim fiyatı yazın. Siparişi veren bölüme ve Şahin Bey'e bildirim gider.</p>`;
  if(!S.mail||!S.tok)return h+`<p class="ikh">Bu ekran için mail adresinizle giriş yapmalısınız.</p>`;
@@ -1351,7 +1351,7 @@ function renderEv(){if(S.vek){S.dept=S.vek.dept;delete S.vek;fixTab();save()}if(
  if(svOk()&&S.dept!=='Kalealtı'&&!svFatih())k+=`<button data-ev="rec">${evIk('ure')}<b>Reçeteler</b><small>Bak, hesapla, yenisini yaz</small></button>`;
  if(TT.includes('say'))k+=`<button data-ev="say" class="gen${yakin||TT.length===1?' yakin':''}">${evIk('say')}<span><b>${S.dept===ANA?'Ana sayım':'Ay sonu sayımı'}</b><br><small>${yakin?'Sayım zamanı: buradan yapın.':'Ayda bir, ay sonunda yapılır.'}</small></span></button>`;
  if(ikOk()){const n=ikEvN;k+=`<button data-ev="ik" class="gen${n?' yakin':''}">${n?`<span class="rozet" aria-label="${n} form bekliyor">${n}</span>`:''}${evIk('ik')}<span><b>İK Formları</b><br><small>${n?`Kart dökümünüzde ${n} eksik gün var: formunu doldurun.`:'İzin, PDKS, dış görev'}</small></span></button>`;ikEvAl()}
- const yk=norm(S.name),SN=norm('Sinan Süme'),SD=yk.startsWith(norm('Şahin D'))?yk:norm('Şahin Deveci'),YL=[['siparis','Sipariş takip','Onay ve alım','sipd'],['muhasebe','Satın alma','Fiş ve tutar','sip'],['yonetim','Yönetim','Zayi onayı, özet','ure'],['ikonay','İK onay','İzin, PDKS, kart kontrolü','ik'],['bildirimpanel','Bildirim gönder','Personele mesaj','say']].filter(x=>(yk===SN||(yk===SD&&/siparis|muhasebe/.test(x[0])))&&/^https:\/\/script\.google\.com\//.test(String(CFG[x[0]]||'')));
+ const yk=norm(S.name),SN=norm('Sinan Süme'),SD=yk.startsWith(norm('Şahin D'))||muhOn()?yk:norm('Şahin Deveci'),YL=[['siparis','Sipariş takip','Onay ve alım','sipd'],['muhasebe','Satın alma','Fiş ve tutar','sip'],['yonetim','Yönetim','Zayi onayı, özet','ure'],['ikonay','İK onay','İzin, PDKS, kart kontrolü','ik'],['bildirimpanel','Bildirim gönder','Personele mesaj','say']].filter(x=>(yk===SN||(yk===SD&&/siparis|muhasebe/.test(x[0])))&&/^https:\/\/script\.google\.com\//.test(String(CFG[x[0]]||'')));
  const yh=YL.length?`<p class="lab" style="margin-top:4px">Yetkili</p><div class="evg">${YL.map(x=>`<button data-yu="${x[0]}">${x[0]==='ikonay'?'<span class="rozet" id="ikrz" hidden></span>':''}${evIk(x[3])}<b>${x[1]}</b><small>${x[2]}</small></button>`).join('')}</div>`:'';
  const yo=(yk===SN||yk===SD)&&S.mail&&S.tok&&CFG.sheets?`<div id="yoz" class="yoz">${yozHTML(yk===SN)}</div>`:'';
  const bk=bildKutu();
