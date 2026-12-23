@@ -23,3 +23,22 @@ function sonZayi_(o) {
   });
   return { ok: true, Z: Z };
 }
+
+/**
+ * Üretim formundaki "Bugün yazıldı" bilgisi (Pastahane, Mutfak). YAYINDA DEĞİL.
+ *   if (o.islem === 'bugunUretim') return json_(bugunUretim_(o));
+ */
+function bugunUretim_(o) {
+  const bolum = String(o.bolum || '');
+  const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('Kayıtlar');
+  if (!sh || !bolum || sh.getLastRow() < 2) return { ok: false };
+  const son = sh.getLastRow(), ilk = Math.max(2, son - 400 + 1), tz = Session.getScriptTimeZone();
+  const bas = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0], c = function (ad) { return bas.indexOf(ad); };
+  const I = { no: c('Form no'), t: c('Tür'), b: c('Bölüm'), g: c('Gönderim'), h: c('Hazırlayan'), k: c('Kod'), m: c('Miktar'), u: c('Birim') };
+  if (Object.keys(I).some(function (x) { return I[x] < 0; })) return { ok: false };
+  const gun = Utilities.formatDate(new Date(), tz, 'yyyyMMdd');
+  const L = sh.getRange(ilk, 1, son - ilk + 1, bas.length).getValues().filter(function (r) {
+    return r[I.t] === 'Günlük üretim' && r[I.b] === bolum && r[I.g] instanceof Date && Utilities.formatDate(r[I.g], tz, 'yyyyMMdd') === gun && Number(r[I.m]) > 0;
+  }).map(function (r) { return { no: r[I.no], k: r[I.k], q: Number(r[I.m]), u: r[I.u], s: Utilities.formatDate(r[I.g], tz, 'HH:mm'), ad: r[I.h] }; });
+  return { ok: true, L: L };
+}
