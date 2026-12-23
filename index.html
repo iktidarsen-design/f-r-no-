@@ -554,19 +554,28 @@ function otoMe(l){if(!l||S.tab!=='ure'||S.dept!=='Ekmek'||l.meM)return;const x=n
 const digSum=l=>DIG.reduce((t,f)=>t+num(l[f]),0)+kuSum(l);
 function dagHTML(k,a,l){const ad=Object.fromEntries(DIST.map(([f,n])=>[f,n])),box=(f,n,c='')=>`<label>${n}<input inputmode="decimal" class="${c}" data-f="${f}" value="${esc(l[f]||'')}" aria-label="${esc(a)}, ${ad[f]} için"></label>`,dg=digSum(l),ac=dg||acD.has(k);
  return `<div class="dg">${box('ka','Kalealtı')}${box('me','Merkez (kalan)',l.meM?'':'oto')}<label>Diğer yerler<button type="button" class="kub dgb${dg?' on':''}" data-dg="${esc(k)}" aria-expanded="${!!ac}">${dg?fmt(dg):'+ ekle'}</button></label></div><div class="dg dg2"${ac?'':' hidden'}>${box('mu','Mutfak')}${box('oz','Özmen Un')}${box('hv','Hışvahan')}<label class="gen">Kurumsal müşteri<button type="button" class="kub${kuSum(l)?' on':''}" data-ku="${esc(k)}" aria-label="${esc(a)}, kurumsal müşteriler">${kuSum(l)?esc(kuTxt(l)):'+ müşteri ve adet yaz'}</button></label></div>`}
+/* Bölümün aynı yerden son talebi (son 4 gün, sunucudan; hangi telefondan girildiği fark etmez) */
+function sonTalep(){if(S.tab!=='ict'||!evSvL)return null;const G=evSvL.filter(g=>g.isteyen===S.dept&&g.kaynak===src()&&(g.L||[]).length).sort((a,b)=>(b.zaman||0)-(a.zaman||0))[0];if(!G)return null;
+ const M=new Map();G.L.forEach(l=>{if(num(l.ist)>0&&!/^KODSUZ/.test(l.k))M.set(l.k,l)});return M.size?{g:G,M}:null}
+function sonGrup(Q){const T=sonTalep();if(!T||!Q)return Q;const al=[],kal=Q.map(([h,R])=>[h,R.filter(x=>{if(T.M.has(x[0])){if(!al.some(y=>y[0]===x[0]))al.push(x);return false}return true})]).filter(x=>x[1].length);
+ return al.length?[[SONB,al],...kal]:Q}
+const sonM=k=>{if(S.tab!=='ict')return'';const T=sonTalep(),l=T&&T.M.get(k);return l?`<button type="button" class="son" data-son="1">Son: ${svN(l.ist)}${l.bir==='AD'?'':' '+esc(l.bir)}</button>`:''};
+const SONB='Son talebiniz';
+function sonTik(e){const h=e.target.closest('[data-sonh]'),t=e.target.closest('[data-son]');if(!h&&!t)return;e.preventDefault();const yaz=r=>{const l=(sonTalep()||{M:new Map()}).M.get(r.dataset.k);if(!l)return;const i=r.querySelector(l.bir==='GR'?'[data-f=gq]':'[data-f=q]');if(!i)return;i.value=svN(l.ist);i.dispatchEvent(new Event('input',{bubbles:true}))};
+ if(t)yaz(t.closest('.qr'));else{const L=[...document.querySelectorAll('#quick .qr')].filter(r=>r.querySelector('[data-son]')&&!num((lineOf(r.dataset.k)||{}).q));L.forEach(yaz);toast(L.length?`${L.length} ürün son talepteki miktarla dolduruldu. Fazla olanı azaltın.`:'Bu ürünlerin hepsi zaten dolu.')}}
 function rowHTML([k,a,b],f,ek,g){const l=lineOf(k,f)||{},kg=b==='KG',gr=kg&&l.u==='GR',w=S.tab==='ure'?'üretilen':S.tab==='say'?'sayılan':S.tab==='pak'?'gelen paket':'istenen';
  const inp=kg?`<input inputmode="decimal" data-f="q" placeholder="kg" value="${esc(gr?'':(l.q||''))}" aria-label="${esc(a)}, ${w} kilogram"><input class="gq" inputmode="decimal" data-f="gq" placeholder="gr" value="${esc(gr?(l.q||''):'')}" aria-label="${esc(a)}, ${w} gram">`
   :`<input${g?' class="w2"':''} inputmode="decimal" data-f="q" value="${esc(l.q||'')}" aria-label="${esc(a)}, ${w} ${esc(b)}">`;
- return `<div class="qr${kg?' kg':''}" data-k="${esc(k)}" data-s="${esc(norm(k+' '+a))}">${fotolu()?foto(k,'uf'):''}<div class="qn"><b>${esc(a)}</b><small>${esc(k)} · ${esc(b)}${l.t&&(S.tab==='ure'||S.tab==='pak')?' · '+esc(l.t):''}${S.tab==='zay'&&l.r?` · <b class="zr">${esc(l.r)}</b>`:''}</small></div>${inp}${ek?dagHTML(k,a,l):''}</div>`}
-function renderQuick(){const Q=quick(),box=$('#quick');
+ return `<div class="qr${kg?' kg':''}" data-k="${esc(k)}" data-s="${esc(norm(k+' '+a))}">${fotolu()?foto(k,'uf'):''}<div class="qn"><b>${esc(a)}</b><small>${esc(k)} · ${esc(b)}${l.t&&(S.tab==='ure'||S.tab==='pak')?' · '+esc(l.t):''}${S.tab==='zay'&&l.r?` · <b class="zr">${esc(l.r)}</b>`:''}</small>${sonM(k)}</div>${inp}${ek?dagHTML(k,a,l):''}</div>`}
+function renderQuick(){const Q=sonGrup(quick()),box=$('#quick'),sonT=sonTalep();
  if(!Q){box.innerHTML=(S.tab!=='zay'&&!LISTS)?'<p class="empty">Liste yükleniyor…</p>':'';return}
  const f=cur(),ek=S.tab==='ure'&&S.dept==='Ekmek',total=Q.reduce((s,g)=>s+g[1].length,0),fold=total>30||(S.tab==='ure'&&!!(LISTS.gun||{})[S.dept]),gm=!ek&&Q.some(g=>g[1].some(r=>r[2]==='KG'));
  const head=`<div class="qh"><span>${S.tab==='ure'?'Ürün':S.tab==='pak'?'Paket':'Ürün / malzeme'}</span><span>${S.tab==='ure'?'Üretilen':S.tab==='say'?'Sayılan':S.tab==='pak'?'Gelen adet':S.tab==='zay'?'Atılan':S.tab==='per'||S.tab==='ozp'?'Kullanılan':'İstenen'}${gm?' · kg ya da gr':''}</span></div>`;
  const groups=Q.map(([h,rows])=>{const n=rows.filter(r=>num((lineOf(r[0],f)||{}).q)).length;
   const body=rows.map(r=>rowHTML(r,f,ek,gm)).join('');
-  if(!fold)return `<div class="qg"><p class="qgh">${esc(h)}</p>${S.tab==='ure'&&(LISTS.gnot||{})[h]?`<p class="gn">${esc(LISTS.gnot[h])}</p>`:''}${body}</div>`;
-  const open=n>0||openG.has(gkey(h))||!!qfilter;
-  return `<details class="qg" data-h="${esc(h)}"${open?' open':''}><summary>${fotolu()?gfoto(rows):''}<span>${esc(h)}</span><small>${rows.length} kalem${n?` · <b>${n} dolu</b>`:''}</small></summary>${S.tab==='ure'&&(LISTS.gnot||{})[h]?`<p class="gn">${esc(LISTS.gnot[h])}</p>`:''}${body}</details>`}).join('');
+  if(!fold)return `<div class="qg"><p class="qgh">${esc(h)}</p>${h===SONB&&sonT?`<div class="sonk"><span>${esc(sonT.g.t)} · ${esc(sonT.g.kisi||'')}</span><button type="button" class="btn" data-sonh="1">Hepsini aynı miktarla doldur</button></div>`:''}${S.tab==='ure'&&(LISTS.gnot||{})[h]?`<p class="gn">${esc(LISTS.gnot[h])}</p>`:''}${body}</div>`;
+  const open=n>0||h===SONB||openG.has(gkey(h))||!!qfilter;
+  return `<details class="qg" data-h="${esc(h)}"${open?' open':''}><summary>${fotolu()?gfoto(rows):''}<span>${esc(h)}</span><small>${rows.length} kalem${n?` · <b>${n} dolu</b>`:''}</small></summary>${S.tab==='ure'&&(LISTS.gnot||{})[h]?`<p class="gn">${esc(LISTS.gnot[h])}</p>`:''}${h===SONB&&sonT?`<div class="sonk"><span>${esc(sonT.g.t)} · ${esc(sonT.g.kisi||'')}</span><button type="button" class="btn" data-sonh="1">Hepsini aynı miktarla doldur</button></div>`:''}${body}</details>`}).join('');
  box.innerHTML=`<p class="lab">${esc(qtitle())}</p>${total>12?`<input id="qf" class="qf" type="search" placeholder="Listede ara" value="${esc(qfilter)}" autocomplete="off" aria-label="Listede ara">`:''}<div class="qt${ek?' ek':''}${gm?' g':''}${fotolu()?' f':''}">${head}${groups}</div>`;
  if(qfilter)applyFilter()}
 function applyFilter(){const toks=norm(qfilter).split(/\s+/).filter(Boolean);
@@ -948,7 +957,7 @@ function yokGonder(t){const R=REM.find(x=>x[0]===t),d=new Date();if(!R)return;co
 
 /* Son formu tekrar doldur: yalnız sipariş ve iç talepte, form boşken */
 const repF=()=>(S.tab==='sip'||S.tab==='ict')&&!cur().lines.length?lsGet(HKEY,[]).find(x=>x.tab===S.tab&&x.dept===S.dept&&histLines(x).length):null;
-function renderRep(){const x=repF();$('#rep').innerHTML=x?`<button class="btn" data-rep="1" style="width:100%;margin:4px 0 10px">↻ Son ${S.tab==='sip'?'siparişi':'talebi'} tekrar doldur (${dstr(new Date(x.at)).slice(0,5)} · ${x.n} satır)</button>`:''}
+function renderRep(){const x=sonTalep()?null:repF();$('#rep').innerHTML=x?`<button class="btn" data-rep="1" style="width:100%;margin:4px 0 10px">↻ Son ${S.tab==='sip'?'siparişi':'talebi'} tekrar doldur (${dstr(new Date(x.at)).slice(0,5)} · ${x.n} satır)</button>`:''}
 function repDoldur(){const x=repF();if(!x)return;const f=cur();f.start=Date.now();while(lsGet(HKEY,[]).some(h=>h.id===fno()))f.start+=60000;
  const ws=t=>norm(t).split(/\s+/).sort().join(' ');
  f.lines=histLines(x).map(l=>{if(l.k!=='KODSUZ')return l;const it=esKod(l.a,l.u)||items.find(z=>!z.d&&z.b===l.u&&ws(z.a)===ws(l.a));return it?{...l,k:it.k,a:it.a,b:it.b}:l}).map(l=>({k:l.k,a:l.a,b:l.b,u:l.u,q:String(l.q),r:'',n:l.n||'',t:tstr(new Date()),...(S.tab==='ict'?{src:l.src||src()}:{})}));if(S.tab==='ict'&&f.lines[0])f.src=f.lines[0].src;
@@ -995,6 +1004,7 @@ $('#lines').addEventListener('click',e=>{const li=e.target.closest('[data-i]');i
 const onField=e=>{const el=e.target,li=el.closest('[data-i]');if(!li||!el.dataset.f)return;const l=cur().lines[+li.dataset.i];if(!l)return;l[el.dataset.f]=el.value;save();renderBar()};
 $('#lines').addEventListener('input',onField);$('#lines').addEventListener('change',onField);
 $('#lines').addEventListener('focusout',e=>{if(S.tab==='zay'&&e.target.classList.contains('q')){const li=e.target.closest('li'),l=cur().lines[+li.dataset.i];if(l)li.classList.toggle('need',!l.r&&!!num(l.q))}});
+$('#quick').addEventListener('click',sonTik);
 $('#quick').addEventListener('input',e=>{const el=e.target;
  if(el.id==='qf'){qfilter=el.value;applyFilter();return}
  const row=el.closest('[data-k]');if(!row)return;const f=cur(),k=row.dataset.k,meta=qflat().find(x=>x[0]===k);if(!meta)return;
@@ -1129,13 +1139,13 @@ const svDepo=k=>/depo/i.test(k);
 function svPost(o){return fetch(CFG.sheets,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(r=>r.json())}
 function svAc(sek){sv={sek:sek||'ist',L:null,K:[],acik:'',hata:'',yuk:true,kur:{mus:'',L:[],not:''},A:null,ted:[],al:{sec:{},ted:'',not:''}};document.body.classList.add('svk');svCiz();scrollTo(0,0);svYukle();if(sv.sek==='alim')svAlimYukle()}
 function svKapat(){sv=null;document.body.classList.remove('svk');$('#svk').innerHTML='';if(S.name&&S.dept&&!editing){evde=true;render()}scrollTo(0,0)}
-async function svYukle(){if(!sv)return;sv.yuk=true;svCiz();try{const r=await svPost({islem:'svListe',kurumsal:svFatih()||svSinan()?1:0});if(!sv)return;if(!r.ok)throw 0;sv.L=r.L;sv.K=r.K||[];sv.P=r.P||[];sv.hata=''}catch(e){if(sv)sv.hata='Liste alınamadı. İnternet bağlantınızı kontrol edip Yenile\'ye basın.'}if(sv){sv.yuk=false;svCiz()}}
+async function svYukle(){if(!sv)return;sv.yuk=true;svCiz();try{const r=await svPost({islem:'svListe',kurumsal:svFatih()||svSinan()?1:0});if(!sv)return;if(!r.ok)throw 0;sv.L=r.L;evSvL=r.L||[];evSvT=Date.now();sv.K=r.K||[];sv.P=r.P||[];sv.hata=''}catch(e){if(sv)sv.hata='Liste alınamadı. İnternet bağlantınızı kontrol edip Yenile\'ye basın.'}if(sv){sv.yuk=false;svCiz()}}
 /* Kullanıcının bu talepte yapacağı adım: haz (hazırla), got (götür), al (teslim al) ya da boş */
 function svAdim(g){const her=f=>g.L.every(l=>l[f]!==''&&l[f]!==undefined);if(her('al'))return'';
  if((S.dept===g.isteyen&&(her('got')||g.adim==='Hazır'||Date.now()-g.zaman>8*36e5))||(svSinan()&&her('got')))return'al';
  if((svFatih()||svSinan())&&!her('got'))return'got';
  if(S.dept===g.kaynak&&!her('haz')&&!her('got'))return'haz';return''}
-const SVA={haz:['Hazırladığınız miktar','Hazır, Fatih Bey\'e haber ver','svHazir'],got:['Götürdüğünüz miktar','Teslim ettim, haber ver','svTeslim'],al:['Gelen miktar','Teslim aldım','svAl']};
+const SVA={haz:['Hazırladığınız miktar','Hazır, Fatih Bey\'e haber ver','svHazir'],got:['Götürdüğünüz miktar','Teslim ettim, haber ver','svTeslim'],al:['Gelen miktar','Hepsi tamam, teslim aldım','svAl']};
 function svGorunur(){if(!sv.L)return[];return sv.L.filter(g=>svFatih()||svSinan()||S.dept===g.isteyen||S.dept===g.kaynak)}
 function svCiz(){if(!sv)return;const b=$('#svk'),fk=svFatih()||svSinan();
  let h=`<button class="ikg" data-sv="kapat">‹ Ana sayfa</button><h1>Sevkiyat</h1>`;
@@ -1152,16 +1162,16 @@ function svCiz(){if(!sv)return;const b=$('#svk'),fk=svFatih()||svSinan();
  h+=`<button class="btn ghost" data-sv="yenile" style="width:100%;margin-top:16px">${sv.yuk&&sv.L?'Yenileniyor…':'Yenile'}</button>`;
  b.innerHTML=h}
 function svKart(g){const id=g.no+'|'+g.kaynak,a=svAdim(g),ac=sv.acik===id||(!!a&&sv.acik===''&&svGorunur().filter(x=>svAdim(x)&&(!x.zaman||Date.now()-x.zaman<36*36e5))[0]===g);
- const kol=[['ist','İstenen'],['haz','Hazır'],['got','Giden'],['al','Gelen']];
+ const dal=a==='al',kol=dal?[[g.L.every(l=>l.got!==''&&l.got!==undefined)?'got':'ist',g.L.every(l=>l.got!==''&&l.got!==undefined)?'Giden':'İstenen'],['al','Gelen']]:[['ist','İstenen'],['haz','Hazır'],['got','Giden'],['al','Gelen']];
  const ust=`<button class="svh" data-sva="${esc(id)}" aria-expanded="${ac}"><span><b>${esc(g.kaynak)} → ${esc(g.isteyen)}</b><small>${esc(g.t)} · ${esc(g.kisi)} · ${g.L.length} kalem</small></span><span class="st${svRenk[g.adim]||''}">${esc(g.adim)}</span></button>`;
  if(!ac)return`<div class="svk${a&&(!g.zaman||Date.now()-g.zaman<36*36e5)?' bek':''}">${ust}</div>`;
  const dz=a?a:'';
- let t=`<div class="svl"><div class="svr svb"><span>Ürün</span>${kol.map(k=>`<span>${k[1]}</span>`).join('')}</div>`+g.L.map((l,i)=>{const v=k=>k===dz?`<input inputmode="decimal" data-svi="${i}" value="${esc(svN(sv.gir&&sv.gir[id]&&sv.gir[id][i]!==undefined?sv.gir[id][i]:svVars(g,l,a)))}" aria-label="${esc(l.ad)}, ${SVA[a][0]}">`:`<span${k==='al'&&l.al!==''&&l.al!==undefined&&+l.al!==+(l.got!==''&&l.got!==undefined?l.got:l.ist)?' class="fk"':''}>${svN(l[k])}</span>`;
+ let t=`<div class="svl${dal?' dal':''}"><div class="svr svb"><span>Ürün</span>${kol.map(k=>`<span>${k[1]}</span>`).join('')}</div>`+g.L.map((l,i)=>{const v=k=>k===dz?`<input inputmode="decimal" data-svi="${i}" value="${esc(svN(sv.gir&&sv.gir[id]&&sv.gir[id][i]!==undefined?sv.gir[id][i]:svVars(g,l,a)))}" aria-label="${esc(l.ad)}, ${SVA[a][0]}">`:`<span${k==='al'&&l.al!==''&&l.al!==undefined&&+l.al!==+(l.got!==''&&l.got!==undefined?l.got:l.ist)?' class="fk"':''}>${svN(l[k])}</span>`;
   return`<div class="svr"><span><b>${esc(l.ad)}</b><small>${esc(l.bir)}${l.snot?' · '+esc(l.snot):''}</small></span>${kol.map(k=>v(k[0])).join('')}</div>`}).join('')+`</div>`;
  const iz=[];g.L.some(l=>l.hk)&&iz.push('Hazırlayan: '+[...new Set(g.L.map(l=>l.hk).filter(Boolean))].join(', '));g.L.some(l=>l.gk)&&iz.push('Götüren: '+[...new Set(g.L.map(l=>l.gk).filter(Boolean))].join(', ')+' '+(g.L.find(l=>l.gs)||{}).gs);g.L.some(l=>l.ak)&&iz.push('Teslim alan: '+[...new Set(g.L.map(l=>l.ak).filter(Boolean))].join(', ')+' '+(g.L.find(l=>l.as)||{}).as);
  const fark=(g.L.find(l=>l.fark)||{}).fark;
  if(g.not)t+=`<p class="small" style="margin:8px 0 0">Not: ${esc(g.not)}</p>`;if(iz.length)t+=`<p class="small" style="margin:8px 0 0">${iz.map(esc).join('<br>')}</p>`;if(fark)t+=`<p class="small" style="margin:8px 0 0;color:var(--zay)">Fark: ${esc(fark)}</p>`;
- if(a)t+=(a==='al'?`<label class="lab" for="svnot">Not (eksik, fazla ya da bozuk ürün varsa)</label><textarea id="svnot" rows="2" placeholder="İsteğe bağlı"></textarea>`:'')+`<p class="small" style="margin:10px 0 6px">${a==='al'?'Gelen adetler, giden adetlerle dolu geldi. Farklı olanı düzeltin.':a==='got'?'Götürdüğünüz adetleri yazın; hazırlanan adetlerle dolu geldi.':'Hazırladığınız adetleri yazın; istenen adetlerle dolu geldi.'}</p><p class="ikh" id="svh"></p><button class="btn pri" data-svg="${esc(id)}" style="width:100%">${SVA[a][1]}</button>`;
+ if(a)t+=(a==='al'?`<label class="lab" for="svnot">Not (eksik, fazla ya da bozuk ürün varsa)</label><textarea id="svnot" rows="1" placeholder="İsteğe bağlı"></textarea>`:'')+`<p class="small" style="margin:10px 0 6px">${a==='al'?'Ürünleri sayın. Hepsi tamamsa düğmeye basın; eksik ya da fazla olanın sayısını değiştirin.':a==='got'?'Götürdüğünüz adetleri yazın; hazırlanan adetlerle dolu geldi.':'Hazırladığınız adetleri yazın; istenen adetlerle dolu geldi.'}</p><p class="ikh" id="svh"></p><button class="btn pri" data-svg="${esc(id)}" style="width:100%">${SVA[a][1]}</button>`;
  return`<div class="svk${a&&(!g.zaman||Date.now()-g.zaman<36*36e5)?' bek':''}">${ust}<div class="svic">${t}</div></div>`}
 function svVars(g,l,a){const d=x=>x!==''&&x!==undefined;return a==='haz'?l.ist:a==='got'?(d(l.haz)?l.haz:l.ist):(d(l.got)?l.got:d(l.haz)?l.haz:l.ist)}
 async function svGonder(id){const g=sv.L.find(x=>x.no+'|'+x.kaynak===id);if(!g)return;const a=svAdim(g);if(!a)return;
@@ -1172,7 +1182,7 @@ async function svGonder(id){const g=sv.L.find(x=>x.no+'|'+x.kaynak===id);if(!g)r
  if(fark2.length&&!not.trim()&&!confirm(fark2.length+' üründe giden ile gelen farklı. Not yazmadan gönderilsin mi?'))return;
  const bt=$('#svk').querySelector(`[data-svg="${CSS.escape(id)}"]`);if(bt){bt.disabled=true;bt.textContent='Gönderiliyor…'}
  try{const r=await svPost({islem:SVA[a][2],no:g.no,kaynak:g.kaynak,ad:S.name,bolum:S.dept,L,not});if(!r.ok)throw new Error(r.hata||'');
-  toast(a==='haz'?'Fatih Bey\'e haber verildi.':a==='got'?g.isteyen+' bölümüne haber verildi.':r.fark&&r.fark.length?'Fark bildirildi: Sinan Bey ve ilgili bölüm haberdar.':'Teslim alındı. Teşekkürler.');sv.acik='-';if(sv.gir)delete sv.gir[id];await svYukle()}
+  toast(a==='haz'?'Fatih Bey\'e haber verildi.':a==='got'?g.isteyen+' bölümüne haber verildi.':r.fark&&r.fark.length?'Fark bildirildi: Sinan Bey ve ilgili bölüm haberdar.':'Teslim alındı. Teşekkürler.');sv.acik=a==='al'?'':'-';if(sv.gir)delete sv.gir[id];await svYukle()}
  catch(e){if(bt){bt.disabled=false;bt.textContent=SVA[a][1]}$('#svh').textContent='Gönderilemedi'+(e.message?': '+e.message:'. İnternet bağlantınızı kontrol edin.')}}
 /* Kurumsal teslimat */
 const SVKU=['Kremalı hamburger ekmeği','40 g kremalı hamburger ekmeği','Brioche hamburger ekmeği','Sade kruvasan U-130 g','Sade kruvasan L-90 g','Simit','Klasik ekmek','Tam buğday ekmeği','Ciabatta','Focaccia dilim','Fransız baget','Özmen sarısı','Tost ekmeği','Aioli sos (kg)','Patates baharatı (kg)','6 kişilik pasta','4 kişilik pasta','Sade erişte 500 g','Pancarlı erişte 500 g','Havuçlu erişte 500 g','Ispanaklı erişte 500 g','3 Renkli erişte 500 g'];
@@ -1205,6 +1215,8 @@ $('#svk').addEventListener('click',e=>{const t=e.target.closest('[data-sv],[data
 $('#svk').addEventListener('input',e=>{if(!sv)return;const t=e.target,d=t.dataset;
  if(d.svk)sv.kur[d.svk]=t.value;else if(d.svku!==undefined)sv.kur.L[+d.svku].adet=t.value;
  else if(d.svi!==undefined){const c=t.closest('.svk').querySelector('[data-svg]');if(c){const id=c.dataset.svg;sv.gir=sv.gir||{};(sv.gir[id]=sv.gir[id]||{})[+d.svi]=t.value}}});
+$('#svk').addEventListener('input',e=>{const i=e.target.closest('.dal [data-svi]');if(!i||!sv||!sv.L)return;const kt=i.closest('.svic'),bt=kt&&kt.querySelector('[data-svg]'),g=bt&&sv.L.find(x=>x.no+'|'+x.kaynak===bt.dataset.svg);if(!g)return;let n=0;
+ kt.querySelectorAll('[data-svi]').forEach(x=>{const f=num(x.value)!==num(svN(svVars(g,g.L[+x.dataset.svi],'al')))||x.value.trim()==='';x.classList.toggle('fk',f);if(f)n++});bt.textContent=n?`${n} üründe fark var, böyle onayla`:SVA.al[1]});
 $('#svk').addEventListener('keydown',e=>{if(e.target.id==='svkel'&&e.key==='Enter'){const v=e.target.value.trim();if(v){sv.kur.L.push({ad:v.slice(0,80),adet:''});svCiz();const i=$('#svk').querySelector(`[data-svku="${sv.kur.L.length-1}"]`);if(i)i.focus()}}});
 
 /* Dış alım: onaylı sipariş kalemleri, alınan miktar, tedarikçi ve fiyat */
@@ -1338,7 +1350,7 @@ $('#lno').addEventListener('click',()=>{const g=gIs;$('#ldlg').hidden=true;gIs=n
 function kimlikHatirlat(){if(S.mail||!S.name||!S.dept||dogruMu()||S.kodsuz===S.dept+'|'+S.name||!urlOk(CFG.ik)||!$('#setup').hidden)return;if(lsGet('firino-gsonra','')===new Date().toISOString().slice(0,10))return;setTimeout(()=>{if(!gIs&&$('#ldlg').hidden)kimlikSor(S.dept,S.name,false,()=>render())},1200)}
 /* Bugün yapılacaklar: ana sayfanın en üstünde, kişinin elindeki işler */
 let evSvL=null,evSvT=0,evSvY=false,annAc=false;
-async function evSvAl(){if(evSvY||!svOk()||!S.tok||Date.now()-evSvT<12e4)return;evSvY=true;try{const r=await svPost({islem:'svListe',kurumsal:0});if(r&&r.ok){evSvL=r.L||[];evSvT=Date.now()}}catch(e){}evSvY=false;evIsCiz()}
+async function evSvAl(){if(evSvY||!svOk()||!S.tok||Date.now()-evSvT<12e4)return;evSvY=true;try{const r=await svPost({islem:'svListe',kurumsal:0});if(r&&r.ok){evSvL=r.L||[];evSvT=Date.now();if(!evde&&S.tab==='ict'&&!cur().lines.length&&$('#quick')&&!$('#quick').contains(document.activeElement)){renderQuick();renderRep()}}}catch(e){}evSvY=false;evIsCiz()}
 function evIsler(){const I=[],yeni=g=>!g.zaman||Date.now()-g.zaman<36*36e5;
  const G=(evSvL||[]).filter(g=>(svFatih()||S.dept===g.isteyen||S.dept===g.kaynak)&&yeni(g)),say=a=>G.filter(g=>svAdim(g)===a);
  const kim=L=>[...new Set(L.map(g=>svAdim(g)==='al'?g.kaynak:g.isteyen))].slice(0,3).join(', '),al=say('al'),haz=say('haz'),got=say('got');
@@ -1636,6 +1648,8 @@ claude-header .brand img{filter:brightness(0) invert(.96) sepia(.15)}
 .evg .yakin{background:light-dark(#fff6e6,#2f2a22);border-color:var(--altin)}
 .evg .rozet{background:var(--altin)}
 .yoz{background:light-dark(#fff,#24252d);border-top:3px solid var(--altin)}
+.son{display:block;width:max-content;margin:5px 0 0;padding:5px 10px;min-height:34px;border:1px solid var(--altin);background:none;color:var(--altin);font:600 13px Montserrat,sans-serif;cursor:pointer}.sonk{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border-bottom:1px solid var(--line);background:light-dark(#fff6e6,#2f2a22)}.sonk span{flex:1 1 120px;font-size:13px;color:var(--mute)}.sonk .btn{flex:1 1 200px;min-height:46px}
+.dal .svr{grid-template-columns:minmax(0,1fr) 62px 76px;font-size:15px;padding:9px 10px}.dal .svr input{min-height:48px;font-size:18px}.dal .svr input.fk{border-color:var(--zay);color:var(--zay)}
 .evis{list-style:none;margin:0 0 22px;padding:0;border:1px solid var(--altin);background:light-dark(#fff6e6,#2f2a22)}.evis li{display:flex;align-items:stretch}.evis li+li{border-top:1px solid var(--line)}
 .evis button{border:0;background:none;color:var(--ink);font:inherit;cursor:pointer;text-align:left}.evis li>button:first-child{flex:1;min-width:0;min-height:64px;display:flex;align-items:center;gap:10px;padding:10px 14px}.evis span{flex:1;min-width:0}.evis b{display:block;font:600 16px/1.3 Montserrat,sans-serif}.evis small{font-size:13px;color:var(--mute)}.evis i,.annk i{font:400 26px/1 Montserrat,sans-serif;color:var(--altin)}
 .evis .evyok{flex:none;padding:0 14px;border-left:1px solid var(--line);font:600 13px Montserrat,sans-serif;color:var(--mute)}
