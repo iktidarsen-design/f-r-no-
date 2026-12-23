@@ -556,7 +556,9 @@ function gkey(h){return `${S.dept}|${S.tab}|${S.tab==='ict'?src():''}|${h}`}
 const DIG=['mu','oz','hv'],acD=new Set();
 /* Kalealtı payı: art arda iki formda aynı ayrılan adet (telefon), yoksa kayıtlardaki olağan pay (lists.json › ekp). Elle yazılırsa (kaM) dokunulmaz. */
 const ekPay=k=>num((S.ekp||{})[k])||num(((LISTS||{}).ekp||{})[k]);
-function otoKa(l){if(!l||l.kaM||(String(l.ka||'').trim()&&!l.kaO))return;const p=ekPay(l.k),b=num(l.q)-digSum(l);l.kaO=!!p&&b>=p;l.ka=l.kaO?sade(p):''}
+/* Bugün başka bir formda bu ekmeğe Kalealtı payı zaten yazıldıysa ikinci kez yazılmaz */
+const ekVar=k=>{const td=dstr(new Date()),no=fno();return lsGet(HKEY,[]).some(x=>x.tab==='ure'&&x.dept==='Ekmek'&&x.id!==no&&dstr(new Date(x.at))===td&&(x.lines||[]).some(l=>l.k===k&&num(l.ka)>0))};
+function otoKa(l){if(!l||l.kaM||(String(l.ka||'').trim()&&!l.kaO))return;const p=ekVar(l.k)?0:ekIst(l.k)||ekPay(l.k),b=num(l.q)-digSum(l);l.kaO=!!p&&b>=p;l.ka=l.kaO?sade(p):''}
 /* Kalealtı'nın son 36 saatte istediği ekmek (üretim kodu ile satış kodu farklı olabilir) */
 const EKS={YM030:'YM216',YM027:'YM208',YM025:'YM209',YM021:'YM210',YM057:'YM212',YM341:'YM342',YM104:'YM224'};
 function ekIst(k){if(!evSvL)return 0;return evSvL.filter(g=>g.isteyen==='Kalealtı'&&g.kaynak==='Ekmek'&&g.zaman&&Date.now()-g.zaman<36*36e5).flatMap(g=>g.L||[]).filter(l=>l.k===k||l.k===EKS[k]).reduce((t,l)=>t+num(l.ist),0)}
@@ -933,7 +935,7 @@ async function flush(){if(flushing||!CFG.sheets||!navigator.onLine)return;let q=
   q=lsGet(QKEY,[]).filter(x=>x.no!==p.no||x.gonderim!==p.gonderim);lsSet(QKEY,q)}}catch(e){}finally{flushing=false}}
 function markSent(){const f=cur(),id=fno(),now=Date.now();f.sent=now;
  if(f.counted!==id){for(const l of filled()){if(l.k==='KODSUZ')continue;const key=`${S.dept}|${S.tab}${S.tab==='ict'?'|'+(l.src||''):''}`,m=S.freq[key]||(S.freq[key]={});m[l.k]=(m[l.k]||0)+1}f.counted=id;if(S.tab==='ure'&&S.dept==='Ekmek'){S.ekp=S.ekp||{};S.eks=S.eks||{};for(const l of filled()){const v=num(l.ka);if(v>0){if(S.eks[l.k]===v)S.ekp[l.k]=v;S.eks[l.k]=v}}}}
- const h=lsGet(HKEY,[]).filter(x=>x.id!==id);h.unshift({id,tab:S.tab,full:F[S.tab].full,dept:S.dept,at:now,n:filled().length,text:msgText(),lines:filled().map(l=>({k:l.k,a:l.a,b:l.b,u:l.u,q:l.q,n:l.n||'',src:l.src||''}))});lsSet(HKEY,h.slice(0,30));
+ const h=lsGet(HKEY,[]).filter(x=>x.id!==id);h.unshift({id,tab:S.tab,full:F[S.tab].full,dept:S.dept,at:now,n:filled().length,text:msgText(),lines:filled().map(l=>({k:l.k,a:l.a,b:l.b,u:l.u,q:l.q,n:l.n||'',src:l.src||'',...(l.ka?{ka:l.ka}:{})}))});lsSet(HKEY,h.slice(0,30));
  const p=payload(),q=lsGet(QKEY,[]).filter(x=>x.no!==p.no);q.push(p);lsSet(QKEY,q);save();renderBar();flush()}
 
 function renderHist(){const h=lsGet(HKEY,[]);$('#hsum').textContent=h.length?`Bu telefondan gönderilen son ${h.length} form. Tabloya bekleyen: ${lsGet(QKEY,[]).length}`:'Bu telefondan henüz form gönderilmedi.';
@@ -1392,7 +1394,7 @@ $('#lno').addEventListener('click',()=>{const g=gIs;$('#ldlg').hidden=true;gIs=n
 function kimlikHatirlat(){if(S.mail||!S.name||!S.dept||dogruMu()||S.kodsuz===S.dept+'|'+S.name||!urlOk(CFG.ik)||!$('#setup').hidden)return;if(lsGet('firino-gsonra','')===new Date().toISOString().slice(0,10))return;setTimeout(()=>{if(!gIs&&$('#ldlg').hidden)kimlikSor(S.dept,S.name,false,()=>render())},1200)}
 /* Bugün yapılacaklar: ana sayfanın en üstünde, kişinin elindeki işler */
 let evSvL=null,evSvT=0,evSvY=false,annAc=false;
-async function evSvAl(){if(evSvY||!svOk()||!S.tok||Date.now()-evSvT<12e4)return;evSvY=true;try{const r=await svPost({islem:'svListe',kurumsal:0});if(r&&r.ok){evSvL=r.L||[];evSvT=Date.now();if(!evde&&S.tab==='ict'&&!cur().lines.length&&$('#quick')&&!$('#quick').contains(document.activeElement)){renderQuick();renderRep()}}}catch(e){}evSvY=false;evIsCiz()}
+async function evSvAl(){if(evSvY||!svOk()||!S.tok||Date.now()-evSvT<12e4)return;evSvY=true;try{const r=await svPost({islem:'svListe',kurumsal:0});if(r&&r.ok){evSvL=r.L||[];evSvT=Date.now();if(!evde&&S.tab==='ure'&&S.dept==='Ekmek'&&!$('#quick').contains(document.activeElement)){cur().lines.forEach(otoMe);renderQuick()}if(!evde&&S.tab==='ict'&&!cur().lines.length&&$('#quick')&&!$('#quick').contains(document.activeElement)){renderQuick();renderRep()}}}catch(e){}evSvY=false;evIsCiz()}
 function evIsler(){const I=[],yeni=g=>!g.zaman||Date.now()-g.zaman<36*36e5;
  const G=(evSvL||[]).filter(g=>(svFatih()||S.dept===g.isteyen||S.dept===g.kaynak)&&yeni(g)),say=a=>G.filter(g=>svAdim(g)===a);
  const kim=L=>[...new Set(L.map(g=>svAdim(g)==='al'?g.kaynak:g.isteyen))].slice(0,3).join(', '),al=say('al'),haz=say('haz'),got=say('got');
