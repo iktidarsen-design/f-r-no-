@@ -419,7 +419,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-24g';
+const BUILD='2026-12-24h';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -818,6 +818,8 @@ $('#ozpb').addEventListener('input',e=>{if(e.target.id==='ozpk'){cur().kisi=e.ta
 function muhOn(){const n=norm(S.name);return !!(S.mail&&S.tok)&&(n.startsWith(norm('Şahin D'))||n===norm('Behzat Işık'))}
 /* Sayım sonucu (yönetici, sunucu: sayimSonuc): formlar Orion deposuna göre toplanır, Orion'un sayım dosyası biçiminde iner */
 let sayS=null,sayK={};
+/* Sıfırlama kutusu her ay kapalı başlar; listeyi gören yönetici işaretler */
+const syA=d=>dstr(new Date()).slice(3)+'|'+d;
 const sayDL=()=>({'Ana Depo':['HK (Temizlik)'],'İconova Depo':['Bar','Salon'],'İmalat Depo':['Pastahane','Mutfak','Ekmek'],'Kalealtı Depo':['Kalealtı'],'Yeni Un Depo':[]});
 function sayTopla(R){const D={};for(const d of DEPOS)D[d]={d,F:new Map(),M:new Map(),K:[]};
  for(const x of R){const d=D[x.depo]||D[SAYD[x.depo]||(x.depo==='Temizlik'?'Ana Depo':'')];if(!d)continue;d.F.set(x.no,`${x.kim} (${x.bol})`);const it=byCode.get(x.kod);if(x.kod==='KODSUZ'||!it||/^YENI/.test(x.kod)){d.K.push(x);continue}
@@ -832,11 +834,11 @@ function sayCiz(){if(!sayS)return;let h=`<button class="ikg" data-sys="kapat">�
    ${L(`<b style="color:var(--zay)">Kodu yok: ${d.K.length}</b>`,d.K,x=>`${esc(x.ad)} ${fmt(x.mik)} ${esc(x.bir)} · ${esc(x.kim)}`)}
    ${L(`Birden çok formda sayılan: ${d.C.length}`,d.C,m=>`${esc(m.a)}: ${m.P.map(p=>`${esc(p.kim)} ${fmt(p.q)}`).join(' + ')} = <b>${fmt(m.q)} ${esc(m.b)}</b>`)}
    ${L(`Listede olup sayılmayan: ${d.E.length}`,d.E,m=>esc(m.a))}
-   ${d.E.length?`<label class="small" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-sysf="${esc(d.d)}"${sayK[d.d]!==false?' checked':''} style="width:22px;height:22px;flex:none"> Sayılmayanları Orion dosyasına 0 yaz</label>`:''}
+   ${d.E.length?`<label class="small" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-sysf="${esc(d.d)}"${sayK[syA(d.d)]?' checked':''} style="width:22px;height:22px;flex:none"> Listeye baktım, sayılmayanları 0 yaz</label>`:''}
    <button class="btn" data-sys="in" data-d="${esc(d.d)}" style="width:100%">Orion dosyasını indir (Excel)</button>`}</section>`}
  $('#evic').innerHTML=h}
 /* Orion'un sayım dosyasıyla aynı sütunlar; Eldeki Miktar ve Grup Orion'da dolu gelir */
-function sayOrion(d){const O={AD:'ADET',MT:'METRE'},b=x=>O[x]||x,R=[...d.M.values(),...(sayK[d.d]!==false?d.E.map(x=>({...x,q:0})):[])].sort((x,y)=>x.k.localeCompare(y.k,'tr',{numeric:true}));return[['Kod','Ürün','Miktar','Eldeki Miktar','Tip','Grup','Birim','Sayım Birimi'],...R.map(m=>[m.k,m.a,m.q,'',m.t==='Y'?'YRML':'MLZM','',b(m.b),b(m.b)])]}
+function sayOrion(d){const O={AD:'ADET',MT:'METRE'},b=x=>O[x]||x,R=[...d.M.values(),...(sayK[syA(d.d)]?d.E.map(x=>({...x,q:0})):[])].sort((x,y)=>x.k.localeCompare(y.k,'tr',{numeric:true}));return[['Kod','Ürün','Miktar','Eldeki Miktar','Tip','Grup','Birim','Sayım Birimi'],...R.map(m=>[m.k,m.a,m.q,'',m.t==='Y'?'YRML':'MLZM','',b(m.b),b(m.b)])]}
 function duzXlsx(R,ad){const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='http://schemas.openxmlformats.org/',H=i=>String.fromCharCode(65+i);
  const s=R.map((r,i)=>`<row r="${i+1}">${r.map((x,j)=>x===''?'':typeof x==='number'?`<c r="${H(j)}${i+1}"><v>${x}</v></c>`:`<c r="${H(j)}${i+1}" t="inlineStr"><is><t xml:space="preserve">${xe(x)}</t></is></c>`).join('')}</row>`).join('');
  return zipla([['[Content_Types].xml',X+`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
@@ -845,7 +847,7 @@ function duzXlsx(R,ad){const X='<?xml version="1.0" encoding="UTF-8" standalone=
  ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
  ['xl/worksheets/sheet1.xml',X+`<worksheet xmlns="${ns}spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="50" customWidth="1"/><col min="3" max="8" width="14" customWidth="1"/></cols><sheetData>${s}</sheetData></worksheet>`]],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 $('#evic').addEventListener('click',async e=>{const b=e.target.closest('[data-sys]');if(!b)return;e.stopImmediatePropagation();const t=b.dataset.sys;if(t==='kapat'){sayS=null;renderEv()}else if(t==='ac')sayAc();else if(t==='in'&&sayS&&sayS.R){const d=sayTopla(sayS.R).find(x=>x.d===b.dataset.d);try{await dosyaVer(duzXlsx(sayOrion(d),'Worksheets'),`Sayım - ${d.d} - ${dstr(new Date())}.xlsx`);toast('Orion dosyası hazır.')}catch(x){toast('Dosya hazırlanamadı. Tekrar deneyin.')}}},true);
-$('#evic').addEventListener('change',e=>{const d=e.target.dataset.sysf;if(d){sayK[d]=e.target.checked;lsSet('firino-say-sifir',sayK)}});
+$('#evic').addEventListener('change',e=>{const d=e.target.dataset.sysf;if(d){sayK[syA(d)]=e.target.checked;lsSet('firino-say-sifir',sayK)}});
 let ozpm=null;
 async function ozpmAc(){ozpm={yuk:true,L:null,hata:''};ozpmCiz();try{const r=await svPost({islem:'ozpListe',mail:S.mail||'',tok:S.tok||''});if(!ozpm)return;if(!r.ok)throw new Error(r.hata||'');ozpm.L=r.L||[]}catch(e){if(ozpm)ozpm.hata='Maliyet listesi sunucuya eklenince burada görünecek.'}if(ozpm){ozpm.yuk=false;ozpmCiz()}}
 function ozpmCiz(){if(!ozpm)return;const TL=x=>(Math.round(+x*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
