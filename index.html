@@ -418,7 +418,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-24d';
+const BUILD='2026-12-24e';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -576,9 +576,9 @@ function sonGrup(Q){const T=sonTalep();if(!T||!Q)return Q;const al=[],kal=Q.map(
 const sonM=k=>{if(S.tab!=='ict')return'';const T=sonTalep(),l=T&&T.M.get(k);return l?`<button type="button" class="son" data-son="1">Son: ${svN(l.ist)}${l.bir==='AD'?'':' '+esc(l.bir)}</button>${zyM(k)}`:''};
 const SONB='Son talebiniz';
 function sonTik(e){const t=e.target.closest('[data-son]');if(!t)return;e.preventDefault();const w=t.closest('.qr'),l=(sonTalep()||{M:new Map()}).M.get(w.dataset.k);if(!l)return;const i=w.querySelector(l.bir==='GR'?'[data-f=gq]':'[data-f=q]');if(!i)return;i.value=svN(l.ist);i.dispatchEvent(new Event('input',{bubbles:true}))}
-/* Haftalık tüketim (Orion envanter dökümünden, sunucu: haftaTuketim): sipariş, onay ve alım ekranında. Gelmezse hiçbir şey yazılmaz. */
+/* Haftalık tüketim (Orion envanter dökümünden, İK sunucusu: haftaTuketim): sipariş, onay ve alım ekranında. Gelmezse hiçbir şey yazılmaz. */
 let tkV=null,tkT=0,tkY=false;const TKSIN=4;
-async function tkAl(cb){if(!CFG.sheets||!S.mail||!S.tok||tkY||Date.now()-tkT<(tkV?6*36e5:6e4))return;tkY=true;try{const r=await svPost({islem:'haftaTuketim',mail:S.mail,tok:S.tok});tkV=r&&r.ok&&r.H?r:null}catch(e){}tkT=Date.now();tkY=false;if(tkV&&cb)cb()}
+async function tkAl(cb){if(!urlOk(CFG.ik)||!S.mail||!S.tok||tkY||Date.now()-tkT<(tkV?6*36e5:6e4))return;tkY=true;try{const r=await gPost({islem:'haftaTuketim',mail:S.mail,tok:S.tok});tkV=r&&r.ok&&r.H?r:null}catch(e){}tkT=Date.now();tkY=false;if(tkV&&cb)cb()}
 const tkSay=(h,b)=>b==='KG'&&h<1?Math.max(1,Math.round(h*1000/(h<.1?1:10))*(h<.1?1:10))+' gr':b==='LT'&&h<1?Math.round(h*1000/10)*10+' ml':(h>=10?Math.round(h):Math.round(h*10)/10).toLocaleString('tr-TR')+(b==='AD'?' adet':' '+b.toLocaleLowerCase('tr-TR'));
 function tkBil(k,q,u){const it=byCode.get(k),H=tkV&&tkV.H&&+tkV.H[k];if(!it||!(H>0))return null;const c=FACT[u],m=(+q||0)*(c&&u!==it.b?c[1]:1);return{H,b:it.b,hf:m/H}}
 /* Kaç haftalık: yalnız 4 haftayı aşınca uyarır */
