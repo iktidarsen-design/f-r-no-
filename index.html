@@ -419,7 +419,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-24e';
+const BUILD='2026-12-24f';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -750,17 +750,22 @@ function renderOzpb(){const b=$('#ozpb');$('#app').classList.toggle('ozpk',S.tab
  ${pmHTML(f)}`}
 /* Özel pastanın içindekiler (24.12, Barış Şef'in formu): malzemeler alt alta yazılır, uygulama Orion koduyla eşleştirir. Uzun sipariş listesi bu formda görünmez. */
 const PMB={kg:'KG',kilo:'KG',kilogram:'KG',gr:'GR',g:'GR',gram:'GR',lt:'LT',l:'LT',litre:'LT',ml:'ML',cl:'CL',ad:'AD',adet:'AD',tane:'AD'},PMR=/(\d+(?:[.,]\d+)?)\s*(?:(kilogram|kilo|kg|gram|gr|g|litre|lt|ml|cl|l|adet|tane|ad)(?![a-z0-9]))?/g;
-const PMS={mus:'mousse',mouse:'mousse',muss:'mousse',cikolatali:'cikolata',fistigi:'fistik',fistikli:'fistik'},PMX=new Set(['pasta','icin','ve','ile','biraz','yaklasik','taze']);
+const PMS={mus:'mousse',mouse:'mousse',muss:'mousse',fistigi:'fistik'},PMX=new Set(['pasta','icin','ve','ile','biraz','yaklasik','taze']);
 let pmAra='';
 const pmL=()=>new Set(((LISTS||{}).ozpl||[]).flatMap(g=>g[1]));
 /* Bir satırı ad, miktar ve birime ayırır: "Beyaz çikolatalı mus 2 kg", "400gr bitter damla", "1.500 gr kek" */
 function pmAyir(s){const n=norm(s);let b=null,m;PMR.lastIndex=0;while((m=PMR.exec(n)))if(!b||m[2]||!b[2])b=m;if(!b||n.length!==s.length&&!b)return{ad:s.trim(),q:'',u:''};
  let q=b[1];const u=PMB[b[2]]||'';if(/^\d{1,3}\.\d{3}$/.test(q)&&(u==='GR'||u==='ML'))q=q.replace('.','');const ad=(s.slice(0,b.index)+' '+s.slice(b.index+b[0].length)).replace(/[*•:=()\-–]+/g,' ').replace(/\s+/g,' ').trim();return{ad,q:q.replace('.',','),u}}
-const pmYak=(a,b)=>{if(a===b)return 1;if(Math.min(a.length,b.length)>=3&&(a.startsWith(b)||b.startsWith(a)))return .88;if(a.length<5||Math.abs(a.length-b.length)>1)return 0;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)?.8:0};
-const pmTok=s=>norm(s).split(/[^a-z0-9]+/).filter(t=>t.length>1&&!PMX.has(t)).map(t=>PMS[t]||t);
+/* Yazım yanlışı payı: uzun kelimede iki, kısa kelimede bir harf (eksik, fazla, yanlış ya da yer değiştirmiş) */
+function pmUzak(a,b,en){if(Math.abs(a.length-b.length)>en)return 9;const D=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=0;j<=b.length;j++)D[0][j]=j;
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){const c=a[i-1]===b[j-1]?0:1;D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+c);if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])D[i][j]=Math.min(D[i][j],D[i-2][j-2]+1)}return D[a.length][b.length]}
+function pmYak(a,b){if(a===b)return 1;const n=Math.min(a.length,b.length);if(n>=3&&(a.startsWith(b)||b.startsWith(a)))return Math.abs(a.length-b.length)>2?.7:.88;if(n<4)return 0;const en=n>=7?2:1,u=pmUzak(a,b,en);return u>en?0:u===1?.86:.76}
+const pmTok=s=>norm(s).split(/[^a-z0-9]+/).filter(t=>t.length>1&&!PMX.has(t)).map(t=>PMS[t]||(t.length>5?t.replace(/l[iu]$/,'').replace(/g[iu]$/,'k'):t));
+/* Adında bunlardan biri olan ürün, yazan o kelimeyi yazmadıysa kendiliğinden seçilmez */
+const PMT=/^(mousse|kek|ganaj|dolgu|pralin|dondurma|kutu|roll|kruvasan|cookie|krema|tart|muffin|kolonyasi|torbasi)/;
 function pmEsle(ad,u){const T=pmTok(ad),P=pmL();if(!T.length)return[];const tb=u?(FACT[u]||[u])[0]:'',out=[];
- for(const it of items){const N=pmTok(it.a),A=N.concat(pmTok(it.es||''));if(!A.length)continue;let s=0,k=0;for(const t of T){let e=0;for(const a of A)e=Math.max(e,pmYak(t,a));s+=e}if(!s)continue;for(const a of N)if(!T.some(t=>pmYak(t,a)))k++;
-  s=s/T.length-k*.05+(P.has(it.k)?.1:0)+(/^(Pastacılık|Pastahane|Kuruyemiş)$/.test(it.g||'')?.03:0)-(it.d?.2:0)-(u&&tb!==it.b?.2:0);if(s>.35)out.push([s,it])}
+ for(const it of items){const N=pmTok(it.a),A=N.concat(pmTok(it.es||''));if(!A.length)continue;let s=0,k=0,z=/pasta$/.test(norm(it.a))&&!/pasta/.test(norm(ad));const bit=new Set();for(const t of T){let e=0;for(const a of A)e=Math.max(e,pmYak(t,a));for(let x=1;x<N.length;x++)if(t.length>6){const y=pmYak(t,N[x-1]+N[x]);if(y>=.76&&y>e){e=y;bit.add(x-1).add(x)}}s+=e}if(!s)continue;N.forEach((a,x)=>{if(!bit.has(x)&&!/^(kg|gr|lt|ad|\d+)$/.test(a)&&!T.some(t=>pmYak(t,a))){k++;if(PMT.test(a))z=true}});
+  s=s/T.length+(k?-k*.05:.05)+(P.has(it.k)?.1:0)+(/^(Pastacılık|Pastahane|Kuruyemiş)$/.test(it.g||'')?.03:0)-(it.d?.2:0)-(u&&tb!==it.b?.2:0);if(z)s=Math.min(s-.1,.77);if(s>.35)out.push([s,it])}
  out.sort((x,y)=>y[0]-x[0]);return out.filter(x=>x[0]>=out[0][0]-.25).slice(0,5)}
 const pmBol=t=>String(t||'').split(/\n|;|,\s+(?=[^\d\s])/).map(x=>x.trim()).filter(Boolean);
 /* Notta miktarıyla yazılmış malzeme var mı */
