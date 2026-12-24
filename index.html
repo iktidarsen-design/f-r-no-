@@ -418,7 +418,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-24a';
+const BUILD='2026-12-24b';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -761,7 +761,12 @@ function addItem(it){if(!it)return;if(it.k==='KODSUZ'){const e=esKod(it.a,it.b);
  if(i<0){const nl={k:it.k,a:it.a,b:it.b,u:it.b,q:'',r:'',n:'',t:tstr(new Date())};if(S.tab==='ict'){nl.src=src();f.src=nl.src}f.lines.push(nl);i=f.lines.length-1}
  if(it.k!=='KODSUZ'){const r=S.rec[S.tab]||(S.rec[S.tab]=[]);const j=r.indexOf(it.k);if(j>=0)r.splice(j,1);r.unshift(it.k);r.length=Math.min(r.length,10)}
  $('#q').value='';save();render();
- const el=document.querySelector(`#lines [data-i="${i}"] .q`);if(el){el.focus({preventScroll:true});el.closest('li').scrollIntoView({block:'center',behavior:'smooth'})}}
+ const el=document.querySelector(`#lines [data-i="${i}"] .q`);if(el){el.focus({preventScroll:true});el.closest('li').scrollIntoView({block:'center',behavior:'smooth'});return}
+ /* Aranan kalem yukarıdaki hazır listedeyse satırı orada açılır: kapalı grubun içinde kaybolmasın (Özel pasta, 24.12) */
+ let r=document.querySelector(`#quick .qr[data-k="${CSS.escape(it.k)}"]`);
+ if(r&&r.hidden&&qfilter){qfilter='';const qf=$('#qf');if(qf)qf.value='';applyFilter()}
+ if(r){const g=r.closest('details');if(g){g.open=true;openG.add(gkey(g.dataset.h))}r.classList.add('yeni');setTimeout(()=>r.classList.remove('yeni'),2500);
+  const q=r.querySelector('input[data-f=q]');if(q)q.focus({preventScroll:true});r.scrollIntoView({block:'center',behavior:'smooth'});toast(`${it.a} yukarıdaki listede, miktarını oraya yazın.`)}}
 
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),3200)}
 
@@ -1759,6 +1764,7 @@ render();
 .ozk{border:1px solid var(--line);border-top:3px solid #86601f;background:var(--bg);padding:10px 12px;margin:0 0 10px}.ozh{display:flex;justify-content:space-between;align-items:center}.ozh b{font-size:16px}
 .ozr{display:grid;grid-template-columns:1fr 76px 82px 32px;gap:6px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}.ozr span{display:flex;flex-direction:column;min-width:0}.ozr small{color:var(--mute);font-size:12px}.ozr input,.ozr select{min-height:40px}
 .ozres .res{margin-top:6px}.ozm{margin-top:12px;padding:8px 10px;border-left:3px solid #86601f;background:color-mix(in srgb,#86601f 8%,var(--bg))}
+#quick .qr.yeni{background:light-dark(#fbeed3,#3a3222);transition:background .4s}
 .ozpl .t{display:flex;justify-content:space-between;gap:8px}.ozpl .tl{color:#86601f;white-space:nowrap}
 
 /* Kurumsal renkler (20.12, Sinan'ın isteği): kömür #292a33, krem #faf3e9, altın #86601f */
