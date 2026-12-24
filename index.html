@@ -205,7 +205,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
     <div id="quick"></div>
 
 <style>
-.ozpk #quick,.ozpk .srch,.ozpk #nolist,.ozpk #elle,.ozpk #lines,.ozpk #freq,.ozpk #rep,.ozpk #kam{display:none!important}.pmh{margin-top:22px;font-size:18px}.pmb{border:1.5px solid var(--zay);padding:10px;margin-top:10px}.pmb b,.pmb small{display:block}.pmb small{color:var(--mute);margin:2px 0 8px}.pml{margin-top:14px}.pml .bos input{border-color:var(--zay)}.pmg{margin:10px 0 6px}.pmn{margin-top:12px}.pmd summary{padding:10px 0;font-weight:600;min-height:44px;cursor:pointer}.pmd{border-top:1px solid var(--line)}
+.ozpk #quick,.ozpk .srch,.ozpk #nolist,.ozpk #elle,.ozpk #lines,.ozpk #freq,.ozpk #rep,.ozpk #kam{display:none!important}.pmh{margin-top:22px;font-size:18px}.pmb{border:1.5px solid var(--zay);padding:10px;margin-top:10px}.pmb b,.pmb small{display:block}.pmb small{color:var(--mute);margin:2px 0 8px}.pml{margin-top:14px}.pml .bos input{border-color:var(--zay)}.pmg{margin:10px 0 6px}.pmn{margin-top:12px}.tpk{grid-column:1/-1;display:flex;gap:8px;align-items:center;justify-content:flex-end}.tpk input{max-width:110px}.tpk .btn{min-height:44px}.tpk small{color:var(--mute)}.tpb{border:0;background:none;color:var(--acc);font:600 13px inherit;font-family:inherit;padding:8px 0;min-height:36px;cursor:pointer}.sysd summary{padding:10px 0;font-weight:600;cursor:pointer}.sysd p{margin:2px 0 8px;font-size:13px}.syk{border:1px solid var(--line);border-top:3px solid var(--acc);padding:14px;margin-top:14px}.syk h2{margin:0 0 4px;font-size:20px}.pmd summary{padding:10px 0;font-weight:600;min-height:44px;cursor:pointer}.pmd{border-top:1px solid var(--line)}
 .srch{margin-top:10px}
 .srch input{padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7d72' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") 12px 50%/19px no-repeat}
 .res{list-style:none;margin:6px 0 0;padding:0;border:1.5px solid var(--line);border-radius:12px;max-height:48vh;overflow:auto}
@@ -451,7 +451,7 @@ const F={
  pak:{full:'Paketleme',pre:'PAK',acc:'#7b5038',hint:'Pastahane ve Mutfak\'tan yukarı gelen paketleri sayın, her ürün için gelen paket adedini yazın. Kilo yazmayın, paketi açmayın.',foot:'Orion\'a paketleme fişi olarak girilir; paketin gramajı Orion\'daki reçeteden KG stoğundan düşer.'},
  ozp:{full:'Özel pasta',pre:'OZP',acc:'#7a3b4a',hint:'Özel boy pastanın kişi sayısını ve kimin için olduğunu seçin, içine giren malzemeleri miktarıyla yazın.',foot:'Ofis Orion\'dan buna göre düşer. Maliyeti yalnız yönetici ve muhasebe görür.'},
  per:{get full(){return S.dept==='Pastahane'?'Personel tatlısı':'Personel yemeği'},pre:'PER',acc:'#5b4636',hint:'Haftada bir, personel için kullandığınız malzemeleri ve miktarlarını yazın. Listede yoksa aşağıdan tüm ürünlerde arayın.',foot:'Orion\'a sarf fişi olarak girilir; zayiye karışmaz.'},
- say:{full:'Sayım',pre:'SAY',acc:'#5a527f',hint:'Saydığınız miktarı yazın. Saymadığınız kalemi boş bırakın. Listede yalnız bölümünüzün kullandığı ürünler var; eksik gördüğünüzü genel nota yazın.',foot:'Şef ve muhasebe kontrolünden sonra Orion\'a sayım fişi girilir.'}};
+ say:{full:'Sayım',pre:'SAY',acc:'#5a527f',hint:'Saydığınız miktarı yazın. Saymadığınız kalemi boş bırakın. Aynı üründen başka rafta da varsa + ile üstüne ekleyin.',foot:'Yönetici kontrolünden sonra Orion\'a işlenir.'}};
 const REASONS=['Bozuldu','SKT geçti','Yandı','Düştü','Gün sonu','Diğer'];
 const FACT={GR:['KG',.001],ML:['LT',.001],CL:['LT',.01],CM:['MT',.01]};
 const PDFJS='lib/pdfmake.min.js',VFS='lib/vfs_fonts.js';
@@ -483,8 +483,16 @@ const cur=()=>forms()[S.tab];
 const srcs=()=>(LISTS&&LISTS.from&&LISTS.from[S.dept])||FROM[S.dept]||[];
 /* Kalealtı merkez bölümlerinden yalnız sattığı ürünleri ister: bu kaynaklarda elle yazma kapalıdır */
 const kapali=()=>S.tab==='ict'&&S.dept==='Kalealtı'&&!/depo/i.test(src());
-/* Bölümler yalnız kendi alanlarını sayar; depoları yetkili (Ana Sayım) sayar */
-const depo=()=>{if(S.dept!==ANA)return S.dept==='HK (Temizlik)'?'Temizlik':S.dept;const f=cur();return DEPOS.includes(f.depo)?f.depo:DEPOS[0]};
+/* Sayım Orion deposuna yazılır (24.12). Bölümün olağan deposu seçili gelir, başka depodaki malı için değiştirebilir. */
+const SAYD={'Pastahane':'İmalat Depo','Mutfak':'İmalat Depo','Ekmek':'İmalat Depo','Bar':'İconova Depo','Salon':'İconova Depo','Kalealtı':'Kalealtı Depo'};
+const depo=()=>{const f=cur();return S.dept!=='Kalealtı'&&DEPOS.includes(f.depo)?f.depo:SAYD[S.dept]||DEPOS[0]};
+/* Üretim ve satış kartı ayrı olan ürünler: İmalat'ta üretim, şubelerde satış kartı sayılır; aynı ürün iki satır olmaz */
+const SKOD={YM030:'YM216',YM027:'YM208',YM025:'YM209',YM021:'YM210',YM057:'YM212',YM341:'YM342',YM104:'YM224',YM1204:'YM029',YM1205:'YM1087',YM279:'YM280'},UKOD=Object.fromEntries(Object.entries(SKOD).map(x=>[x[1],x[0]]));
+const sayKod=(k,d)=>d==='İmalat Depo'||d==='Ana Depo'?UKOD[k]||k:SKOD[k]||k;
+/* Bölüm sayım listesi: malzemeler + bölümün kendi hazır ürünleri (dolap, dondurucu, vitrin) */
+function sayListe(d){const Q=(LISTS.say||LISTS.sip||{})[d];if(!Q)return null;const v=new Set(Q.flatMap(g=>g[1].map(x=>x[0]))),H=(LISTS.vit||{})[d]||(['Pastahane','Mutfak','Ekmek'].includes(d)?(LISTS.ure||{})[d]:null)||[];
+ const oz=d==='Pastahane'?(LISTS.ozpl||[]).flatMap(g=>g[1]).filter(k=>!v.has(k)&&byCode.has(k)).map(k=>{const i=byCode.get(k);v.add(k);return[k,i.a,i.b]}):[];
+ return[...Q,['Özel pasta malzemeleri',oz],...H.map(([h,R])=>['Hazır ürün: '+h.replace(/ \(parti\/KG\)/,''),R.filter(x=>!v.has(x[0])).map(x=>[x[0],x[1],(byCode.get(x[0])||{}).b||x[2]||'AD'])])].filter(x=>x[1].length)}
 const src=()=>{const f=cur(),a=srcs();return a.includes(f.src)?f.src:(a[0]||'')};
 let LISTS=null;
 const ANA='Ana Sayım';
@@ -495,6 +503,9 @@ function anaListe(){if(!items.length)return[];if(anaC)return anaC;const m=new Ma
  const var_=new Set(Object.values(LISTS.say||{}).flatMap(g=>g.flatMap(x=>x[1].map(r=>r[0]))));
  for(const it of items)if(!it.d&&(it.st||var_.has(it.k)))o.get((it.t==='Y'&&m.get(it.g))||m.get(it.g)||'Diğer').push([it.k,it.a,it.b]);
  return anaC=[...o].filter(x=>x[1].length).map(([h,r])=>[h,r.sort((a,b)=>a[1].localeCompare(b[1],'tr'))])}
+/* Ana sayımda önce o depoda Orion stoğu görünen ürünler, kalanlar en altta tek grupta */
+let anaD={};
+function anaDepo(){const d=depo(),O=((LISTS.sayo||{})[d]||[]),A=anaListe();if(!O.length||!A.length)return A;if(anaD[d])return anaD[d];const s=new Set(O.map(k=>sayKod(k,d))),ic=A.map(([h,R])=>[h,R.filter(x=>s.has(x[0]))]).filter(x=>x[1].length),D=A.flatMap(([h,R])=>R.filter(x=>!s.has(x[0])));return anaD[d]=[...ic,...(D.length?[['Diğer ürünler (bu depoda beklenmeyen)',D]]:[])]}
 const GUN='Her gün yapılanlar';
 /* Her gün yapılan ürünleri en üstte ayrı grupta toplar; diğer gruplarda yinelenmezler */
 const MUTB='En çok yapılanlar',KISB='En çok yazdıklarınız',KISD=['Pastahane','Mutfak'];
@@ -508,7 +519,7 @@ const DUZEN=['Pastahane','Mutfak','Bar','Ekmek','Salon','Kalealtı'];
 const vit=()=>S.tab==='zay'&&LISTS&&(LISTS.vit||{})[S.dept]||null;
 const gfoto=r=>{const x=r.find(y=>LISTS.foto&&LISTS.foto[y[0]]);return x?foto(x[0],'uf'):''};
 const fotolu=()=>S.tab==='ict'?/^(Pastahane|Ekmek|Mutfak|Bar)$/.test(src()):DUZEN.includes(S.dept)&&(S.tab==='ure'||S.tab==='zay'||S.tab==='pak');
-const quick=()=>{if(!LISTS)return null;if(S.tab==='zay')return vit();if(S.tab==='ure')return gunle(LISTS.ure[S.dept]);if(S.tab==='sip')return LISTS.sip[S.dept]||null;if(S.tab==='ict')return ((LISTS.ictd||{})[S.dept]||LISTS.ict)[src()]||null;if(S.tab==='say')return S.dept===ANA?anaListe():(LISTS.say||LISTS.sip)[S.dept]||null;if(S.tab==='pak')return (LISTS.pak&&LISTS.pak[S.dept])||null;if(S.tab==='per'||S.tab==='ozp')return LISTS.sip[S.dept]||null;return null};
+const quick=()=>{if(!LISTS)return null;if(S.tab==='zay')return vit();if(S.tab==='ure')return gunle(LISTS.ure[S.dept]);if(S.tab==='sip')return LISTS.sip[S.dept]||null;if(S.tab==='ict')return ((LISTS.ictd||{})[S.dept]||LISTS.ict)[src()]||null;if(S.tab==='say')return S.dept===ANA?anaDepo():sayListe(S.dept);if(S.tab==='pak')return (LISTS.pak&&LISTS.pak[S.dept])||null;if(S.tab==='per'||S.tab==='ozp')return LISTS.sip[S.dept]||null;return null};
 const qflat=()=>(quick()||[]).flatMap(g=>g[1]);
 const lineOf=(k,f=cur())=>f.lines.find(x=>x.k===k&&!x.oz&&(S.tab!=='ict'||x.src===src()));
 const hasShift=()=>S.tab==='ure'&&(S.dept==='Mutfak'||S.dept==='Ekmek');
@@ -553,7 +564,7 @@ function lineHTML(l,i,n){const z=S.tab==='zay';
  ${z?`<div class="chips rs">${REASONS.map(r=>`<button class="chip${l.r===r?' on':''}" data-r="${r}">${r}</button>`).join('')}</div>`:''}
  <input class="nt" data-f="n" value="${esc(l.n)}" placeholder="${z?'Not (ör. 5 adedi Simit Kroton için)':'Not (isteğe bağlı)'}" aria-label="Satır notu"></li>`}
 
-function qtitle(){if(S.tab==='zay')return 'Atılan ürünler';if(S.tab==='say')return S.dept===ANA?`Bütün ürünler · ${depo()}`:`${depo()} sayım listesi`;if(S.tab==='ure')return `${S.dept} üretim listesi`;if(S.tab==='pak')return 'Yukarı gelen paketler';if(S.tab==='sip')return `${S.dept} sipariş listesi`;if(S.tab==='per'||S.tab==='ozp')return `${S.dept} malzemeleri`;return `${src()} listesi`}
+function qtitle(){if(S.tab==='zay')return 'Atılan ürünler';if(S.tab==='say')return `${S.dept===ANA?'Bütün ürünler':S.dept+' listesi'} · ${depo()}`;if(S.tab==='ure')return `${S.dept} üretim listesi`;if(S.tab==='pak')return 'Yukarı gelen paketler';if(S.tab==='sip')return `${S.dept} sipariş listesi`;if(S.tab==='per'||S.tab==='ozp')return `${S.dept} malzemeleri`;return `${src()} listesi`}
 function gkey(h){return `${S.dept}|${S.tab}|${S.tab==='ict'?src():''}|${h}`}
 /* Ekmek dağıtımı: Merkez = üretilenden kalan. Elle yazılırsa (meM) dokunulmaz; kutu boşaltılınca yeniden hesaplanır */
 const DIG=['mu','oz','hv'],acD=new Set();
@@ -624,7 +635,12 @@ function sikGrup(Q){if(!Q||!(S.tab==='zay'&&vit()||S.tab==='ict'&&S.dept==='Bar'
 function rowHTML([k,a,b],f,ek,g){const l=lineOf(k,f)||{},kg=b==='KG',gr=kg&&l.u==='GR',w=S.tab==='ure'?'üretilen':S.tab==='say'?'sayılan':S.tab==='pak'?'gelen paket':'istenen';
  const inp=kg?`<input inputmode="decimal" data-f="q" placeholder="kg" value="${esc(gr?'':(l.q||''))}" aria-label="${esc(a)}, ${w} kilogram"><input class="gq" inputmode="decimal" data-f="gq" placeholder="gr" value="${esc(gr?(l.q||''):'')}" aria-label="${esc(a)}, ${w} gram">`
   :`<input${g?' class="w2"':''} inputmode="decimal" data-f="q" value="${esc(l.q||'')}" aria-label="${esc(a)}, ${w} ${esc(b)}">`;
- return `<div class="qr${kg?' kg':''}" data-k="${esc(k)}" data-s="${esc(norm(k+' '+a))}">${fotolu()?foto(k,'uf'):''}<div class="qn"><b>${esc(a)}</b><small>${esc(k)} · ${esc(b)}${l.t&&(S.tab==='ure'||S.tab==='pak')?' · '+esc(l.t):''}${S.tab==='zay'&&l.r?` · <b class="zr">${esc(l.r)}</b>`:''}</small>${sonM(k)}${S.tab==='sip'?tkM(k,num(l.q),l.u):''}${S.tab==='ure'&&KISD.includes(S.dept)?byM(k):''}</div>${inp}${ek?dagHTML(k,a,l):''}${ek&&ekIst(k)?`<p class="eki">Kalealtı istedi: ${fmt(ekIst(k))}</p>`:''}</div>`}
+ return `<div class="qr${kg?' kg':''}" data-k="${esc(k)}" data-s="${esc(norm(k+' '+a))}">${fotolu()?foto(k,'uf'):''}<div class="qn"><b>${esc(a)}</b><small>${esc(k)} · ${esc(b)}${l.t&&(S.tab==='ure'||S.tab==='pak')?' · '+esc(l.t):''}${S.tab==='zay'&&l.r?` · <b class="zr">${esc(l.r)}</b>`:''}</small>${sonM(k)}${S.tab==='sip'?tkM(k,num(l.q),l.u):''}${S.tab==='ure'&&KISD.includes(S.dept)?byM(k):''}</div>${inp}${S.tab==='say'&&num(l.q)?topHTML(k,l):''}${ek?dagHTML(k,a,l):''}${ek&&ekIst(k)?`<p class="eki">Kalealtı istedi: ${fmt(ekIst(k))}</p>`:''}</div>`}
+/* Sayımda aynı ürün başka raftaysa üstüne eklenir: 12 + 3 = 15 */
+let topA='';
+const topHTML=(k,l)=>topA===k?`<div class="tpk"><span>${fmt(num(l.q))} ${esc(l.u.toLocaleLowerCase('tr-TR'))} +</span><input inputmode="decimal" id="tpi" placeholder="${esc(l.u.toLocaleLowerCase('tr-TR'))}" aria-label="Eklenecek miktar"><button class="btn" data-tpe="${esc(k)}">Ekle</button></div>`:`<div class="tpk"><button class="tpb" data-tpa="${esc(k)}">+ Başka rafta da var</button>${(l.tp||[]).length?`<small>${l.tp.map(fmt).join(' + ')} = ${fmt(num(l.q))}</small>`:''}</div>`;
+function topEkle(k){const l=lineOf(k),v=num(($('#tpi')||{}).value);topA='';if(l&&v){l.tp=[...(l.tp&&Math.abs(l.tp.reduce((a,b)=>a+b,0)-num(l.q))<1e-6?l.tp:[num(l.q)]),v];l.q=sade(num(l.q)+v);l.n=l.tp.map(fmt).join(' + ');save();toast(`${l.a}: ${l.n} = ${fmt(num(l.q))} ${l.u.toLocaleLowerCase('tr-TR')}`)}topCiz(k)}
+function topCiz(k){const w=document.querySelector(`#quick .qr[data-k="${CSS.escape(k)}"]`),l=lineOf(k);if(!w)return;const o=w.querySelector('.tpk');if(o)o.remove();if(l&&num(l.q)){w.insertAdjacentHTML('beforeend',topHTML(k,l));const q=w.querySelector(l.u==='GR'?'[data-f=gq]':'[data-f=q]');if(q&&q!==document.activeElement)q.value=l.q;if(topA===k)$('#tpi').focus()}renderBar()}
 function renderQuick(){zyAl();byAl();if(S.tab==='sip')tkAl(()=>{if(!evde&&S.tab==='sip'&&!$('#quick').contains(document.activeElement))render()});const Q=sikGrup(sonGrup(quick())),box=$('#quick'),sonT=sonTalep();
  if(!Q){box.innerHTML=(S.tab!=='zay'&&!LISTS)?'<p class="empty">Liste yükleniyor…</p>':'';return}
  const f=cur(),ek=S.tab==='ure'&&S.dept==='Ekmek',total=Q.reduce((s,g)=>s+g[1].length,0),fold=total>30||(S.tab==='ure'&&!!(LISTS.gun||{})[S.dept]),gm=!ek&&Q.some(g=>g[1].some(r=>r[2]==='KG'));
@@ -693,7 +709,7 @@ function render(){sentTemiz();const set=!S.name||!S.dept||editing;$('#setup').hi
  $('#sipek').hidden=S.tab!=='sip';if(S.tab==='sip'){$('#acil').innerHTML=['Normal','Acil'].map(v=>`<button class="chip${(f.acil||'Normal')===v?' on':''}" data-ac="${v}">${v==='Acil'?'⚠ Acil':'Normal'}</button>`).join('');$('#teslim').value=f.teslim||''}
  renderSrc();renderOzel();renderOzpb();renderDepo();renderSipBtn();renderRep();renderFreq();renderElle();renderAnn();renderRem();renderNed();renderDisa();renderQuick();renderZ();renderPhotos();renderKam();
  const qc=new Set(qflat().map(x=>x[0]));
- $('.srch').hidden=S.tab==='ict'||S.tab==='say';$('#nolist').hidden=(S.tab==='say'&&S.dept!==ANA)||kapali();$('.tabs').hidden=tabs().length<2||(S.tab==='say'&&S.dept!==ANA);
+ $('.srch').hidden=S.tab==='ict'||S.tab==='say';$('#nolist').hidden=kapali();$('.tabs').hidden=tabs().length<2||(S.tab==='say'&&S.dept!==ANA);
  $('#qlab').textContent=Q?'Listede yoksa: tüm ürünlerde ara':S.tab==='ure'?'Üretilen ürünü ara':S.tab==='pak'?'Paketi ara':'Malzeme ekle';
  if(items.length)$('#q').placeholder=(S.tab==='ure'||S.tab==='pak')?'Ürün ara: ad ya da kod':'Ara: ad ya da kod';
  const all=f.lines.map((l,i)=>[l,i]);let L,html;
@@ -800,6 +816,36 @@ $('#ozpb').addEventListener('input',e=>{if(e.target.id==='ozpk'){cur().kisi=e.ta
 /* Özel pasta maliyetleri: yalnız yönetici ve muhasebe */
 /* Muhasebe: Şahin Bey (Sinan, 21.12) ve Behzat Işık, muhasebe ve finans müdürü (Sinan, 23.12). Mail adresi koda yazılmaz; mail koduyla giren hesabın İK listesindeki adına bakılır. Sunucu listeyi verirken jetonu ayrıca kontrol etmeli. */
 function muhOn(){const n=norm(S.name);return !!(S.mail&&S.tok)&&(n.startsWith(norm('Şahin D'))||n===norm('Behzat Işık'))}
+/* Sayım sonucu (yönetici, sunucu: sayimSonuc): formlar Orion deposuna göre toplanır, Orion'un sayım dosyası biçiminde iner */
+let sayS=null,sayK={};
+const sayDL=()=>({'Ana Depo':['HK (Temizlik)'],'İconova Depo':['Bar','Salon'],'İmalat Depo':['Pastahane','Mutfak','Ekmek'],'Kalealtı Depo':['Kalealtı'],'Yeni Un Depo':[]});
+function sayTopla(R){const D={};for(const d of DEPOS)D[d]={d,F:new Map(),M:new Map(),K:[]};
+ for(const x of R){const d=D[x.depo]||D[SAYD[x.depo]||(x.depo==='Temizlik'?'Ana Depo':'')];if(!d)continue;d.F.set(x.no,`${x.kim} (${x.bol})`);const it=byCode.get(x.kod);if(x.kod==='KODSUZ'||!it||/^YENI/.test(x.kod)){d.K.push(x);continue}
+  const k=sayKod(x.kod,d.d),i2=byCode.get(k)||it,m=d.M.get(k)||{k,a:i2.a,b:i2.b,t:i2.t,q:0,P:[]};m.q=Math.round((m.q+(+x.mik||0))*1000)/1000;m.P.push({no:x.no,kim:x.kim,q:+x.mik||0,n:x.not||''});d.M.set(k,m)}
+ for(const d of Object.values(D)){const B=new Map();for(const b of sayDL()[d.d]||[])for(const g of sayListe(b)||[])for(const y of g[1]){const k=sayKod(y[0],d.d),it=byCode.get(k);if(it&&!/^YENI/.test(k))B.set(k,it)}for(const y of (LISTS.sayo||{})[d.d]||[]){const k=sayKod(y,d.d),it=byCode.get(k);if(it)B.set(k,it)}d.E=[...B].filter(([k])=>!d.M.has(k)).map(([k,it])=>({k,a:it.a,b:it.b,t:it.t}));d.C=[...d.M.values()].filter(m=>new Set(m.P.map(p=>p.no)).size>1)}
+ return Object.values(D)}
+async function sayAc(){sayK=lsGet('firino-say-sifir',{});sayS={yuk:true,R:null,hata:''};sayCiz();try{const r=await svPost({islem:'sayimSonuc',mail:S.mail||'',tok:S.tok||''});if(!sayS)return;if(!r.ok)throw new Error(r.hata||'');sayS.R=r.L||[]}catch(e){if(sayS)sayS.hata='Sayım formları okunamadı. İnternet bağlantınızı kontrol edip yeniden açın.'}if(sayS){sayS.yuk=false;sayCiz()}}
+function sayCiz(){if(!sayS)return;let h=`<button class="ikg" data-sys="kapat">‹ Ana sayfa</button><p class="ymr" style="display:table;margin-top:14px">Yalnız yönetici</p><h1>Sayım sonucu</h1><p class="evs">Son 5 günde gelen sayım formları, Orion deposuna göre toplandı.</p>`;
+ if(sayS.yuk)h+='<p class="empty">Yükleniyor…</p>';else if(sayS.hata)h+=`<p class="ikh">${esc(sayS.hata)}</p>`;
+ else for(const d of sayTopla(sayS.R)){const n=d.M.size,L=(b,X,f)=>X.length?`<details class="sysd"><summary>${b}</summary><p>${X.map(f).join('<br>')}</p></details>`:'';
+  h+=`<section class="syk"><h2>${esc(d.d)}</h2>${!d.F.size?'<p class="evs">Henüz form gelmedi.</p>':`<p class="evs">${n} ürün · ${esc([...new Set(d.F.values())].join(', '))}</p>
+   ${L(`<b style="color:var(--zay)">Kodu yok: ${d.K.length}</b>`,d.K,x=>`${esc(x.ad)} ${fmt(x.mik)} ${esc(x.bir)} · ${esc(x.kim)}`)}
+   ${L(`Birden çok formda sayılan: ${d.C.length}`,d.C,m=>`${esc(m.a)}: ${m.P.map(p=>`${esc(p.kim)} ${fmt(p.q)}`).join(' + ')} = <b>${fmt(m.q)} ${esc(m.b)}</b>`)}
+   ${L(`Listede olup sayılmayan: ${d.E.length}`,d.E,m=>esc(m.a))}
+   ${d.E.length?`<label class="small" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" data-sysf="${esc(d.d)}"${sayK[d.d]!==false?' checked':''} style="width:22px;height:22px;flex:none"> Sayılmayanları Orion dosyasına 0 yaz</label>`:''}
+   <button class="btn" data-sys="in" data-d="${esc(d.d)}" style="width:100%">Orion dosyasını indir (Excel)</button>`}</section>`}
+ $('#evic').innerHTML=h}
+/* Orion'un sayım dosyasıyla aynı sütunlar; Eldeki Miktar ve Grup Orion'da dolu gelir */
+function sayOrion(d){const O={AD:'ADET',MT:'METRE'},b=x=>O[x]||x,R=[...d.M.values(),...(sayK[d.d]!==false?d.E.map(x=>({...x,q:0})):[])].sort((x,y)=>x.k.localeCompare(y.k,'tr',{numeric:true}));return[['Kod','Ürün','Miktar','Eldeki Miktar','Tip','Grup','Birim','Sayım Birimi'],...R.map(m=>[m.k,m.a,m.q,'',m.t==='Y'?'YRML':'MLZM','',b(m.b),b(m.b)])]}
+function duzXlsx(R,ad){const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',ns='http://schemas.openxmlformats.org/',H=i=>String.fromCharCode(65+i);
+ const s=R.map((r,i)=>`<row r="${i+1}">${r.map((x,j)=>x===''?'':typeof x==='number'?`<c r="${H(j)}${i+1}"><v>${x}</v></c>`:`<c r="${H(j)}${i+1}" t="inlineStr"><is><t xml:space="preserve">${xe(x)}</t></is></c>`).join('')}</row>`).join('');
+ return zipla([['[Content_Types].xml',X+`<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>`],
+ ['_rels/.rels',X+`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`],
+ ['xl/workbook.xml',X+`<workbook xmlns="${ns}spreadsheetml/2006/main" xmlns:r="${ns}officeDocument/2006/relationships"><sheets><sheet name="${xe(ad)}" sheetId="1" r:id="rId1"/></sheets></workbook>`],
+ ['xl/_rels/workbook.xml.rels',X+`<Relationships xmlns="${ns}package/2006/relationships"><Relationship Id="rId1" Type="${ns}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/></Relationships>`],
+ ['xl/worksheets/sheet1.xml',X+`<worksheet xmlns="${ns}spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="50" customWidth="1"/><col min="3" max="8" width="14" customWidth="1"/></cols><sheetData>${s}</sheetData></worksheet>`]],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
+$('#evic').addEventListener('click',async e=>{const b=e.target.closest('[data-sys]');if(!b)return;e.stopImmediatePropagation();const t=b.dataset.sys;if(t==='kapat'){sayS=null;renderEv()}else if(t==='ac')sayAc();else if(t==='in'&&sayS&&sayS.R){const d=sayTopla(sayS.R).find(x=>x.d===b.dataset.d);try{await dosyaVer(duzXlsx(sayOrion(d),'Worksheets'),`Sayım - ${d.d} - ${dstr(new Date())}.xlsx`);toast('Orion dosyası hazır.')}catch(x){toast('Dosya hazırlanamadı. Tekrar deneyin.')}}},true);
+$('#evic').addEventListener('change',e=>{const d=e.target.dataset.sysf;if(d){sayK[d]=e.target.checked;lsSet('firino-say-sifir',sayK)}});
 let ozpm=null;
 async function ozpmAc(){ozpm={yuk:true,L:null,hata:''};ozpmCiz();try{const r=await svPost({islem:'ozpListe',mail:S.mail||'',tok:S.tok||''});if(!ozpm)return;if(!r.ok)throw new Error(r.hata||'');ozpm.L=r.L||[]}catch(e){if(ozpm)ozpm.hata='Maliyet listesi sunucuya eklenince burada görünecek.'}if(ozpm){ozpm.yuk=false;ozpmCiz()}}
 function ozpmCiz(){if(!ozpm)return;const TL=x=>(Math.round(+x*100)/100).toLocaleString('tr-TR',{minimumFractionDigits:2,maximumFractionDigits:2})+' TL';
@@ -871,7 +917,7 @@ function sayVeri(){const f=cur(),Q=quick()||[],bilinen=new Set(),R=[],dolu=f.lin
  for(const [g,r] of Q)for(const [k,a,b] of r){bilinen.add(k);const l=lineOf(k,f),q=l?mik(l):0;if(!dolu||q)R.push({g,k,a,b,q:dolu?q:null,n:l&&l.n||''})}
  for(const l of f.lines)if(num(l.q)&&!bilinen.has(l.k))R.push({g:'Elle yazılan',k:l.k,a:l.a,b:l.b,q:mik(l),n:l.n||''});
  const d=new Date(),bas=S.dept===ANA?'Ana Sayım':S.dept+' Sayımı';
- return{ph:(f.ph||[]).map(id=>PH[id]).filter(Boolean),dolu,R,bas,meta:[[S.dept===ANA?'Depo':'Alan',depo()],['Sayan',S.name],['Tarih',dstr(d)+' '+tstr(d)],['Form no',dolu?fno():'boş liste']],not:f.note.trim(),ad:(bas+(dolu?' ':' boş liste ')+dstr(d)+(S.dept===ANA?' '+depo():'')).replace(/[^\p{L}\p{N} ._-]/gu,'')}}
+ return{ph:(f.ph||[]).map(id=>PH[id]).filter(Boolean),dolu,R,bas,meta:[['Depo',depo()],['Sayan',S.name],['Tarih',dstr(d)+' '+tstr(d)],['Form no',dolu?fno():'boş liste']],not:f.note.trim(),ad:(bas+(dolu?' ':' boş liste ')+dstr(d)+(S.dept===ANA?' '+depo():'')).replace(/[^\p{L}\p{N} ._-]/gu,'')}}
 function sayXlsx(v){const c=(r,k,x,s)=>x===null||x===''?`<c r="${k}${r}" s="${s}"/>`:typeof x==='number'?`<c r="${k}${r}" s="${s}"><v>${x}</v></c>`:`<c r="${k}${r}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${xe(x)}</t></is></c>`;
  let r=1;const L=[`<row r="1" ht="30" customHeight="1">${c(1,'A',"FIRIN'O  "+v.bas,1)}</row>`];for(const [a,b] of v.meta){r++;L.push(`<row r="${r}">${c(r,'A',a,2)}${c(r,'B',b,3)}</row>`)}if(v.not){r++;L.push(`<row r="${r}">${c(r,'A','Not',2)}${c(r,'B',v.not,3)}</row>`)}
  r+=2;const h=r;L.push(`<row r="${r}" ht="22" customHeight="1">${['Kod','Ürün','Grup','Birim','Sayılan','Not'].map((x,i)=>c(r,'ABCDEF'[i],x,4)).join('')}</row>`);
@@ -934,7 +980,7 @@ let PH=lsGet(PKEY,{});
 const fkey=()=>`${S.dept}|${S.tab}${S.tab==='ict'?'|'+src():''}`;
 
 function renderDepo(){const box=$('#depo');if(S.tab!=='say'){box.hidden=true;return}box.hidden=false;const d=depo();
- if(S.dept!==ANA){box.innerHTML=`<p class="lab" style="width:100%;margin:0">Sayılan yer: <b>${esc(d)}</b> <span style="font-weight:400">(yalnız kendi alanınız; depoları yetkililer sayar)</span></p>`;return}
+ if(S.dept==='Kalealtı'){box.innerHTML=`<p class="lab" style="width:100%;margin:0">Sayılan yer: <b>${esc(d)}</b></p>`;return}
  box.innerHTML=`<p class="lab" style="width:100%;margin-top:0">Hangi depo sayılıyor?</p>`+DEPOS.map(x=>`<button class="chip${x===d?' on':''}" data-depo="${esc(x)}">${esc(x)}</button>`).join('')}
 
 function freqTop(){if((S.tab==='zay'&&vit())||(S.tab==='ict'&&S.dept==='Bar')||(S.tab==='sip'&&S.dept==='HK (Temizlik)'))return[];if(S.tab==='ure'&&KISD.includes(S.dept))return[];const m=S.freq[fkey()]||{};return Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([k])=>byCode.get(k)).filter(Boolean)}
@@ -1123,6 +1169,9 @@ $('#lines').addEventListener('click',e=>{const li=e.target.closest('[data-i]');i
 const onField=e=>{const el=e.target,li=el.closest('[data-i]');if(!li||!el.dataset.f)return;const l=cur().lines[+li.dataset.i];if(!l)return;l[el.dataset.f]=el.value;save();renderBar()};
 $('#lines').addEventListener('input',onField);$('#lines').addEventListener('change',onField);
 $('#lines').addEventListener('focusout',e=>{if(S.tab==='zay'&&e.target.classList.contains('q')){const li=e.target.closest('li'),l=cur().lines[+li.dataset.i];if(l)li.classList.toggle('need',!l.r&&!!num(l.q))}});
+$('#quick').addEventListener('click',e=>{const t=e.target.closest('[data-tpa],[data-tpe]');if(!t)return;if(t.dataset.tpa){const o=topA;topA=t.dataset.tpa;if(o)topCiz(o);topCiz(topA)}else topEkle(t.dataset.tpe)});
+$('#quick').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='tpi'){e.preventDefault();topEkle(e.target.closest('.qr').dataset.k)}});
+$('#quick').addEventListener('change',e=>{if(S.tab!=='say'||e.target.id==='tpi')return;const w=e.target.closest('.qr[data-k]');if(!w)return;const l=lineOf(w.dataset.k);if(l&&l.tp&&Math.abs(l.tp.reduce((a,b)=>a+b,0)-num(l.q))>1e-6){delete l.tp;l.n='';save()}topCiz(w.dataset.k)});
 $('#quick').addEventListener('click',sonTik);
 $('#quick').addEventListener('input',e=>{const w=e.target.closest('.qr[data-k]');if(w)setTimeout(()=>tkSatir(w),0)});
 $('#quick').addEventListener('input',e=>{const el=e.target;
@@ -1151,7 +1200,7 @@ $('#gok').addEventListener('click',()=>{if(tkMod){tkMod==='kar'?karisikBit(false
 $('#gdlg').addEventListener('click',e=>{if(e.target.id==='gdlg')$('#gdlg').hidden=true});
 $('#names').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(b){$('#nm').value=b.dataset.n;renderSetup()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;const gs=!evde&&!editing&&S.dept&&cur().sent;if(gs&&Date.now()-gs>3*6e4&&sentTemiz(true)){if(S.vek)vekBitir();else{evde=true;render();scrollTo(0,0)}}else if(rollover())render();durAl()});
-$('#depo').addEventListener('click',e=>{const b=e.target.closest('[data-depo]');if(b){cur().depo=b.dataset.depo;save();render()}});
+$('#depo').addEventListener('click',e=>{const b=e.target.closest('[data-depo]');if(b&&b.dataset.depo!==depo()){if(filled().length&&!cur().sent){toast(`Önce ${depo()} sayımını gönderin, sonra ${b.dataset.depo} için yeni form açılır.`);return}if(cur().sent)forms()[S.tab]=blank();cur().depo=b.dataset.depo;save();render()}});
 $('#freq').addEventListener('click',e=>{const b=e.target.closest('[data-fk]');if(b)goItem(b.dataset.fk)});
 $('#ann').addEventListener('click',e=>{const b=e.target.closest('[data-dis]');if(b){S.dis.push(b.dataset.dis);S.dis=S.dis.slice(-50);save();renderAnn()}});
 $('#phin').addEventListener('change',e=>{const fs=[...e.target.files];e.target.value='';if(fs.length)addPhotos(fs)});
@@ -1564,6 +1613,7 @@ function renderYon(){const h=new Date().getHours(),sel=h<12?'Günaydın':h<18?'�
  if(TT.includes('say'))fk+=`<button data-ev="say">${evIk('say')}<b>${B===ANA?'Ana sayım':'Ay sonu sayımı'}</b><small>${esc(B)}</small></button>`;
  let o='';if(durOk())o+=`<button data-ev="sipd">${evIk('sipd')}<b>Siparişlerim</b><small>Onaylandı mı, geldi mi?</small></button>`;
  if(svOk())o+=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>İstekler, kurumsal, dış alım</small></button><button data-ev="rec">${evIk('ure')}<b>Reçeteler</b><small>Bütün bölümler</small></button>`;
+ o+=`<button data-sys="ac">${evIk('say')}<b>Sayım sonucu</b><small>Depo depo, Orion dosyası</small></button>`;
  o+=`<button data-ozpm="ac">${evIk('ozp')}<b>Özel pasta maliyetleri</b><small>Yalnız sen ve muhasebe</small></button>`;
  if(ikOk())o+=`<button data-ev="ik">${evIk('ik')}<b>İK Formları</b><small>Kendi izin ve PDKS formların</small></button>`;
  if($('#evann').contains($('#ann')))$('#app').prepend($('#ann'));
