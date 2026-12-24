@@ -641,7 +641,7 @@ function search(qs){const qn=norm(qs).replace(/\s+/g,' ').trim(),toks=qn.split('
  out.sort((x,y)=>x[0]-y[0]||x[1].a.localeCompare(y[1].a,'tr'));return out.slice(0,40).map(x=>x[1])}
 
 function renderRes(){const qs=$('#q').value.trim(),box=$('#res');
- if(!qs){const rec=(S.rec[S.tab]||[]).map(k=>byCode.get(k)).filter(Boolean);box.innerHTML=rec.length?`<p class="lab">Son kullanılanlar</p><div class="chips">${rec.map(it=>`<button class="chip" data-k="${esc(it.k)}">${esc(it.a)}</button>`).join('')}</div>`:'';return}
+ if(!qs){box.innerHTML='';return} /* Son kullanılanlar listesi kaldırıldı (Sinan, 24.12) */
  if(!items.length){box.innerHTML='<p class="empty">Liste yükleniyor…</p>';return}
  const r=search(qs);
  box.innerHTML=r.length?`<ul class="res">${r.map(it=>`<li><button data-k="${esc(it.k)}"><span class="cd">${esc(it.k)}</span><span class="rn">${esc(it.a)}</span><span class="rg">${it.t==='Y'?'Ürün':it.t==='T'?'Ticari ürün':'Malzeme'}${it.g?' · '+esc(it.g):''} · ${esc(it.b)}${it.d?' · demirbaş':''}</span></button></li>`).join('')}</ul>`
