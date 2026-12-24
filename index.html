@@ -205,6 +205,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
     <div id="quick"></div>
 
 <style>
+.ozpk #quick,.ozpk .srch,.ozpk #nolist,.ozpk #elle,.ozpk #lines,.ozpk #freq,.ozpk #rep,.ozpk #kam{display:none!important}.pmh{margin-top:22px;font-size:18px}.pmb{border:1.5px solid var(--zay);padding:10px;margin-top:10px}.pmb b,.pmb small{display:block}.pmb small{color:var(--mute);margin:2px 0 8px}.pml{margin-top:14px}.pml .bos input{border-color:var(--zay)}.pmg{margin:10px 0 6px}.pmn{margin-top:12px}
 .srch{margin-top:10px}
 .srch input{padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a7d72' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.6-3.6'/%3E%3C/svg%3E") 12px 50%/19px no-repeat}
 .res{list-style:none;margin:6px 0 0;padding:0;border:1.5px solid var(--line);border-radius:12px;max-height:48vh;overflow:auto}
@@ -448,7 +449,7 @@ const F={
  zay:{full:'Zayi',pre:'ZAY',acc:'#b2401c',hint:'Bozulan, yanan, düşen ve gün sonu kalanları yazın. Sinan Süme onaylamadan Orion\'a girilmez.',foot:'Sinan Süme onayı bekleniyor. Onaysız zayi Orion\'a girilmez.'},
  ure:{full:'Günlük üretim',pre:'URT',acc:'#86601f',hint:'Her parti bitince tartıp yazın.',foot:'Gün sonunda Orion\'a üretim fişi olarak girilir.'},
  pak:{full:'Paketleme',pre:'PAK',acc:'#7b5038',hint:'Pastahane ve Mutfak\'tan yukarı gelen paketleri sayın, her ürün için gelen paket adedini yazın. Kilo yazmayın, paketi açmayın.',foot:'Orion\'a paketleme fişi olarak girilir; paketin gramajı Orion\'daki reçeteden KG stoğundan düşer.'},
- ozp:{full:'Özel pasta',pre:'OZP',acc:'#7a3b4a',hint:'Özel boy pastanın kişi sayısını ve kimin için olduğunu seçin, içine giren malzeme ve ara ürünleri Orion koduyla yazın.',foot:'Ofis Orion\'dan buna göre düşer. Maliyeti yalnız yönetici ve muhasebe görür.'},
+ ozp:{full:'Özel pasta',pre:'OZP',acc:'#7a3b4a',hint:'Özel boy pastanın kişi sayısını ve kimin için olduğunu seçin, içine giren malzemeleri miktarıyla yazın.',foot:'Ofis Orion\'dan buna göre düşer. Maliyeti yalnız yönetici ve muhasebe görür.'},
  per:{get full(){return S.dept==='Pastahane'?'Personel tatlısı':'Personel yemeği'},pre:'PER',acc:'#5b4636',hint:'Haftada bir, personel için kullandığınız malzemeleri ve miktarlarını yazın. Listede yoksa aşağıdan tüm ürünlerde arayın.',foot:'Orion\'a sarf fişi olarak girilir; zayiye karışmaz.'},
  say:{full:'Sayım',pre:'SAY',acc:'#5a527f',hint:'Saydığınız miktarı yazın. Saymadığınız kalemi boş bırakın. Listede yalnız bölümünüzün kullandığı ürünler var; eksik gördüğünüzü genel nota yazın.',foot:'Şef ve muhasebe kontrolünden sonra Orion\'a sayım fişi girilir.'}};
 const REASONS=['Bozuldu','SKT geçti','Yandı','Düştü','Gün sonu','Diğer'];
@@ -525,7 +526,7 @@ const dagNot=l=>S.tab==='ure'&&S.dept==='Ekmek'?[num(l.mu)?'Mutfak: '+sade(num(l
 function units(l){if(l.k==='KODSUZ')return[...new Set([l.b,...FUNITS])];const it=byCode.get(l.k);return[...new Set([l.b,...((it&&it.u)||[])])]}
 function qtxt(l){const q=num(l.q),c=FACT[l.u];return `${fmt(q)} ${l.u}`+(c&&l.u!==l.b?` (= ${fmt(q*c[1])} ${l.b})`:'')}
 function filled(){return cur().lines.filter(l=>num(l.q)>0)}
-function problems(){const e=[];if(!S.name||!S.dept)e.push('Adınızı ve bölümünüzü seçin.');const L=filled();if(!L.length)e.push('Gönderebilmek için en az bir satıra miktar yazın.');if(S.tab==='zay'&&L.some(l=>!l.r))e.push(vit()?'Yukarıdan nedeni seçin.':'Her zayi satırı için bir neden seçin.');if(S.tab==='ozp'&&!num(cur().kisi))e.push('Pastanın kaç kişilik olduğunu seçin.');if(S.tab==='ict')for(const P of cur().oz||[]){if(P.tur===OZT[3]){if(!num(P.kisi))e.push(`${ozAd(cur(),P)} için kişi sayısını seçin.`)}else if(!cur().lines.some(l=>l.oz===P.id&&num(l.q)>0))e.push(`${ozAd(cur(),P)} için içindekileri ve miktarlarını yazın.`)}return e}
+function problems(){const e=[];if(!S.name||!S.dept)e.push('Adınızı ve bölümünüzü seçin.');const L=filled();if(!L.length)e.push('Gönderebilmek için en az bir satıra miktar yazın.');if(S.tab==='zay'&&L.some(l=>!l.r))e.push(vit()?'Yukarıdan nedeni seçin.':'Her zayi satırı için bir neden seçin.');if(S.tab==='ozp'){const f=cur();if(!num(f.kisi))e.push('Pastanın kaç kişilik olduğunu seçin.');if(String(f.pm||'').trim())e.unshift('Yazdığınız malzemeler için Listeye çevir\'e basın.');else if((f.pb||[]).length)e.unshift('Eşleşmeyen malzemeyi seçin ya da silin.');else if(pmNot(f.note).length)e.unshift('Notta malzeme yazıyor, Listeye al\'a basın.');else{const b=f.lines.find(l=>!num(l.q));if(b)e.unshift(b.a+' için miktar yazın.')}}if(S.tab==='ict')for(const P of cur().oz||[]){if(P.tur===OZT[3]){if(!num(P.kisi))e.push(`${ozAd(cur(),P)} için kişi sayısını seçin.`)}else if(!cur().lines.some(l=>l.oz===P.id&&num(l.q)>0))e.push(`${ozAd(cur(),P)} için içindekileri ve miktarlarını yazın.`)}return e}
 function bySrc(L){const m=new Map();for(const l of L){const k=l.src||'-';if(!m.has(k))m.set(k,[]);m.get(k).push(l)}return m}
 
 function msgText(){const f=cur(),fd=F[S.tab],d=new Date(f.start||Date.now()),L=filled();
@@ -742,10 +743,51 @@ $('#ozel').addEventListener('input',e=>{const t=e.target,d=t.dataset,f=cur();
  ozSync(f);save();renderBar()});
 $('#ozel').addEventListener('change',e=>{const t=e.target;if(t.dataset.ozu!==undefined){const l=cur().lines[+t.dataset.ozu];if(l){l.u=t.value;save();renderBar()}}else if(t.dataset.ozf==='kisi'||t.dataset.ozf==='adet')renderSrc()});
 /* Özel pasta formu (Pastahane): kişi sayısı ve kimin için */
-function renderOzpb(){const b=$('#ozpb');if(S.tab!=='ozp'){b.hidden=true;b.innerHTML='';return}b.hidden=false;const f=cur(),dg=f.kisi&&!OZK.includes(String(f.kisi));
+function renderOzpb(){const b=$('#ozpb');$('#app').classList.toggle('ozpk',S.tab==='ozp');if(S.tab!=='ozp'){b.hidden=true;b.innerHTML='';return}b.hidden=false;const f=cur(),dg=f.kisi&&!OZK.includes(String(f.kisi));
  b.innerHTML=`<p class="lab" style="margin-top:0">Kaç kişilik?</p><div class="chips">${OZK.map(k=>`<button class="chip${String(f.kisi)===k?' on':''}" data-pk="${k}">${k} kişilik</button>`).join('')}<button class="chip${dg||f.dg?' on':''}" data-pk="dg">Başka</button></div>${dg||f.dg?`<input id="ozpk" inputmode="numeric" value="${esc(f.kisi||'')}" placeholder="Kişi sayısı" aria-label="Kişi sayısı" style="margin-top:8px;max-width:160px">`:''}
  <p class="lab">Kimin için?</p><div class="chips">${OZKIM.map(k=>`<button class="chip${f.kim===k?' on':''}" data-pkim="${k}">${k}</button>`).join('')}</div>
- ${ymOn()||muhOn()?`<p class="small ozm">Maliyet: gönderilen özel pastalar yönetici sayfasında, satın alma fiyatlarıyla hesaplanmış maliyetiyle listelenir. Bu bilgiyi personel görmez.</p>`:''}`}
+ ${ymOn()||muhOn()?`<p class="small ozm">Maliyet: gönderilen özel pastalar yönetici sayfasında, satın alma fiyatlarıyla hesaplanmış maliyetiyle listelenir. Bu bilgiyi personel görmez.</p>`:''}
+ ${pmHTML(f)}`}
+/* Özel pastanın içindekiler (24.12, Barış Şef'in formu): malzemeler alt alta yazılır, uygulama Orion koduyla eşleştirir. Uzun sipariş listesi bu formda görünmez. */
+const PMB={kg:'KG',kilo:'KG',kilogram:'KG',gr:'GR',g:'GR',gram:'GR',lt:'LT',l:'LT',litre:'LT',ml:'ML',cl:'CL',ad:'AD',adet:'AD',tane:'AD'},PMR=/(\d+(?:[.,]\d+)?)\s*(?:(kilogram|kilo|kg|gram|gr|g|litre|lt|ml|cl|l|adet|tane|ad)(?![a-z0-9]))?/g;
+const PMS={mus:'mousse',mouse:'mousse',muss:'mousse',cikolatali:'cikolata',fistigi:'fistik',fistikli:'fistik'},PMX=new Set(['pasta','icin','ve','ile','biraz','yaklasik','taze']);
+let pmAra='';
+const pmL=()=>new Set(((LISTS||{}).ozpl||[]).flatMap(g=>g[1]));
+/* Bir satırı ad, miktar ve birime ayırır: "Beyaz çikolatalı mus 2 kg", "400gr bitter damla", "1.500 gr kek" */
+function pmAyir(s){const n=norm(s);let b=null,m;PMR.lastIndex=0;while((m=PMR.exec(n)))if(!b||m[2]||!b[2])b=m;if(!b||n.length!==s.length&&!b)return{ad:s.trim(),q:'',u:''};
+ let q=b[1];const u=PMB[b[2]]||'';if(/^\d{1,3}\.\d{3}$/.test(q)&&(u==='GR'||u==='ML'))q=q.replace('.','');const ad=(s.slice(0,b.index)+' '+s.slice(b.index+b[0].length)).replace(/[*•:=()\-–]+/g,' ').replace(/\s+/g,' ').trim();return{ad,q:q.replace('.',','),u}}
+const pmYak=(a,b)=>{if(a===b)return 1;if(Math.min(a.length,b.length)>=3&&(a.startsWith(b)||b.startsWith(a)))return .88;if(a.length<5||Math.abs(a.length-b.length)>1)return 0;let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(i+1)===b.slice(i+1)||a.slice(i)===b.slice(i+1)||a.slice(i+1)===b.slice(i)?.8:0};
+const pmTok=s=>norm(s).split(/[^a-z0-9]+/).filter(t=>t.length>1&&!PMX.has(t)).map(t=>PMS[t]||t);
+function pmEsle(ad,u){const T=pmTok(ad),P=pmL();if(!T.length)return[];const tb=u?(FACT[u]||[u])[0]:'',out=[];
+ for(const it of items){const N=pmTok(it.a),A=N.concat(pmTok(it.es||''));if(!A.length)continue;let s=0,k=0;for(const t of T){let e=0;for(const a of A)e=Math.max(e,pmYak(t,a));s+=e}if(!s)continue;for(const a of N)if(!T.some(t=>pmYak(t,a)))k++;
+  s=s/T.length-k*.05+(P.has(it.k)?.1:0)+(/^(Pastacılık|Pastahane|Kuruyemiş)$/.test(it.g||'')?.03:0)-(it.d?.2:0)-(u&&tb!==it.b?.2:0);if(s>.35)out.push([s,it])}
+ out.sort((x,y)=>y[0]-x[0]);return out.filter(x=>x[0]>=out[0][0]-.25).slice(0,5)}
+const pmBol=t=>String(t||'').split(/\n|;|,\s+(?=[^\d\s])/).map(x=>x.trim()).filter(Boolean);
+/* Notta miktarıyla yazılmış malzeme var mı */
+const pmNot=t=>pmBol(t).filter(s=>{const x=pmAyir(s);return x.u&&x.u!=='AD'&&x.ad});
+function pmEkle(f,it,q,u){let l=f.lines.find(x=>x.k===it.k&&x.k!=='KODSUZ');if(l){if(q&&!num(l.q)){l.q=q;if(units(l).includes(u))l.u=u}else if(q)return false;return true}
+ l={k:it.k,a:it.a,b:it.b,u:it.b,q:q||'',r:'',n:'',t:tstr(new Date())};if(u&&units(l).includes(u))l.u=u;else if(u&&u!==l.u)l.q='';f.lines.push(l);return true}
+function pmCevir(f,metin){let n=0;const var_=[];f.pb=f.pb||[];for(const s of pmBol(metin)){const x=pmAyir(s);if(!x.ad)continue;const A=pmEsle(x.ad,x.u),b=A[0],i=A[1];if(b&&b[0]>=.78&&(!i||b[0]-i[0]>=.06)){if(pmEkle(f,b[1],x.q,x.u))n++;else var_.push(b[1].a)}else f.pb.push({s,ad:x.ad,q:x.q,u:x.u,A:A.map(y=>y[1].k)})}
+ toast(var_.length?`Zaten listede: ${var_.join(', ')}`:f.pb.length?`${n} malzeme eklendi, ${f.pb.length} tanesi için seçim yapın.`:`${n} malzeme listeye eklendi.`)}
+function pmHTML(f){const L=f.lines.map((l,i)=>[l,i]),G=(LISTS||{}).ozpl||[],nt=pmNot(f.note),ek=new Set(f.lines.map(l=>l.k));
+ return`<p class="lab pmh">İçindekiler</p><p class="small" style="margin:0 0 8px">Malzemeleri miktarıyla alt alta yazın, kod aramanız gerekmez.</p>
+ <textarea id="pmt" rows="4" placeholder="Kakaolu kek 3400 gr&#10;Beyaz çikolatalı mus 2 kg&#10;Şeker hamuru 500 gr" aria-label="Malzemeler, alt alta">${esc(f.pm||'')}</textarea><button class="btn" data-pm="cevir" style="width:100%;margin-top:8px">Listeye çevir</button>
+ ${nt.length?`<div class="ann pmn"><p><b>Notta ${nt.length} malzeme yazıyor</b>Orion'dan düşmesi için listede olmaları gerekir.<span class="ra"><button data-pm="not">Listeye al</button></span></p></div>`:''}
+ ${(f.pb||[]).map((p,i)=>`<div class="pmb"><b>${esc(p.s)}</b><small>Hangisi?</small><div class="chips">${p.A.map(k=>byCode.get(k)).filter(Boolean).map(it=>`<button class="chip" data-pmk="${i}" data-k="${esc(it.k)}">${esc(it.a)}</button>`).join('')}<button class="chip" data-pmk="${i}" data-k="KODSUZ">Listede yok, böyle yaz</button><button class="chip" data-pmk="${i}" data-k="">Sil</button></div></div>`).join('')}
+ ${L.length?`<div class="ozl pml">${L.map(([l,i])=>`<div class="ozr${num(l.q)?'':' bos'}"><span><b>${esc(l.a)}</b><small>${l.k==='KODSUZ'?'Kodsuz':esc(l.k)}</small></span><input inputmode="decimal" data-pmq="${i}" value="${esc(l.q)}" placeholder="Miktar" aria-label="${esc(l.a)} miktarı"><select data-pmu="${i}" aria-label="Birim">${units(l).map(u=>`<option${u===l.u?' selected':''}>${esc(u)}</option>`).join('')}</select><button class="x" data-pmd="${i}" aria-label="${esc(l.a)} sil">×</button></div>`).join('')}</div>`:''}
+ <p class="lab">Ya da dokunarak ekleyin</p>${G.map(([g,K])=>`<p class="small pmg">${esc(g)}</p><div class="chips">${K.map(k=>byCode.get(k)).filter(Boolean).map(it=>`<button class="chip${ek.has(it.k)?' on':''}" data-pma="${esc(it.k)}">${esc(it.a)}</button>`).join('')}</div>`).join('')}
+ <input type="search" id="pms" value="${esc(pmAra)}" placeholder="Başka malzeme ara" autocomplete="off" aria-label="Başka malzeme ara" style="margin-top:14px"><div id="pmres">${pmRes()}</div>`}
+function pmRes(){const q=pmAra.trim();if(!q)return'';const R=search(q).slice(0,8);return R.length?`<ul class="res">${R.map(it=>`<li><button data-pma="${esc(it.k)}"><span class="cd">${esc(it.k)}</span><span class="rn">${esc(it.a)}</span><span class="rg">${esc(it.b)}</span></button></li>`).join('')}</ul>`:`<p class="empty">“${esc(q)}” listede yok. Yukarıdaki kutuya miktarıyla yazın.</p>`}
+$('#ozpb').addEventListener('click',e=>{const t=e.target.closest('[data-pm],[data-pma],[data-pmd],[data-pmk]');if(!t)return;const f=cur(),d=t.dataset;if(!f.start)f.start=Date.now();let od='';
+ if(d.pm==='cevir'){if(!String(f.pm||'').trim()){$('#pmt').focus();return}pmCevir(f,f.pm);f.pm=''}
+ else if(d.pm==='not'){const N=new Set(pmNot(f.note));pmCevir(f,[...N].join('\n'));f.note=pmBol(f.note).filter(s=>!N.has(s)).join('\n');$('#note').value=f.note}
+ else if(d.pma){const it=byCode.get(d.pma);if(it){pmEkle(f,it,'','');pmAra='';od=it.k}}
+ else if(d.pmd!==undefined)f.lines.splice(+d.pmd,1);
+ else if(d.pmk!==undefined){const p=f.pb.splice(+d.pmk,1)[0];if(d.k==='KODSUZ')f.lines.push({k:'KODSUZ',a:p.ad,b:p.u||'AD',u:p.u||'AD',q:p.q,r:'',n:'',t:tstr(new Date())});else if(d.k){const it=byCode.get(d.k);if(!pmEkle(f,it,p.q,p.u))toast('Zaten listede: '+it.a);const l=f.lines.find(x=>x.k===it.k);od=l&&num(l.q)?'':it.k}}
+ save();renderOzpb();renderBar();if(od){const i=f.lines.findIndex(l=>l.k===od),x=$(`#ozpb [data-pmq="${i}"]`);if(x)x.focus()}});
+$('#ozpb').addEventListener('input',e=>{const t=e.target,f=cur();if(t.id==='pmt'){if(!f.start)f.start=Date.now();f.pm=t.value}else if(t.id==='pms'){pmAra=t.value;$('#pmres').innerHTML=pmRes();return}else if(t.dataset.pmq!==undefined){const l=f.lines[+t.dataset.pmq];if(l){l.q=t.value;t.closest('.ozr').classList.toggle('bos',!num(l.q))}}else return;save();renderBar()});
+$('#ozpb').addEventListener('change',e=>{const u=e.target.dataset.pmu;if(u===undefined)return;const l=cur().lines[+u];if(l){l.u=e.target.value;save();renderBar()}});
+$('#note').addEventListener('change',()=>{if(S.tab==='ozp')renderOzpb()});
 $('#ozpb').addEventListener('click',e=>{const t=e.target.closest('[data-pk],[data-pkim]');if(!t)return;const f=cur();if(!f.start)f.start=Date.now();
  if(t.dataset.pk){if(t.dataset.pk==='dg'){f.dg=true;if(OZK.includes(String(f.kisi)))f.kisi=''}else{f.kisi=t.dataset.pk;f.dg=false}}else f.kim=t.dataset.pkim;
  save();renderOzpb();renderBar();const i=$('#ozpk');if(i&&t.dataset.pk==='dg')i.focus()});
@@ -902,7 +944,7 @@ const DUY21=[
  {id:'2026-12-21-giris',baslik:'Giriş ve menü',bitis:'2027-01-15',metin:'Uygulamaya yalnız kendi mail adresinizle girilir; listeden seçerek giriş kalktı. Başkasının mailiyle girmeyin. Sağ üstte adınıza dokununca Çıkış yap var. Üstteki FIRIN’O yazısına basınca ana sayfaya dönersiniz.'},
  {id:'2026-12-21-ik',baslik:'İK formları',bitis:'2027-01-15',metin:'İK Formları ana sayfanın en altında. Kart dökümünüzde eksik gün varsa kutu renklenir; o günün formunu doldurun. Ekranda imza yok: form kâğıda basılınca imzanızı elle atacaksınız. Rapor bildirimi formu kaldırıldı.'},
  {id:'2026-12-21-ikram',baslik:'İkramlık ve pasta isteği',bitis:'2027-01-15',bolumler:['Salon','Kalealtı'],kim:'genel',metin:'İç Talep’te Pastahane’yi seçin. İkramlıkta ve 4 ya da 6 kişilik pastada içine giren ürünleri Orion koduyla arayıp miktarını yazın. Özel boy pastada (10, 12, 20, 40 kişilik) kişi sayısını seçin; içeriğini Pastahane yazar.'},
- {id:'2026-12-21-pasta',baslik:'Özel pasta ve personel tatlısı',bitis:'2027-01-15',bolumler:['Pastahane'],metin:'Özel boy pasta yaptığınızda ana sayfadaki Özel pasta formunda kişi sayısını ve kimin için olduğunu seçin, içine giren malzeme ve ara ürünleri Orion koduyla yazın. Personel tatlısı için haftada bir kullandığınız malzemeleri Personel tatlısı formuna yazın, zayiye yazmayın.'},
+ {id:'2026-12-21-pasta',baslik:'Özel pasta ve personel tatlısı',bitis:'2027-01-15',bolumler:['Pastahane'],metin:'Özel boy pasta yaptığınızda ana sayfadaki Özel pasta formunda kişi sayısını ve kimin için olduğunu seçin, içine giren malzemeleri miktarıyla yazın. Personel tatlısı için haftada bir kullandığınız malzemeleri Personel tatlısı formuna yazın, zayiye yazmayın.'},
  {id:'2026-12-21-mutfak',baslik:'Personel yemeği',bitis:'2027-01-15',bolumler:['Mutfak'],metin:'Haftada bir, personel yemeği için kullandığınız malzemeleri ana sayfadaki Personel yemeği formuna yazın. Zayiye yazmayın.'},
  {id:'2026-12-21-fatih',baslik:'Yeni ana sayfanız',bitis:'2027-01-15',kim:'fatih',metin:'Sevkiyat, Kurumsal teslimat ve Dış alım en üstte. Kurumsal müşteriye bıraktığınız her ürünü Kurumsal teslimat’a müşteri ve adediyle yazın. Hışvahan için aioli sos, patates baharatı ve 4 ile 6 kişilik pasta da listeye eklendi.'},
  {id:'2026-12-21-ozgur',baslik:'Bar ve Salon',bitis:'2027-01-15',kim:'ozgur',metin:'Ana sayfanızdaki Bar ve Salon düğmeleriyle bölümü seçin. Form seçtiğiniz bölümden ve sizin adınızla gider.'}];
