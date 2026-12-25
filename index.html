@@ -420,7 +420,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-25d';
+const BUILD='2026-12-25e';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -520,7 +520,9 @@ const DUZEN=['Pastahane','Mutfak','Bar','Ekmek','Salon','Kalealtı'];
 const vit=()=>S.tab==='zay'&&LISTS&&(LISTS.vit||{})[S.dept]||null;
 const gfoto=r=>{const x=r.find(y=>LISTS.foto&&LISTS.foto[y[0]]);return x?foto(x[0],'uf'):''};
 const fotolu=()=>S.tab==='ict'?/^(Pastahane|Ekmek|Mutfak|Bar)$/.test(src()):DUZEN.includes(S.dept)&&(S.tab==='ure'||S.tab==='zay'||S.tab==='pak');
-const quick=()=>{if(!LISTS)return null;if(S.tab==='zay')return vit();if(S.tab==='ure')return gunle(LISTS.ure[S.dept]);if(S.tab==='sip')return LISTS.sip[S.dept]||null;if(S.tab==='ict')return ((LISTS.ictd||{})[S.dept]||LISTS.ict)[src()]||null;if(S.tab==='say')return S.dept===ANA?anaDepo():sayListe(S.dept);if(S.tab==='pak')return (LISTS.pak&&LISTS.pak[S.dept])||null;if(S.tab==='per'||S.tab==='ozp')return LISTS.sip[S.dept]||null;return null};
+const quick=()=>{if(!LISTS)return null;if(S.tab==='zay')return vit();if(S.tab==='ure')return gunle(LISTS.ure[S.dept]);if(S.tab==='sip')return LISTS.sip[S.dept]||null;if(S.tab==='ict')return ((LISTS.ictd||{})[S.dept]||LISTS.ict)[src()]||null;if(S.tab==='say')return S.dept===ANA?anaDepo():sayListe(S.dept);if(S.tab==='pak')return (LISTS.pak&&LISTS.pak[S.dept])||null;if(S.tab==='per'||S.tab==='ozp')return sulu(LISTS.sip[S.dept])||null;return null};
+/* Reçete ve kullanım formlarında su da yazılır; sipariş listesinde çıkmaz (Sinan, 25.12) */
+const SUK='MLZ1631',suMu=q=>/^(su|suyu|cesme|musluk suyu|sebeke suyu|icme suyu)$/.test(norm(q).trim()),sulu=Q=>Q&&(Q.some(g=>g[1].some(x=>x[0]===SUK))?Q:[...Q,['Su',[[SUK,'Çeşme Suyu','LT']]]]);
 const qflat=()=>(quick()||[]).flatMap(g=>g[1]);
 const lineOf=(k,f=cur())=>f.lines.find(x=>x.k===k&&!x.oz&&(S.tab!=='ict'||x.src===src()));
 const hasShift=()=>S.tab==='ure'&&(S.dept==='Mutfak'||S.dept==='Ekmek');
@@ -666,7 +668,7 @@ function renderSrc(){const box=$('#src');if(S.tab!=='ict'){box.hidden=true;retur
 
 function search(qs){const qn=norm(qs).replace(/\s+/g,' ').trim(),toks=qn.split(' ').filter(Boolean);if(!toks.length)return[];const only=(S.tab==='ure'||S.tab==='pak')?'Y':null,out=[];
  for(const it of items){if(only&&it.t!==only)continue;if(!toks.every(t=>it.s.includes(t)))continue;
-  const k=norm(it.k),a=norm(it.a);let sc=a.length*.01;if(k===toks[0])sc-=100;else if(k.startsWith(toks[0]))sc-=50;if(a===qn)sc-=90;else if(a.startsWith(toks[0]))sc-=12;if(it.st)sc-=25;if(it.d)sc+=40;out.push([sc,it])}
+  const k=norm(it.k),a=norm(it.a);let sc=a.length*.01;if(k===toks[0])sc-=100;else if(k.startsWith(toks[0]))sc-=50;if(a===qn)sc-=90;else if(a.startsWith(toks[0]))sc-=12;if(it.st)sc-=25;if(it.d)sc+=40;if(it.k===SUK&&(S.tab==='per'||S.tab==='ozp')&&suMu(qs))sc-=500;out.push([sc,it])}
  out.sort((x,y)=>x[0]-y[0]||x[1].a.localeCompare(y[1].a,'tr'));return out.slice(0,40).map(x=>x[1])}
 
 function renderRes(){const qs=$('#q').value.trim(),box=$('#res');
@@ -1755,7 +1757,7 @@ function rcAc(sek){const d=rcOku()||rcBos();rc={sek:sek||'kut',kq:'',ks:null,kn:
 function rcKapat(){rc=null;document.body.classList.remove('rec');$('#rec').innerHTML='';if(S.name&&S.dept&&!editing){evde=true;render()}scrollTo(0,0)}
 function rcBirimler(it){const b=it?it.b:'',u=it&&it.u?it.u:[],o=[];if(b==='KG'){o.push('GR','KG')}else if(b==='LT'){o.push('ML','CL','LT')}else if(b)o.push(b);u.forEach(x=>{if(!o.includes(x))o.push(x)});return o.length?o:['GR','ML','AD']}
 function rcAra(qs){const t=norm(qs).replace(/\s+/g,' ').trim().split(' ').filter(Boolean);if(!t.length)return[];const o=[];
- for(const it of items){if(!it.s)continue;let p=0,ok=true;for(const w of t){const i=it.s.indexOf(w);if(i<0){ok=false;break}p+=i===0?3:(it.s[i-1]===' '?2:1);if((' '+it.s+' ').includes(' '+w+' '))p+=3}if(!ok)continue;if(norm(it.k)===t.join(' '))p+=20;if(it.t==='M')p+=.5;o.push([p,it])}
+ for(const it of items){if(!it.s)continue;let p=0,ok=true;for(const w of t){const i=it.s.indexOf(w);if(i<0){ok=false;break}p+=i===0?3:(it.s[i-1]===' '?2:1);if((' '+it.s+' ').includes(' '+w+' '))p+=3}if(!ok)continue;if(norm(it.k)===t.join(' '))p+=20;if(it.t==='M')p+=.5;if(it.k===SUK&&suMu(qs))p+=500;o.push([p,it])}
  return o.sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1])}
 function rcSay(v){const n=parseFloat(String(v).replace(',','.'));return isFinite(n)?n:NaN}
 function rcF(){return rc.e||rc.f}
