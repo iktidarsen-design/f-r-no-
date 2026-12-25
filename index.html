@@ -420,7 +420,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-25e';
+const BUILD='2026-12-25f';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -522,7 +522,7 @@ const gfoto=r=>{const x=r.find(y=>LISTS.foto&&LISTS.foto[y[0]]);return x?foto(x[
 const fotolu=()=>S.tab==='ict'?/^(Pastahane|Ekmek|Mutfak|Bar)$/.test(src()):DUZEN.includes(S.dept)&&(S.tab==='ure'||S.tab==='zay'||S.tab==='pak');
 const quick=()=>{if(!LISTS)return null;if(S.tab==='zay')return vit();if(S.tab==='ure')return gunle(LISTS.ure[S.dept]);if(S.tab==='sip')return LISTS.sip[S.dept]||null;if(S.tab==='ict')return ((LISTS.ictd||{})[S.dept]||LISTS.ict)[src()]||null;if(S.tab==='say')return S.dept===ANA?anaDepo():sayListe(S.dept);if(S.tab==='pak')return (LISTS.pak&&LISTS.pak[S.dept])||null;if(S.tab==='per'||S.tab==='ozp')return sulu(LISTS.sip[S.dept])||null;return null};
 /* Reçete ve kullanım formlarında su da yazılır; sipariş listesinde çıkmaz (Sinan, 25.12) */
-const SUK='MLZ1631',suMu=q=>/^(su|suyu|cesme|musluk suyu|sebeke suyu|icme suyu)$/.test(norm(q).trim()),sulu=Q=>Q&&(Q.some(g=>g[1].some(x=>x[0]===SUK))?Q:[...Q,['Su',[[SUK,'Çeşme Suyu','LT']]]]);
+const SUK='MLZ1631',suMu=q=>/^(su|suyu|cesme|musluk suyu|sebeke suyu|icme suyu)$/.test(norm(q).trim()),sulu=Q=>Q&&(Q.some(g=>g[1].some(x=>x[0]===SUK))?Q:[...Q,...(S.dept==='Pastahane'?[['Kendi üretimimiz',[['YM1235','Toz Antep','KG']]]]:[]),['Su',[[SUK,'Çeşme Suyu','LT']]]]);
 const qflat=()=>(quick()||[]).flatMap(g=>g[1]);
 const lineOf=(k,f=cur())=>f.lines.find(x=>x.k===k&&!x.oz&&(S.tab!=='ict'||x.src===src()));
 const hasShift=()=>S.tab==='ure'&&(S.dept==='Mutfak'||S.dept==='Ekmek');
