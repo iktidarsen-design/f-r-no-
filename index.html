@@ -201,7 +201,7 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 @media(max-width:400px){.qr .dg{gap:4px}.qt.g .qh,.qt.g .qr{grid-template-columns:minmax(0,1fr) 62px 62px}}
 </style>
     <div id="zned"></div>
-    <div id="kam" hidden><div class="kam"><button class="btn" id="kbar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Barkod okut</button><button class="btn" id="ketk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>Etiketten miktar</button></div><p class="small" id="kbil"></p></div>
+    <div id="kam" hidden><div class="kam"><button class="btn" id="kbar" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4h3M18 4h3v3M21 17v3h-3M6 20H3v-3M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>Barkod okut</button><button class="btn" id="ketk" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4Z"/><circle cx="12" cy="13" r="3.5"/></svg>Etiketten miktar</button></div><p class="small" id="kbil"></p></div><button class="btn pri" id="ksira" type="button" hidden>Sıradaki barkodu okut</button><div id="wkam" hidden role="dialog" aria-label="Barkod okuma"><div class="wkk"><video id="wkv" playsinline muted></video><i></i></div><p id="wkm"></p><button class="btn" id="wkk" type="button">Kapat</button></div>
     <div id="quick"></div>
 
 <style>
@@ -317,7 +317,7 @@ textarea{resize:vertical}
     <div class="acts"><button class="btn ghost" id="kno">Vazgeç</button><button class="btn pri" id="kok">Tamam</button></div></div>
 </div>
 <style>
-#kam{margin:12px 0 4px}.kam{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kam .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
+#kam{margin:12px 0 4px}.kam.tek{grid-template-columns:1fr}#ksira{position:fixed;right:14px;bottom:calc(168px + env(safe-area-inset-bottom));z-index:4;width:auto;padding:0 18px;min-height:52px;box-shadow:0 4px 16px #0006}#ksira[hidden],#wkam[hidden]{display:none}#wkam{position:fixed;inset:0;z-index:200;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px}.wkk{position:relative;width:min(92vw,60vh);aspect-ratio:1;overflow:hidden}.wkk video{width:100%;height:100%;object-fit:cover}.wkk i{position:absolute;inset:17%;border:4px solid #f2b84b;box-shadow:0 0 0 999px #0009}#wkm{font-size:18px;margin:0}#wkam .btn{width:min(92vw,60vh);background:#fff;color:#000}.kam{display:grid;grid-template-columns:1fr 1fr;gap:8px}.kam .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px}
 .kam svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
 #kbil{margin:8px 0 0;min-height:0}#kbil.og{background:var(--card);border-left:3px solid var(--acc);padding:10px 12px;color:var(--ink)}
 .qr.kbul{outline:2px solid var(--acc);outline-offset:2px}.kseç{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.kseç .chip{font-size:20px;font-weight:700;min-width:64px}
@@ -420,7 +420,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-25b';
+const BUILD='2026-12-25c';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1583,18 +1583,31 @@ async function pushKur(){if(!NATIVE||!urlOk(CFG.bildirim))return;if(pushHazir){p
   if(p.receive==='granted')await pn.register()}catch(e){pushHazir=false}}
 /* Sayımda kamera (yalnız uygulamada): barkod okutup ürünü bulma, etiketten miktar okuma. Barkod-ürün eşleşmeleri merkezde tutulur. */
 var BKEY='firino-barkod',BARK=null,ogren='',sonQ=null,barkAlindi=false;
-function renderKam(){const on=NATIVE&&S.tab==='say'&&!!LISTS;$('#kam').hidden=!on;if(on&&!barkAlindi)barkAl();kbil()}
+const webKam=()=>!NATIVE&&!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia);
+function renderKam(){const on=(NATIVE||webKam())&&S.tab==='say'&&!!LISTS;$('#kam').hidden=!on;$('#ketk').hidden=!NATIVE;$('#kam .kam').classList.toggle('tek',!NATIVE);if(!on)$('#ksira').hidden=true;if(on&&!barkAlindi)barkAl();kbil()}
 function kbil(m){const b=$('#kbil');if(m!==undefined){b.textContent=m;b.classList.toggle('og',!!ogren);return}if(!ogren){b.textContent='';b.classList.remove('og')}}
 function barkAl(){if(!BARK)BARK=lsGet(BKEY,{});const u=CFG.bildirim;if(!urlOk(u))return;barkAlindi=true;fetch(u+'?islem=barkod').then(r=>r.json()).then(j=>{if(j&&j.ok&&j.m){BARK={...j.m,...lsGet(BKEY,{})};}}).catch(()=>{barkAlindi=false})}
 function barkKaydet(kod,k){if(!BARK)BARK=lsGet(BKEY,{});BARK[kod]=k;const L=lsGet(BKEY,{});L[kod]=k;lsSet(BKEY,L);const u=CFG.bildirim;if(urlOk(u))fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({islem:'barkod',kod,urun:k,ad:S.name})}).catch(()=>{})}
 function urunBul(k){const row=document.querySelector(`#quick .qr[data-k="${CSS.escape(k)}"]`);if(!row&&!byCode.get(k))return false;goItem(k);
  setTimeout(()=>{const r=document.querySelector(`#quick .qr[data-k="${CSS.escape(k)}"]`)||[...document.querySelectorAll('#lines .ln')].pop();if(r){r.classList.add('kbul');setTimeout(()=>r.classList.remove('kbul'),2500);sonQ=r.querySelector('input[data-f=q]')||sonQ}},350);return true}
-$('#kbar').addEventListener('click',async()=>{const bs=plug('BarcodeScanner');if(!bs){toast('Barkod okuyucu bu sürümde yok; uygulamayı güncelleyin.');return}
+/* Okunan kod: önce öğretilmiş barkodlar, sonra kâğıttaki kare kodlar (içinde yalnız Orion kodu yazar) */
+const barkUrun=kod=>(BARK||lsGet(BKEY,{}))[kod]||(byCode.has(kod)?kod:'');
+function barkOkundu(kod){const k=barkUrun(kod);if(k&&urunBul(k)){ogren='';const it=byCode.get(k);kbil(`${it?it.a:k} bulundu. Miktarı yazın${NATIVE?' ya da "Etiketten miktar"a basın':''}.`);$('#ksira').hidden=false;return}
+ ogren=kod;kbil(`Bu barkod (${kod}) henüz tanımlı değil. Aşağıdaki listeden ya da aramadan ürüne bir kez dokunun; bundan sonra herkesin telefonunda tanınır.`);$('#kam').scrollIntoView({block:'center'})}
+const COKB='İki barkod birden göründü. Telefonu tek barkoda yaklaştırıp yeniden okutun.';
+async function barkOku(){if(!NATIVE)return webOku();const bs=plug('BarcodeScanner');if(!bs){toast('Barkod okuyucu bu sürümde yok; uygulamayı güncelleyin.');return}
  try{if(bs.isGoogleBarcodeScannerModuleAvailable){const a=await bs.isGoogleBarcodeScannerModuleAvailable();if(!a.available){await bs.installGoogleBarcodeScannerModule();toast('Barkod okuyucu indiriliyor. Birkaç saniye sonra tekrar deneyin.');return}}
-  const r=await bs.scan();const kod=String((r.barcodes&&r.barcodes[0]&&(r.barcodes[0].rawValue||r.barcodes[0].displayValue))||'').trim();if(!kod)return;
-  const k=(BARK||lsGet(BKEY,{}))[kod];if(k&&urunBul(k)){ogren='';const it=byCode.get(k);kbil(`${it?it.a:k} bulundu. Miktarı yazın ya da "Etiketten miktar"a basın.`);return}
-  ogren=kod;kbil(`Bu barkod (${kod}) henüz tanımlı değil. Aşağıdaki listeden ya da aramadan ürüne bir kez dokunun; bundan sonra herkesin telefonunda tanınır.`);$('#q').focus()}
- catch(x){if(!/cancel/i.test(String(x&&x.message||x)))toast('Barkod okunamadı.')}});
+  const r=await bs.scan(),K=[...new Set((r.barcodes||[]).map(x=>String(x.rawValue||x.displayValue||'').trim()).filter(Boolean))];if(!K.length)return;if(K.length>1){toast(COKB);return}barkOkundu(K[0])}
+ catch(x){if(!/cancel/i.test(String(x&&x.message||x)))toast('Barkod okunamadı.')}}
+/* Tarayıcı ve iPhone: kamera ekranda açılır, yalnız ortadaki çerçevenin içi okunur */
+let wkA=null;
+function webKapat(){if(wkA){wkA.dur=true;if(wkA.st)wkA.st.getTracks().forEach(t=>t.stop());wkA=null}$('#wkam').hidden=true;$('#wkv').srcObject=null}
+async function webOku(){if(wkA)return;const A=wkA={dur:false,st:null};$('#wkam').hidden=false;$('#wkm').textContent='Kamera açılıyor…';
+ try{if(!window.jsQR)await loadScript('lib/jsqr.js');const st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1280}},audio:false});if(A.dur){st.getTracks().forEach(t=>t.stop());return}A.st=st;const v=$('#wkv');v.srcObject=st;await v.play()}
+ catch(x){if(A.dur)return;webKapat();toast(/NotAllowed|Permission/i.test(String(x&&x.name))?'Kamera izni kapalı. Tarayıcı ayarlarından izin verip yeniden deneyin.':'Kamera açılamadı. Ürünü listeden seçebilirsiniz.');return}
+ $('#wkm').textContent='Barkodu çerçevenin içine alın.';const v=$('#wkv'),c=document.createElement('canvas'),x=c.getContext('2d',{willReadFrequently:true});c.width=c.height=480;let son='';
+ const don=()=>{if(A.dur)return;const W=v.videoWidth,H=v.videoHeight;if(W&&H){const e=Math.min(W,H)*.66;x.drawImage(v,(W-e)/2,(H-e)/2,e,e,0,0,480,480);const q=window.jsQR(x.getImageData(0,0,480,480).data,480,480,{inversionAttempts:'dontInvert'}),t=q?String(q.data||'').trim():'';if(t&&t===son){webKapat();if(navigator.vibrate)navigator.vibrate(60);barkOkundu(t);return}son=t}setTimeout(don,110)};don()}
+$('#kbar').addEventListener('click',barkOku);$('#ksira').addEventListener('click',barkOku);$('#wkk').addEventListener('click',webKapat);document.addEventListener('visibilitychange',()=>{if(document.hidden)webKapat()});
 const ogrenTik=e=>{if(!ogren)return;const el=e.target.closest('[data-k]');if(!el)return;const k=el.dataset.k;if(!byCode.get(k))return;barkKaydet(ogren,k);const it=byCode.get(k);ogren='';kbil(`Barkod ${it.a} olarak kaydedildi.`)};
 $('#quick').addEventListener('click',ogrenTik,true);$('#res').addEventListener('click',ogrenTik,true);$('#freq').addEventListener('click',e=>{if(ogren&&e.target.closest('[data-fk]')){const b=e.target.closest('[data-fk]');b.dataset.k=b.dataset.fk;ogrenTik(e);delete b.dataset.k}},true);
 document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('#quick input[data-f=q],#lines input[data-f=q]'))sonQ=t});
