@@ -242,7 +242,7 @@ textarea{resize:vertical}
     <div id="kbx"></div>
     <p class="empty" id="empty"></p>
 <style>
-#photos{margin-top:14px}.ph{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
+#photos{margin-top:14px}.ftb{width:100%;display:flex;align-items:center;justify-content:center;cursor:pointer}.ftp{margin-top:12px!important}.ph{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}
 .ph div{position:relative;width:84px;height:84px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph button{position:absolute;top:2px;right:2px;width:28px;height:28px;border-radius:50%;border:0;background:rgb(0 0 0/.6);color:#fff;font-size:18px;line-height:1;cursor:pointer}
@@ -849,6 +849,38 @@ function duzXlsx(R,ad){const X='<?xml version="1.0" encoding="UTF-8" standalone=
  ['xl/worksheets/sheet1.xml',X+`<worksheet xmlns="${ns}spreadsheetml/2006/main"><cols><col min="1" max="1" width="16" customWidth="1"/><col min="2" max="2" width="50" customWidth="1"/><col min="3" max="8" width="14" customWidth="1"/></cols><sheetData>${s}</sheetData></worksheet>`]],'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet')}
 $('#evic').addEventListener('click',async e=>{const b=e.target.closest('[data-sys]');if(!b)return;e.stopImmediatePropagation();const t=b.dataset.sys;if(t==='kapat'){sayS=null;renderEv()}else if(t==='ac')sayAc();else if(t==='in'&&sayS&&sayS.R){const d=sayTopla(sayS.R).find(x=>x.d===b.dataset.d);try{await dosyaVer(duzXlsx(sayOrion(d),'Worksheets'),`Sayım - ${d.d} - ${dstr(new Date())}.xlsx`);toast('Orion dosyası hazır.')}catch(x){toast('Dosya hazırlanamadı. Tekrar deneyin.')}}},true);
 $('#evic').addEventListener('change',e=>{const d=e.target.dataset.sysf;if(d){sayK[syA(d)]=e.target.checked;lsSet('firino-say-sifir',sayK)}});
+/* Fatura fotoğrafı (25.12): Fatih Bey ve Şahin Bey mal gelince çeker, ortak Drive klasörüne düşer. Tedarikçi adları yalnız sunucudan ve bu telefondan gelir, sitede yoktur. */
+let ftS=null;const FTK='firino-fatura-ted';
+const ftDug=()=>`<button data-ft="ac">${evIk('sip')}<b>Fatura çek</b><small>Mal gelince fotoğrafını gönder</small></button>`;
+const ftBos=()=>({ted:'',gun:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),ph:[],not:'',fark:0,no:Date.now().toString(36)});
+async function ftAl(){try{const r=await svPost({islem:'ftListe',mail:S.mail||'',tok:S.tok||''});if(!ftS)return;if(!r.ok)throw 0;ftS.L=r.L||[];ftS.T=r.T||[];ftS.lh=''}catch(e){if(ftS)ftS.lh='Son faturalar okunamadı.'}if(ftS){ftS.yuk=false;ftCiz()}}
+function ftAc(){ftS={f:ftBos(),L:null,T:[],yuk:true,gon:false,msg:'',cev:'',lh:''};ftCiz();scrollTo(0,0);ftAl()}
+const ftTed=()=>[...new Map([...lsGet(FTK,[]),...(ftS.T||[])].map(t=>[norm(t),t])).values()];
+function ftOner(){const q=norm(ftS.f.ted).trim(),L=ftTed().filter(t=>!q||norm(t).includes(q)&&norm(t)!==q).slice(0,8);return L.map(t=>`<button class="chip" data-ftt="${esc(t)}">${esc(t)}</button>`).join('')}
+/* Yazılar okunsun diye zayi fotoğrafından büyük tutulur */
+function ftKucult(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const sc=Math.min(1,2000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(u);rej(0)};im.src=u})}
+function ftCiz(){if(!ftS)return;const f=ftS.f,L=ftS.L||[];
+ $('#evic').innerHTML=`<button class="ikg" data-ft="kapat">‹ Ana sayfa</button><h1>Fatura çek</h1><p class="evs">Faturanın ya da irsaliyenin tamamı görünsün. Birden çok sayfaysa hepsini ekleyin.</p>
+ ${ftS.cev?`<div class="ann"><p><b>Gönderildi</b>${esc(ftS.cev)}</p></div>`:''}
+ <label class="btn pri ftb"><input type="file" id="ftin" accept="image/*" capture="environment" multiple hidden>${f.ph.length?'Bir sayfa daha çek':'Fotoğraf çek'}</label>
+ ${f.ph.length?`<div class="ph ftp">${f.ph.map((x,i)=>`<div><img src="${x}" alt="${i+1}. sayfa"><button data-ftsil="${i}" aria-label="${i+1}. sayfayı sil">×</button></div>`).join('')}</div>`:''}
+ <label class="lab" for="ftted">Kimden geldi?</label><input id="ftted" value="${esc(f.ted)}" placeholder="Firma adı" autocomplete="off"><div class="chips" id="ftoner" style="margin-top:8px">${ftOner()}</div>
+ <label class="lab" for="ftgun">Geldiği gün</label><input id="ftgun" type="date" value="${esc(f.gun)}">
+ <p class="lab">Gelen mal faturayla aynı mı?</p><div class="chips"><button class="chip${f.fark===1?' on':''}" data-ftf="1">Aynı</button><button class="chip${f.fark===2?' on':''}" data-ftf="2">Eksik ya da farklı var</button></div>
+ ${f.fark===2?`<label class="lab" for="ftnot">Ne eksik ya da farklı?</label><textarea id="ftnot" rows="2" placeholder="Ör. 10 kasa yazıyor, 9 kasa geldi">${esc(f.not)}</textarea>`:''}
+ <p class="small" role="status" style="color:var(--zay);min-height:1.4em;margin:10px 0">${esc(ftS.msg)}</p>
+ <button class="btn pri" data-ft="gonder" style="width:100%"${ftS.gon?' disabled':''}>${ftS.gon?'Gönderiliyor…':'Faturayı gönder'}</button>
+ <section class="syk" style="margin-top:26px"><h2>Son faturalar</h2>${ftS.yuk?'<p class="evs">Yükleniyor…</p>':ftS.lh?`<p class="evs">${esc(ftS.lh)}</p>`:L.length?L.map(x=>`<div class="orl"><b>${esc(x.ted)}</b><small>${esc(x.gun)} · ${esc(x.kim)} · ${x.n} sayfa</small>${x.not?`<span class="oru">${esc(x.not)}</span>`:''}<span>${esc(x.dur||'Orion girişi bekliyor')}</span></div>`).join(''):'<p class="evs">Henüz fatura gönderilmedi.</p>'}</section>`}
+async function ftGonder(){const f=ftS.f;ftS.cev='';const m=!f.ph.length?'Önce faturanın fotoğrafını çekin.':!f.ted.trim()?'Kimden geldiğini yazın.':!f.gun?'Geldiği günü seçin.':!f.fark?'Gelen mal faturayla aynı mı, seçin.':f.fark===2&&!f.not.trim()?'Neyin eksik ya da farklı olduğunu yazın.':'';
+ if(m){ftS.msg=m;ftCiz();return}ftS.msg='';ftS.gon=true;ftCiz();
+ try{const r=await svPost({islem:'ftKaydet',mail:S.mail||'',tok:S.tok||'',ad:S.name,no:f.no,ted:f.ted.trim(),gun:f.gun,not:f.fark===2?f.not.trim():'',ph:f.ph});if(!ftS)return;if(!r.ok)throw new Error(r.hata||'');
+  lsSet(FTK,[f.ted.trim(),...lsGet(FTK,[]).filter(t=>norm(t)!==norm(f.ted))].slice(0,12));ftS.cev=`${f.ted.trim()}, ${f.ph.length} sayfa.`;ftS.f=ftBos();ftS.gon=false;ftCiz();scrollTo(0,0);ftAl()}
+ catch(e){if(ftS){ftS.gon=false;ftS.msg=(e&&e.message&&!/fetch|network|json/i.test(e.message)?e.message:'Gönderilemedi. İnternet bağlantınızı kontrol edip yeniden basın.')+' Fotoğraflar duruyor, bu ekranı kapatmayın.';ftCiz()}}}
+$('#evic').addEventListener('click',e=>{const q=x=>e.target.closest('['+x+']');let b;if(!(b=q('data-ft')||q('data-ftt')||q('data-ftf')||q('data-ftsil')))return;e.stopImmediatePropagation();const x=b.dataset;
+ if(x.ft==='ac')ftAc();else if(!ftS)return;else if(x.ft==='kapat'){if(ftS.f.ph.length&&!confirm('Gönderilmemiş fotoğraf var. Çıkarsanız silinir. Çıkılsın mı?'))return;ftS=null;renderEv();scrollTo(0,0)}else if(x.ft==='gonder')ftGonder();
+ else if(x.ftt!==undefined){ftS.f.ted=x.ftt;ftCiz()}else if(x.ftf){ftS.f.fark=+x.ftf;ftS.msg='';ftCiz()}else if(x.ftsil!==undefined){ftS.f.ph.splice(+x.ftsil,1);ftCiz()}},true);
+$('#evic').addEventListener('input',e=>{if(!ftS)return;const t=e.target;if(t.id==='ftted'){ftS.f.ted=t.value;$('#ftoner').innerHTML=ftOner()}else if(t.id==='ftnot')ftS.f.not=t.value;else if(t.id==='ftgun')ftS.f.gun=t.value});
+$('#evic').addEventListener('change',async e=>{if(!ftS||e.target.id!=='ftin')return;const F=[...e.target.files];e.target.value='';for(const x of F){if(ftS.f.ph.length>=6){toast('En çok 6 sayfa eklenebilir.');break}try{ftS.f.ph.push(await ftKucult(x))}catch(z){toast('Fotoğraf okunamadı.')}if(!ftS)return}ftS.msg='';ftCiz()});
 /* Orion girişi (yönetici, sunucu: orDurum): hangi form girildi, hangisi sırada, hangisi neden bekliyor */
 let orS=null;
 async function orAc(){orS={yuk:true,L:null,hata:''};orCiz();try{const r=await svPost({islem:'orDurum',mail:S.mail||'',tok:S.tok||''});if(!orS)return;if(!r.ok)throw new Error(r.hata||'');orS.L=r.L||[]}catch(e){if(orS)orS.hata='Orion durumu okunamadı. İnternet bağlantınızı kontrol edip yeniden açın.'}if(orS){orS.yuk=false;orCiz()}}
@@ -1635,6 +1667,7 @@ function renderEv(){if(S.vek){S.dept=S.vek.dept;delete S.vek;fixTab();save()}if(
  if(svFatih())k+=`<button data-ev="vek">${evIk('sip')}<b>Birim siparişi gir</b><small>Bölüm adına sipariş</small></button>`;
  if(svOk()&&svFatih())k=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>Bölüm istekleri, Kalealtı ve depo teslimleri</small></button><button data-ev="sevk-kur">${evIk('sipd')}<b>Kurumsal teslimat</b><small>Teslim ettiğin ürünü ve adedi bildir</small></button><button data-ev="sevk-alim">${evIk('sip')}<b>Dış alım</b><small>Onaylı kalemleri al, fiyatını yaz</small></button>`+k;
  else if(svOk())k+=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>${svFatih()||svSinan()?'İstekler, kurumsal, dış alım':S.dept==='Kalealtı'?'Merkezden gelenleri onayla':'İstekler, gelenleri onayla'}</small></button>`;
+ if(svAlimOk())k=svFatih()?k.replace('<button data-ev="vek">',ftDug()+'<button data-ev="vek">'):k+ftDug();
  if(svAlimOk()&&!svFatih())k+=`<button data-ev="sevk-alim">${evIk('sip')}<b>Alım ve fiyat</b><small>Aldıklarını işaretle, fiyatını yaz</small></button>`;
  if(muhOn())k+=`<button data-ozpm="ac">${evIk('ozp')}<b>Özel pasta maliyetleri</b><small>Yalnız yönetici ve muhasebe</small></button>`;
  if(svOk()&&S.dept!=='Kalealtı'&&!svFatih())k2+=`<button data-ev="rec">${evIk('ure')}<b>Reçeteler</b></button>`;
@@ -1656,6 +1689,7 @@ function renderYon(){const h=new Date().getHours(),sel=h<12?'Günaydın':h<18?'�
  if(TT.includes('say'))fk+=`<button data-ev="say">${evIk('say')}<b>${B===ANA?'Ana sayım':'Ay sonu sayımı'}</b><small>${esc(B)}</small></button>`;
  let o='';if(durOk())o+=`<button data-ev="sipd">${evIk('sipd')}<b>Siparişlerim</b><small>Onaylandı mı, geldi mi?</small></button>`;
  if(svOk())o+=`<button data-ev="sevk">${evIk('ict')}<b>Sevkiyat</b><small>İstekler, kurumsal, dış alım</small></button><button data-ev="rec">${evIk('ure')}<b>Reçeteler</b><small>Bütün bölümler</small></button>`;
+ if(svAlimOk())o+=ftDug();
  o+=`<button data-ors="ac">${evIk('ict')}<b>Orion girişi</b><small>Girilen, sırada, bekleyen</small></button>`;
  o+=`<button data-sys="ac">${evIk('say')}<b>Sayım sonucu</b><small>Depo depo, Orion dosyası</small></button>`;
  o+=`<button data-ozpm="ac">${evIk('ozp')}<b>Özel pasta maliyetleri</b><small>Yalnız sen ve muhasebe</small></button>`;
