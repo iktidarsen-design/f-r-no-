@@ -420,7 +420,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-25c';
+const BUILD='2026-12-25d';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1590,8 +1590,8 @@ function barkAl(){if(!BARK)BARK=lsGet(BKEY,{});const u=CFG.bildirim;if(!urlOk(u)
 function barkKaydet(kod,k){if(!BARK)BARK=lsGet(BKEY,{});BARK[kod]=k;const L=lsGet(BKEY,{});L[kod]=k;lsSet(BKEY,L);const u=CFG.bildirim;if(urlOk(u))fetch(u,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({islem:'barkod',kod,urun:k,ad:S.name})}).catch(()=>{})}
 function urunBul(k){const row=document.querySelector(`#quick .qr[data-k="${CSS.escape(k)}"]`);if(!row&&!byCode.get(k))return false;goItem(k);
  setTimeout(()=>{const r=document.querySelector(`#quick .qr[data-k="${CSS.escape(k)}"]`)||[...document.querySelectorAll('#lines .ln')].pop();if(r){r.classList.add('kbul');setTimeout(()=>r.classList.remove('kbul'),2500);sonQ=r.querySelector('input[data-f=q]')||sonQ}},350);return true}
-/* Okunan kod: önce öğretilmiş barkodlar, sonra kâğıttaki kare kodlar (içinde yalnız Orion kodu yazar) */
-const barkUrun=kod=>(BARK||lsGet(BKEY,{}))[kod]||(byCode.has(kod)?kod:'');
+/* Okunan kod: önce kâğıttaki kare kodlar (içinde yalnız Orion kodu yazar), sonra öğretilmiş barkodlar */
+const barkUrun=kod=>byCode.has(kod)?kod:(BARK||lsGet(BKEY,{}))[kod]||'';
 function barkOkundu(kod){const k=barkUrun(kod);if(k&&urunBul(k)){ogren='';const it=byCode.get(k);kbil(`${it?it.a:k} bulundu. Miktarı yazın${NATIVE?' ya da "Etiketten miktar"a basın':''}.`);$('#ksira').hidden=false;return}
  ogren=kod;kbil(`Bu barkod (${kod}) henüz tanımlı değil. Aşağıdaki listeden ya da aramadan ürüne bir kez dokunun; bundan sonra herkesin telefonunda tanınır.`);$('#kam').scrollIntoView({block:'center'})}
 const COKB='İki barkod birden göründü. Telefonu tek barkoda yaklaştırıp yeniden okutun.';
