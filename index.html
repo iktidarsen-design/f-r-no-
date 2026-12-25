@@ -420,7 +420,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-24j';
+const BUILD='2026-12-25a';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -853,7 +853,7 @@ $('#evic').addEventListener('change',e=>{const d=e.target.dataset.sysf;if(d){say
 let ftS=null;const FTK='firino-fatura-ted';
 const ftDug=()=>`<button data-ft="ac">${evIk('sip')}<b>Fatura çek</b><small>Mal gelince fotoğrafını gönder</small></button>`;
 const ftBos=()=>({ted:'',gun:new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10),ph:[],not:'',fark:0,no:Date.now().toString(36)});
-async function ftAl(){try{const r=await svPost({islem:'ftListe',mail:S.mail||'',tok:S.tok||''});if(!ftS)return;if(!r.ok)throw 0;ftS.L=r.L||[];ftS.T=r.T||[];ftS.lh=''}catch(e){if(ftS)ftS.lh='Son faturalar okunamadı.'}if(ftS){ftS.yuk=false;ftCiz()}}
+async function ftAl(){try{const r=await gPost({islem:'ftListe',mail:S.mail||'',tok:S.tok||''});if(!ftS)return;if(!r.ok)throw 0;ftS.L=r.L||[];ftS.T=r.T||[];ftS.lh=''}catch(e){if(ftS)ftS.lh='Son faturalar okunamadı.'}if(ftS){ftS.yuk=false;ftCiz()}}
 function ftAc(){ftS={f:ftBos(),L:null,T:[],yuk:true,gon:false,msg:'',cev:'',lh:''};ftCiz();scrollTo(0,0);ftAl()}
 const ftTed=()=>[...new Map([...lsGet(FTK,[]),...(ftS.T||[])].map(t=>[norm(t),t])).values()];
 function ftOner(){const q=norm(ftS.f.ted).trim(),L=ftTed().filter(t=>!q||norm(t).includes(q)&&norm(t)!==q).slice(0,8);return L.map(t=>`<button class="chip" data-ftt="${esc(t)}">${esc(t)}</button>`).join('')}
@@ -873,7 +873,7 @@ function ftCiz(){if(!ftS)return;const f=ftS.f,L=ftS.L||[];
  <section class="syk" style="margin-top:26px"><h2>Son faturalar</h2>${ftS.yuk?'<p class="evs">Yükleniyor…</p>':ftS.lh?`<p class="evs">${esc(ftS.lh)}</p>`:L.length?L.map(x=>`<div class="orl"><b>${esc(x.ted)}</b><small>${esc(x.gun)} · ${esc(x.kim)} · ${x.n} sayfa</small>${x.not?`<span class="oru">${esc(x.not)}</span>`:''}<span>${esc(x.dur||'Orion girişi bekliyor')}</span></div>`).join(''):'<p class="evs">Henüz fatura gönderilmedi.</p>'}</section>`}
 async function ftGonder(){const f=ftS.f;ftS.cev='';const m=!f.ph.length?'Önce faturanın fotoğrafını çekin.':!f.ted.trim()?'Kimden geldiğini yazın.':!f.gun?'Geldiği günü seçin.':!f.fark?'Gelen mal faturayla aynı mı, seçin.':f.fark===2&&!f.not.trim()?'Neyin eksik ya da farklı olduğunu yazın.':'';
  if(m){ftS.msg=m;ftCiz();return}ftS.msg='';ftS.gon=true;ftCiz();
- try{const r=await svPost({islem:'ftKaydet',mail:S.mail||'',tok:S.tok||'',ad:S.name,no:f.no,ted:f.ted.trim(),gun:f.gun,not:f.fark===2?f.not.trim():'',ph:f.ph});if(!ftS)return;if(!r.ok)throw new Error(r.hata||'');
+ try{const r=await gPost({islem:'ftKaydet',mail:S.mail||'',tok:S.tok||'',ad:S.name,no:f.no,ted:f.ted.trim(),gun:f.gun,not:f.fark===2?f.not.trim():'',ph:f.ph});if(!ftS)return;if(!r.ok)throw new Error(r.hata||'');
   lsSet(FTK,[f.ted.trim(),...lsGet(FTK,[]).filter(t=>norm(t)!==norm(f.ted))].slice(0,12));ftS.cev=`${f.ted.trim()}, ${f.ph.length} sayfa.`;ftS.f=ftBos();ftS.gon=false;ftCiz();scrollTo(0,0);ftAl()}
  catch(e){if(ftS){ftS.gon=false;ftS.msg=(e&&e.message&&!/fetch|network|json/i.test(e.message)?e.message:'Gönderilemedi. İnternet bağlantınızı kontrol edip yeniden basın.')+' Fotoğraflar duruyor, bu ekranı kapatmayın.';ftCiz()}}}
 $('#evic').addEventListener('click',e=>{const q=x=>e.target.closest('['+x+']');let b;if(!(b=q('data-ft')||q('data-ftt')||q('data-ftf')||q('data-ftsil')))return;e.stopImmediatePropagation();const x=b.dataset;
@@ -1704,11 +1704,11 @@ function vekCiz(){const b=$('#vekb');if(!b)return;b.innerHTML=S.vek?`<div class=
 $('#vekb').addEventListener('click',e=>{if(e.target.closest('[data-vekb]'))vekBitir()});
 
 /* Reçete kütüphanesi: personel bakar, kaç tane yapacağını yazar, miktarlar hesaplanır */
-var rkV=null,rkY=false,rkH='',rkS=false,rkSB=[],rkF=null;const RK_BOL=['Mutfak','Pastahane','Bar','Ekmek','Salon'];
-function rkYetki(r){if(!rkS)return false;if(rkSB.includes('*'))return true;const b=String(r.b||'').split(/\s*,\s*/).filter(Boolean);return !b.length||b.some(x=>rkSB.includes(x))}const RKK='firino-rk';
-try{const o=JSON.parse(localStorage.getItem(RKK)||'null');if(o&&o.m===S.mail){rkV=o.R;rkS=!!o.s;rkSB=o.sb||[]}}catch(e){}
+var rkV=null,rkY=false,rkH='',rkS=false,rkSB=[],rkSK=[],rkF=null;const RK_BOL=['Mutfak','Pastahane','Bar','Ekmek','Salon'];
+function rkYetki(r){if(!rkS||rkSK.length&&!rkSK.includes(r.k))return false;if(rkSB.includes('*'))return true;const b=String(r.b||'').split(/\s*,\s*/).filter(Boolean);return !b.length||b.some(x=>rkSB.includes(x))}const RKK='firino-rk';
+try{const o=JSON.parse(localStorage.getItem(RKK)||'null');if(o&&o.m===S.mail){rkV=o.R;rkS=!!o.s;rkSB=o.sb||[];rkSK=o.sk||[]}}catch(e){}
 async function rkAl(zorla){if(!rc)return;if(!S.mail||!S.tok){rkH='Reçeteleri görmek için mail adresinizle giriş yapın.';rcCiz();return}if(rkY||(rkV&&!zorla&&rkV._t&&Date.now()-rkV._t<6e5)){return}rkY=true;rkH='';if(!rkV)rcCiz();
- try{const r=await svPost({islem:'rcKutuphane',mail:S.mail,tok:S.tok});if(!r.ok)throw new Error(r.hata||'');rkV=r.R;rkS=!!r.sef;rkSB=r.sb||[];rkV._t=Date.now();try{localStorage.setItem(RKK,JSON.stringify({m:S.mail,s:rkS,sb:rkSB,R:r.R}))}catch(e){}}catch(e){rkH=e.message||'Reçeteler alınamadı. İnternet bağlantınızı kontrol edin.'}
+ try{const r=await svPost({islem:'rcKutuphane',mail:S.mail,tok:S.tok});if(!r.ok)throw new Error(r.hata||'');rkV=r.R;rkS=!!r.sef;rkSB=r.sb||[];rkSK=r.sk||[];rkV._t=Date.now();try{localStorage.setItem(RKK,JSON.stringify({m:S.mail,s:rkS,sb:rkSB,sk:rkSK,R:r.R}))}catch(e){}}catch(e){rkH=e.message||'Reçeteler alınamadı. İnternet bağlantınızı kontrol edin.'}
  rkY=false;if(rc&&rc.sek==='kut')rcCiz()}
 function rkBul(k){return rkV?rkV.find(r=>r.k===k):null}
 function rkSayi(n){const r=Math.round(n*100)/100;return String(r).replace('.',',')}
@@ -1752,7 +1752,7 @@ function rcCiz(){if(!rc)return;const b=$('#rec'),f=rcF(),s=rc.s,sek=rc.sek;
  if(sek==='kut')h+=rkHTML();
  else if(sek==='yeni'){
   if(rc.e)h+=`<div class="ann"><p><b>Reçete düzeltiyorsunuz</b>${esc(rc.e.eskiKod)} · kaydedince yeni sürüm olur, eskisi geçmişte kalır.<span class="ra"><button data-rcev="1">Vazgeç</button></span></p></div>`;
-  else if(rkS)h+=`<p class="small" style="margin:0 0 6px">Birim şefi olarak yazdığınız reçete doğrudan kütüphaneye girer; Sinan Süme'ye bildirim gider.</p>`;
+  else if(rkS)h+=`<p class="small" style="margin:0 0 6px">${rkSK.length?'Atıştırmalık ve mayalı ürünlerin reçetesini yazabilirsiniz, kruvasan hariç. Yazdığınız':'Birim şefi olarak yazdığınız'} reçete doğrudan kütüphaneye girer; Sinan Süme'ye bildirim gider.</p>`;
   h+=`${rkS?`<label class="lab" for="rckod">Orion kodu <span style="font-weight:400">${rc.e?'':'(biliyorsanız; yoksa boş bırakın)'}</span></label><input id="rckod" data-rcf="kod" value="${esc(f.kod||'')}" placeholder="Ör. YM1250" autocapitalize="characters">`:''}${rkS&&!rc.e&&(rkSB.length>1||rkSB.includes('*'))?(()=>{const sec=rkSB.includes('*')?RK_BOL:rkSB;if(!sec.includes(f.bol))f.bol=sec.includes(S.dept)?S.dept:sec[0];return`<p class="lab">Bölüm</p><div class="chips">${sec.map(b=>`<button class="chip${f.bol===b?' on':''}" data-rcbol="${b}">${b}</button>`).join('')}</div>`})():''}<label class="lab" for="rcad">Reçete adı</label><input id="rcad" data-rcf="ad" value="${esc(f.ad)}" placeholder="Ör. Hindi füme kruvasan sandviç">
   <p class="lab">Tür</p><div class="chips">${(RC_TUR.includes(f.tur)?RC_TUR:RC_TUR.concat(f.tur)).map(x=>`<button class="chip${f.tur===x?' on':''}" data-rctur="${esc(x)}">${esc(x)}</button>`).join('')}</div>
   <div class="rcv"><div><label class="lab" for="rcve">Verim</label><input id="rcve" data-rcf="verim" inputmode="decimal" value="${esc(f.verim)}" placeholder="Ör. 1"></div><div><p class="lab">Verim birimi</p><div class="chips">${(RC_VB.includes(f.vb)?RC_VB:RC_VB.concat(f.vb)).map(x=>`<button class="chip${f.vb===x?' on':''}" data-rcvb="${x}">${x}</button>`).join('')}</div></div></div>
