@@ -153,7 +153,9 @@ claude-header{display:flex;align-items:center;gap:10px;padding:calc(10px + var(-
 .ymr{display:inline-block;margin:0 0 4px;padding:3px 10px;border:1px solid var(--ink);font:600 11.5px/1.4 Montserrat,sans-serif;letter-spacing:.08em;text-transform:uppercase}.ymc{margin:0 0 10px}.ymc .chip.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
 .yoz{border:1px solid var(--line);background:var(--card);padding:12px 14px 14px;margin:0 0 18px}.yoz .lab{margin-top:0}.yk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.yk div{background:var(--bg);border:1px solid var(--line);padding:8px 10px}.yk b{display:block;font:600 22px/1.1 Montserrat,sans-serif}.yk span{font-size:11.5px;color:var(--mute);line-height:1.25;display:block}.yk .uy{border-color:var(--zay)}.yk .uy b{color:var(--zay)}.ys{list-style:none;margin:10px 0 0;padding:0}.ys li{padding:6px 0;border-top:1px solid var(--line);font-size:13.5px}.ys small{display:block;color:var(--mute);font-size:12px}.ys .o{font-style:normal;font-size:11px;font-weight:600;padding:1px 7px;margin-right:6px;background:var(--bg);border:1px solid var(--line)}.ys .o.y{background:var(--zay);color:#fff;border-color:var(--zay)}
 
+.kuyk{max-width:640px;margin:0 auto;padding:0 16px}
 </style>
+<div class="kuyk"><p class="off" id="kuy" role="status" hidden></p></div>
 <main class="wrap" id="app" hidden>
   <button id="evd" class="evd"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Ana sayfa</button>
   <div id="vekb"></div>
@@ -420,7 +422,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-26e';
+const BUILD='2026-12-26f';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1143,9 +1145,15 @@ function payload(){const f=cur(),d=new Date(f.start||Date.now());
  return{no:fno(),tur:F[S.tab].full,bolum:S.dept,hazirlayan:S.name,tarih:dstr(d)+' '+tstr(d),gonderim:new Date().toISOString(),vardiya:hasShift()?f.shift:'',depo:S.tab==='say'?depo():'',not:sipEtiket(f)+f.note.trim(),foto:(f.ph||[]).length,surum:BUILD,cihaz:(NATIVE?'Uygulama':'Tarayıcı')+(dogruMu()?' (mail kodu)':''),
   satirlar:filled().map(l=>{const c=FACT[l.u],q=num(l.q);return{kod:l.k,ad:l.a,miktar:q,birim:l.u,anaMiktar:c&&l.u!==l.b?Math.round(q*c[1]*1000)/1000:q,anaBirim:c&&l.u!==l.b?l.b:l.u,neden:l.r||'',saat:l.t||'',nereden:l.src||'',...Object.fromEntries(DIST.map(([f,,j])=>[j,num(l[f])||''])),not:[dagNot(l),tvNot(l),(l.n||'').trim()].filter(Boolean).join(' · ')}})}}
 let flushing=false;
-async function flush(){if(flushing||!CFG.sheets||!navigator.onLine)return;let q=lsGet(QKEY,[]);if(!q.length)return;flushing=true;
- try{while(q.length){const p=q[0];await fetch(CFG.sheets,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p)});
-  q=lsGet(QKEY,[]).filter(x=>x.no!==p.no||x.gonderim!==p.gonderim);lsSet(QKEY,q)}}catch(e){}finally{flushing=false}}
+/* Form, sunucu "kaydettim" diyene kadar telefonda bekler ve kendiliğinden yeniden gönderilir (26.12) */
+let kuyT=0;
+function kuyUI(){const b=$('#kuy');if(!b)return;const q=lsGet(QKEY,[]),n=q.length,k=q.filter(x=>x.kotu).length;b.hidden=!(n&&navigator.onLine);if(!b.hidden)b.textContent=k===n?`${k} form kaydedilemedi. Sinan Bey'e haber verin, uygulamayı silmeyin.`:`${n} form henüz tabloya ulaşmadı. Kendiliğinden yeniden deneniyor, uygulamayı silmeyin.`}
+function kuyKur(){clearTimeout(kuyT);if(lsGet(QKEY,[]).some(x=>!x.kotu))kuyT=setTimeout(flush,45e3)}
+async function flush(){if(flushing||!CFG.sheets||!navigator.onLine){if(!flushing)kuyUI();return}if(!lsGet(QKEY,[]).some(x=>!x.kotu)){kuyUI();return}flushing=true;const bak=new Set();
+ try{for(;;){const p=lsGet(QKEY,[]).find(x=>!x.kotu&&!bak.has(x.no+x.gonderim));if(!p)break;bak.add(p.no+p.gonderim);const ac=new AbortController(),t=setTimeout(()=>ac.abort(),7e4);let r=null;
+  try{r=await fetch(CFG.sheets,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...p,mail:S.mail,tok:S.tok}),signal:ac.signal}).then(x=>x.json())}finally{clearTimeout(t)}
+  const ayni=x=>x.no===p.no&&x.gonderim===p.gonderim,q=lsGet(QKEY,[]);if(r&&r.ok)lsSet(QKEY,q.filter(x=>!ayni(x)));else if(r&&r.hata==='bozuk veri')lsSet(QKEY,q.map(x=>ayni(x)?{...x,kotu:1}:x))}}catch(e){}finally{flushing=false;kuyUI();kuyKur()}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)flush()});
 /* Gönderilen form personelin ekranında durmaz (24.12, Sinan'ın isteği): başka ekrana geçince ya da uygulama yeniden açılınca boşalır.
    Gönderdikten sonra değiştirilip yeniden gönderilmemişse yazılanlar kaybolmasın diye kalır. */
 const sentIz=f=>JSON.stringify([f.lines,f.note||'']);
@@ -1202,7 +1210,7 @@ function yokGonder(t){const R=REM.find(x=>x[0]===t),d=new Date();if(!R)return;co
  const q=lsGet(QKEY,[]);q.push({no:`${R[3]}-${pad(d.getDate())}${pad(d.getMonth()+1)}-${pad(d.getHours())}${pad(d.getMinutes())}-${bol}`,tur:R[2],bolum:S.dept,hazirlayan:S.name,tarih:td+' '+tstr(d),gonderim:d.toISOString(),vardiya:'',depo:'',not:'',foto:0,surum:BUILD,cihaz:(NATIVE?'Uygulama':'Tarayıcı')+(dogruMu()?' (mail kodu)':''),
   satirlar:[{kod:'YOK',ad:`Bugün ${R[2].toLocaleLowerCase('tr-TR')}`,miktar:0,birim:'',anaMiktar:0,anaBirim:'',neden:'',saat:tstr(d),nereden:'',not:''}]});
  if(!lsSet(QKEY,q)){toast('Telefonda yer kalmadı; eski formları temizleyin.');return}
- S.yok={[key]:[...((S.yok||{})[key]||[]),R[2]]};save();renderRem();evIsCiz();flush();toast(navigator.onLine?'Kaydedildi.':'Kaydedildi; internet gelince tabloya gider.')}
+ S.yok={[key]:[...((S.yok||{})[key]||[]),R[2]]};save();renderRem();evIsCiz();flush();toast(navigator.onLine?'Gönderiliyor. Ulaşmazsa kendiliğinden yeniden denenir.':'Kaydedildi; internet gelince tabloya gider.')}
 
 /* Son formu tekrar doldur: yalnız sipariş ve iç talepte, form boşken */
 const repF=()=>(S.tab==='sip'||S.tab==='ict')&&!cur().lines.length?lsGet(HKEY,[]).find(x=>x.tab===S.tab&&x.dept===S.dept&&histLines(x).length):null;
@@ -1316,7 +1324,7 @@ $('#kno').addEventListener('click',()=>{$('#kdlg').hidden=true});$('#kok').addEv
 $('#hclose').addEventListener('click',()=>{$('#hdlg').hidden=true});
 $('#hdlg').addEventListener('click',e=>{if(e.target.id==='hdlg'){$('#hdlg').hidden=true;return}const h=lsGet(HKEY,[]);const s=e.target.closest('[data-hs]'),c=e.target.closest('[data-hc]');
  if(s&&h[+s.dataset.hs])shareText(h[+s.dataset.hs].text);if(c&&h[+c.dataset.hc])copyRaw(h[+c.dataset.hc].text)});
-const netUI=()=>{$('#offl').hidden=navigator.onLine};addEventListener('online',()=>{netUI();flush()});addEventListener('offline',netUI);netUI();
+const netUI=()=>{$('#offl').hidden=navigator.onLine};addEventListener('online',()=>{netUI();flush()});addEventListener('offline',()=>{netUI();kuyUI()});netUI();
 $('#cp').addEventListener('click',copyText);$('#pdf').addEventListener('click',makePdf);
 $('#clr').addEventListener('click',()=>{if(!cur().lines.length&&!cur().note&&!(cur().ph||[]).length){toast('Form zaten boş.');return}$('#dlgt').textContent=`${F[S.tab].full} formundaki ${cur().lines.length} satır silinsin mi?`;$('#dlg').hidden=false;$('#yes').focus()});
 $('#no').addEventListener('click',()=>{$('#dlg').hidden=true});
@@ -1394,7 +1402,7 @@ const svOk=()=>!!(CFG.sheets&&S.name&&S.dept);
 const svRenk={'İstendi':'','Hazır':'','Yolda':'','Teslim alındı':' ok','Fark var':' red'};
 const svN=v=>v===''||v===undefined||v===null?'':String(+v).replace('.',',');
 const svDepo=k=>/depo/i.test(k);
-function svPost(o){return fetch(CFG.sheets,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).then(r=>r.json())}
+function svPost(o){return fetch(CFG.sheets,{method:'POST',headers:{'Content-Type':'text/plain'},body:JSON.stringify({mail:S.mail,tok:S.tok,...o})}).then(r=>r.json())}
 function svAc(sek){sv={sek:sek||'ist',L:null,K:[],acik:'',hata:'',yuk:true,kur:{mus:'',L:[],not:''},A:null,ted:[],al:{sec:{},ted:'',not:''}};document.body.classList.add('svk');svCiz();scrollTo(0,0);svYukle();if(sv.sek==='alim')svAlimYukle()}
 function svKapat(){sv=null;document.body.classList.remove('svk');$('#svk').innerHTML='';if(S.name&&S.dept&&!editing){evde=true;render()}scrollTo(0,0)}
 async function svYukle(){if(!sv)return;sv.yuk=true;svCiz();try{const r=await svPost({islem:'svListe',kurumsal:svFatih()||svSinan()?1:0});if(!sv)return;if(!r.ok)throw 0;sv.L=r.L;evSvL=r.L||[];evSvT=Date.now();sv.K=r.K||[];sv.P=r.P||[];sv.hata=''}catch(e){if(sv)sv.hata='Liste alınamadı. İnternet bağlantınızı kontrol edip Yenile\'ye basın.'}if(sv){sv.yuk=false;svCiz()}}
