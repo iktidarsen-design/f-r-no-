@@ -2,6 +2,17 @@
  "sheets": "https://script.google.com/macros/s/AKfycbxK2JY7fUblub2peiJMJ5zPQSuHRD1dqoPqWj_MEkcm0yDT0yOepar1s6jxVSwivlYE/exec",
  "duyurular": [
   {
+   "id": "2026-12-27-kasa",
+   "baslik": "Kasada ürün adı ve fiyat değişikliği",
+   "bolumler": [
+    "Bar",
+    "Salon",
+    "Kalealtı"
+   ],
+   "bitis": "2027-01-15",
+   "metin": "Merhaba arkadaşlar, satış ve stok kayıtlarımız tutsun diye kasada ürün adını ve fiyatını bundan sonra yalnız ben değiştireceğim. Yanlış bir ad ya da fiyat görürseniz değiştirmeden bana yazın, hemen düzeltirim. Teşekkürler, kolay gelsin. Sinan Süme"
+  },
+  {
    "id": "2026-12-18-anasayfa",
    "baslik": "Yeni ana sayfa",
    "metin": "Artık mail adresinizle giriyorsunuz; adınız ve bölümünüz kendiliğinden gelir. Ana sayfada her iş ayrı kutucukta: formlar, Siparişlerim, İK Formları ve ay sonu sayımı. Formdan dönmek için üstteki '‹ Ana sayfa'ya dokunun.",
