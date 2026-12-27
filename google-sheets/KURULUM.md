@@ -30,7 +30,7 @@ Dağıt → Dağıtımları yönet → kalem simgesi → Sürüm: **Yeni sürüm
 - Durum "Onaylandı" ya da "Reddedildi" yapılınca **Onay tarihi** kendiliğinden yazılır.
 
 ## Yönetici paneli (yalnız Sinan Süme'nin iki hesabı)
-Panel aynı Apps Script projesinde durur, ama **ayrı bir adresle** açılır. Yalnız iktidar.sen@gmail.com ve sinansume@firinobakery.com açabilir; Google hesabı kimin olduğunu kendisi doğrular, kod her işlemde bunu yeniden kontrol eder.
+Panel aynı Apps Script projesinde durur, ama **ayrı bir adresle** açılır. Yalnız sinansume@firinobakery.com açabilir; Google hesabı kimin olduğunu kendisi doğrular, kod her işlemde bunu yeniden kontrol eder.
 
 1. Apps Script'te yeni `Kod.gs`'yi yapıştırın (yukarıdaki 1. adım). Sonra sol tarafta **Dosyalar +** › **HTML** › adı **Panel** › içine `Panel.html`'yi yapıştırın › **Kaydet**.
 2. Formun kullandığı dağıtımı güncelleyin: **Dağıt → Dağıtımları yönet → kalem → Yeni sürüm → Dağıt**. Erişim **Herkes** olarak kalmalı (formlar buraya gönderiyor).
@@ -40,7 +40,7 @@ Panel aynı Apps Script projesinde durur, ama **ayrı bir adresle** açılır. Y
    - **Erişimi olanlar: Google hesabı olan herkes**
    - Dağıt › çıkan …/exec adresi panelin adresidir.
 4. Tabloyu sinansume@firinobakery.com ile **Düzenleyici** olarak paylaşın (şu an yalnız görüntüleyici). Panel, açan hesabın yetkisiyle çalışır; düzenleme yetkisi olmayan hesap zayi onaylayamaz.
-5. Panel adresini önce iktidar.sen@gmail.com, sonra sinansume@firinobakery.com ile açın. Her hesap ilk açılışta izin ister: tabloyu okuma/yazma, form listesini okuma (internet), e-posta gönderme. "Google bu uygulamayı doğrulamadı" çıkarsa **Gelişmiş → (güvenli değil) sayfasına git** ile devam edilir; uygulama sizin kendi kodunuzdur.
+5. Panel adresini sinansume@firinobakery.com ile açın. Her hesap ilk açılışta izin ister: tabloyu okuma/yazma, form listesini okuma (internet), e-posta gönderme. "Google bu uygulamayı doğrulamadı" çıkarsa **Gelişmiş → (güvenli değil) sayfasına git** ile devam edilir; uygulama sizin kendi kodunuzdur.
 6. Adresi Claude'a gönderin: formun ana ekranına **Yönetim** düğmesi bu adresle eklenir (düğmeyi herkes görür ama panel yalnız sizin iki hesabınızla açılır).
 
 ### Panelde ne var

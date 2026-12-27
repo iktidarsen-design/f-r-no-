@@ -429,7 +429,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-27b';
+const BUILD='2026-12-27c';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -2181,7 +2181,7 @@ function rolAd(){return ymOn()&&!S.vek?'Yönetici':S.gb==='Depo'&&!S.vek?'Depo':
 function profHTML(){const ini=String(S.name).split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0]).join('').toLocaleUpperCase('tr-TR');return`<button id="prof" aria-haspopup="menu" aria-expanded="false"><span class="av">${esc(ini)}</span><span class="pn"><b>${esc(S.name)}</b>${esc(rolAd())}</span><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg></button><div id="pmenu" role="menu" hidden><p class="pmh"><b>${esc(S.name)}</b><span>${esc(S.mail||'')}</span><span>${esc(rolAd())}</span></p>${ynBen()?'<button role="menuitem" data-ynform="1">Bölüm adına form yaz</button>':''}<button role="menuitem" id="chg">${S.mail?'Çıkış yap':'Değiştir'}</button></div>`}
 document.addEventListener('click',e=>{const m=$('#pmenu');if(!m)return;const b=e.target.closest('#prof');if(b){m.hidden=!m.hidden;b.setAttribute('aria-expanded',!m.hidden);return}if(!e.target.closest('#pmenu')||e.target.closest('[role=menuitem]'))m.hidden=true},true);
 function cokB(){const L={'Özgür':['Bar','Salon']}[String(S.name||'').trim()]||[];return L.includes(S.dept)?L:[]}
-function YONM_(){return['sinansume@firinobakery.com','iktidar.sen@gmail.com']}function yonAd(m,ad){return YONM_().includes(String(m||'').toLowerCase())?'Sinan Süme':ad}/* Seçkin Arıkan (22.12, Sinan'ın isteği): kendi adıyla yönetici; İK onayı yalnız Sinan'da. Mail adresi koda yazılmadı: kodla giren hesabın sunucudan gelen adına bakılır. */ function yon2(){return !!(S.mail&&S.tok)&&norm(S.name)===norm('Seçkin Arıkan')}function ymOn(){return YONM_().includes(String(S.mail||'').toLowerCase())||yon2()}
+function YONM_(){return['sinansume@firinobakery.com']}function yonAd(m,ad){return YONM_().includes(String(m||'').toLowerCase())?'Sinan Süme':ad}/* Seçkin Arıkan (22.12, Sinan'ın isteği): kendi adıyla yönetici; İK onayı yalnız Sinan'da. Mail adresi koda yazılmadı: kodla giren hesabın sunucudan gelen adına bakılır. */ function yon2(){return !!(S.mail&&S.tok)&&norm(S.name)===norm('Seçkin Arıkan')}function ymOn(){return YONM_().includes(String(S.mail||'').toLowerCase())||yon2()}
 /* Yalnız maili kayıtlı olan girer (20.12, Sinan'ın isteği): listeden seçmiş olanlar bir kez mail ile girer; yazılmış formlar kalır */
 if(S.name&&(!S.mail||!S.tok)){S.mail='';S.name='';S.dept='';S.dogru='';S.kodsuz='';S.nameOk='';editing=false;save();render()}
 /* Web bildirimleri (tarayıcı ve ana ekrana eklenmiş iPhone): Firebase ile telefonu kaydeder */

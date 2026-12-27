@@ -246,7 +246,7 @@ function ozetiKur() {
  * Ayrı bir dağıtımla açılır: Yürüten "Web uygulamasına erişen kullanıcı", Erişim "Google hesabı olan herkes".
  * Google, sayfayı açan hesabı kendisi doğrular; aşağıdaki iki adres dışındaki herkes geri çevrilir.
  * Formun kullandığı eski dağıtım (Herkes) bu sayfayı açmaz: orada açan kişinin hesabı görünmez, o yüzden reddedilir. */
-const PANEL_IZINLI = ['iktidar.sen@gmail.com', 'sinansume@firinobakery.com'];
+const PANEL_IZINLI = ['sinansume@firinobakery.com'];
 const FORM_ADRES = 'https://iktidarsen-design.github.io/f-r-no-/';
 const YONETIM = 'Yönetim';
 
