@@ -2,6 +2,20 @@
  "sheets": "https://script.google.com/macros/s/AKfycbzJj7PsmHxGvTl3a6L-StUo8yfgOznCnBjtXW2iDHkSms9K6scHwPNNPWNJ-d4ajbmB/exec",
  "duyurular": [
   {
+   "id": "2026-12-28-depo",
+   "baslik": "Depodan formsuz mal çıkmıyor",
+   "bitis": "2027-01-31",
+   "bolumler": ["Ekmek", "Pastahane", "Mutfak", "Bar", "Salon"],
+   "metin": "1 Ocak'tan itibaren depodan formsuz mal çıkmıyor. Un çuvalı ve tereyağı dahil, aldığınız her şeyi uygulamadaki iç talep formuna yazın. Yedek Depo'dan ürün yalnız çarşamba günleri, listeyle iner. Ne olduğu belli olmayan ürünü atmayın, fotoğrafını Sinan Bey'e gönderin."
+  },
+  {
+   "id": "2026-12-28-depo-d",
+   "baslik": "Depodan formsuz mal çıkmıyor",
+   "bitis": "2027-01-31",
+   "kim": "fatih",
+   "metin": "1 Ocak'tan itibaren depodan formsuz mal çıkmıyor. Un çuvalı ve tereyağı dahil, aldığınız her şeyi uygulamadaki iç talep formuna yazın. Yedek Depo'dan ürün yalnız çarşamba günleri, listeyle iner. Ne olduğu belli olmayan ürünü atmayın, fotoğrafını Sinan Bey'e gönderin."
+  },
+  {
    "id": "2026-12-28-shift",
    "baslik": "Shiftler artık uygulamada",
    "bitis": "2027-01-11",
