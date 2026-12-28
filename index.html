@@ -438,7 +438,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-28c';
+const BUILD='2026-12-28d';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1647,6 +1647,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-mlraf]');i
 /* Ana sayfa: bölüm başının bekleyen işleri */
 let mlOz=null,mlOzT=0,mlOzY=false,mlOzM='';
 async function mlOzAl(z){if(mlOzM!==S.mail){mlOz=null;mlOzT=0;mlOzM=S.mail}if(!CFG.sheets||!S.mail||!S.tok||mlOzY||ymOn()||!z&&Date.now()-mlOzT<12e4)return;mlOzY=true;const on=JSON.stringify(mlOz),m=S.mail;let r=null;try{r=await svPost({islem:'mlOzet'})}catch(e){}mlOzY=false;if(S.mail!==m){mlOzAl();return}if(r&&r.ok)mlOz=r;mlOzT=Date.now();if(on!==JSON.stringify(mlOz)&&evde&&!ds&&!ymOn())renderEv()}
+/* Uygulama öne gelince ve açık dururken bekleyen istekler ve işler tazelenir (28.12: yeniden açılmadan görünmüyordu) */
+const evTaze=()=>{if(document.hidden||!S.name||!S.dept||!evde||ds||sh)return;mlOzAl();isAl();shAl()};document.addEventListener('visibilitychange',evTaze);setInterval(evTaze,18e4);
 function mlEv(I){if(!mlOz||mlOzM!==S.mail)return;if(mlOz.ist)I.unshift({k:'mlist',b:`${mlOz.ist} malzeme isteğini onaylayın`,a:'Ekibiniz istedi, kararınızı bekliyor.'});if(mlOz.ka&&new Date().getHours()>=20)I.unshift({k:'kasay',b:'Dolap sayımını yazın',a:'Yarının isteği buna göre hazırlanır.'});if(mlOz.dis)I.unshift({k:'dis',b:`${mlOz.dis} dış sipariş`,a:'Müşteriye hazırlanacak ürünler.'})}
 function mlKutu(){if(!mlOz||mlOzM!==S.mail||ymOn())return'';let h=mlOz.ka?`<button data-ev="kasay">${evIk('say')}<b>Dolap sayımı</b><small>Akşam kalan pasta ve ekmek</small></button>`:'';if(mlOz.fatih)h+=`<button data-ev="disyeni">${evIk('sip')}<b>Dışarıdan sipariş gir</b><small>WhatsApp mesajını yapıştırın</small></button><button data-ev="dis">${evIk('sipd')}<b>Dışarıdan siparişler</b><small>Bölümler ne durumda?</small></button>`;else if(mlOz.bol.length)h+=`<button data-ev="dis">${evIk('sipd')}<b>Dış siparişler</b><small>Müşteriye hazırlanacaklar</small></button>`;if(mlOz.bol.length)h+=`<button data-ev="mlist">${mlOz.ist?`<span class="rozet">${mlOz.ist}</span>`:''}${evIk('sip')}<b>Ekibin istekleri</b><small>Malzeme siparişini onaylayın</small></button>`;return h}
 /* İşlerim: herkes yalnız kendi açık işini görür; bölüm başı ekibine, Sinan herkese iş verir (26.12, Sinan'ın kararı) */
