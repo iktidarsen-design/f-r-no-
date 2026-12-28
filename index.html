@@ -438,7 +438,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-28d';
+const BUILD='2026-12-28e';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -713,7 +713,7 @@ function renderZ(){const Z=zUrun(),box=$('#zsec');if(!Z){box.innerHTML='';return
  box.innerHTML='<p class="lab">Hangi ürün? Dokunun, altta miktar ve nedenini yazın.</p>'+Z.map(([h,r],i)=>`<details class="zg" data-h="${esc(h)}"${openG.has('z|'+h)||(!i&&!openG.has('z-'))?' open':''}><summary>${gfoto(r)}<span>${esc(h)}</span><small>${r.length} ürün</small></summary><div class="zt">${r.map(([k,a,b])=>`<button data-z="${esc(k)}" data-a="${esc(a)}" data-b="${b}" class="${lineOf(k,f)?'on':''}">${foto(k,'zf')}<b>${esc(a)}</b></button>`).join('')}</div></details>`).join('')}
 function renderBar(){kbCiz();const e=problems(),ok=!e.length,a=$('#wa'),bf=cur();$('#bar').classList.toggle('bos',!bf.lines.length&&!String(bf.note||'').trim()&&!(bf.ph||[]).length);
  a.href=ok?'https://wa.me/?text='+encodeURIComponent(msgText()):'#';a.classList.toggle('off',!ok);a.setAttribute('aria-disabled',String(!ok));
- const sn=cur().sent,sus=ok?suspicious():[],faz=S.tab==='ure'&&S.dept==='Ekmek'?filled().find(l=>dagSum(l)>num(l.q)):null;$('#msg').textContent=faz?`Kontrol: ${faz.a} dağıtımı (${fmt(dagSum(faz))}) üretilenden (${fmt(num(faz.q))}) fazla.`:sus.length?`Kontrol: ${sus[0].a} ${fmt(num(sus[0].q))} ${sus[0].u.toLocaleLowerCase('tr-TR')} ${azGr(sus[0])?'çok az':'çok yüksek'} görünüyor.`:ok?(sn?`✓ Gönderildi ${tstr(new Date(sn))} · bu ekrandan çıkınca form boşalır`:`${filled().length} satır hazır · ${fno()}`):e[0];$('#pdf').disabled=!ok;$('#cp').disabled=!ok;
+ a.lastChild.nodeValue=S.tab==='say'?" Orion'a gir":" WhatsApp'ta gönder";a.style.cssText=S.tab==='say'?`background:${F.say.acc};border-color:${F.say.acc}`:'';if(S.tab==='say'&&bf.sent&&bf.sentIz===sentIz(bf))a.classList.add('off');const sn=cur().sent,sayB=S.tab==='say'&&sn&&lsGet(QKEY,[]).some(x=>x.no===fno()),sus=ok?suspicious():[],faz=S.tab==='ure'&&S.dept==='Ekmek'?filled().find(l=>dagSum(l)>num(l.q)):null;$('#msg').textContent=faz?`Kontrol: ${faz.a} dağıtımı (${fmt(dagSum(faz))}) üretilenden (${fmt(num(faz.q))}) fazla.`:sus.length?`Kontrol: ${sus[0].a} ${fmt(num(sus[0].q))} ${sus[0].u.toLocaleLowerCase('tr-TR')} ${azGr(sus[0])?'çok az':'çok yüksek'} görünüyor.`:ok?(sayB?'Gönderiliyor. İnternet yoksa telefonda bekler, sonra kendiliğinden gider.':S.tab==='say'&&sn&&bf.sentIz&&bf.sentIz!==sentIz(bf)?"Değiştirdiniz. Yeniden Orion'a gir'e basın.":sn?`✓ Gönderildi ${tstr(new Date(sn))} · bu ekrandan çıkınca form boşalır`:`${filled().length} satır hazır · ${fno()}`):e[0];$('#pdf').disabled=!ok;$('#cp').disabled=!ok;
  $('#fno').textContent=cur().start?fno():'';const bt=$('#bitti');bt.hidden=!(ok&&sn);if(!bt.hidden){const I=S.vek||ymOn()?[]:evIsler().filter(x=>x.k!==S.tab);bt.textContent=I.length?'Bitti. Sırada: '+I[0].b:'Bitti, ana sayfaya dön'}}
 
 function renderSetup(){const mailK=(!!S.mail||!!S.liste)&&editing&&!!S.name,mailMod=!listeMod&&!mailK;$('#mgir').hidden=!mailMod;if(mailMod)mgHazirla();$('#eski').hidden=mailMod;$('#mgdon').hidden=mailK||!urlOk(CFG.ik);$('#cikis').hidden=!mailK;if(mailMod){$('#ikb').hidden=true;$('#yet').hidden=false;return}if(mailK){picking=true}if(!$('#nm').value&&!editing)$('#nm').value=S.name;const d=pick||S.dept;const open=!d||picking;$('#depts').classList.toggle('sec',!open);$('#depts').innerHTML=(open?DORD:[d]).map(tile).join('');
@@ -1166,7 +1166,7 @@ function payload(){const f=cur(),d=new Date(f.start||Date.now());
 let flushing=false;
 /* Form, sunucu "kaydettim" diyene kadar telefonda bekler ve kendiliğinden yeniden gönderilir (26.12) */
 let kuyT=0;
-function kuyUI(){const b=$('#kuy');if(!b)return;const q=lsGet(QKEY,[]),n=q.length,k=q.filter(x=>x.kotu).length;b.hidden=!(n&&navigator.onLine);if(!b.hidden)b.textContent=k===n?`${k} form kaydedilemedi. Sinan Bey'e haber verin, uygulamayı silmeyin.`:`${n} form henüz tabloya ulaşmadı. Kendiliğinden yeniden deneniyor, uygulamayı silmeyin.`}
+function kuyUI(){try{if(S.tab==='say'&&!$('#bar').hidden&&cur().sent)renderBar()}catch(e){}const b=$('#kuy');if(!b)return;const q=lsGet(QKEY,[]),n=q.length,k=q.filter(x=>x.kotu).length;b.hidden=!(n&&navigator.onLine);if(!b.hidden)b.textContent=k===n?`${k} form kaydedilemedi. Sinan Bey'e haber verin, uygulamayı silmeyin.`:`${n} form henüz tabloya ulaşmadı. Kendiliğinden yeniden deneniyor, uygulamayı silmeyin.`}
 function kuyKur(){clearTimeout(kuyT);if(lsGet(QKEY,[]).some(x=>!x.kotu))kuyT=setTimeout(flush,45e3)}
 async function flush(){if(flushing||!CFG.sheets||!navigator.onLine){if(!flushing)kuyUI();return}if(!lsGet(QKEY,[]).some(x=>!x.kotu)){kuyUI();return}flushing=true;const bak=new Set();
  try{for(;;){const p=lsGet(QKEY,[]).find(x=>!x.kotu&&!bak.has(x.no+x.gonderim));if(!p)break;bak.add(p.no+p.gonderim);const ac=new AbortController(),t=setTimeout(()=>ac.abort(),7e4);let r=null;
@@ -1307,6 +1307,8 @@ $('#quick').addEventListener('toggle',e=>{const g=e.target;if(g.tagName==='DETAI
 $('#note').addEventListener('input',e=>{cur().note=e.target.value;save();renderBar()});
 $('#wa').addEventListener('click',e=>{const er=problems();if(er.length){e.preventDefault();toast(er[0]);if(/kodu seçin/.test(er[0]))$('#kbx').scrollIntoView({block:'center',behavior:'smooth'});return}
  if(!gramCheck()){e.preventDefault();return}
+ /* Sayım WhatsApp'a gitmez, yalnız tabloya yazılır (28.12, Sinan'ın isteği) */
+ if(S.tab==='say'){e.preventDefault();const f=cur();if(f.sent&&f.sentIz===sentIz(f)){toast('Bu sayım zaten gönderildi.');return}markSent();toast(navigator.onLine?"Sayım gönderildi. Kontrolden sonra Orion'a işlenir.":'İnternet yok. Sayım telefonda bekliyor, kendiliğinden gidecek.');return}
  markSent();if(NATIVE){e.preventDefault();const sh=plug('Share');sh.share({text:msgText(),dialogTitle:'Formu gönder'}).then(()=>toast('Gönderdiyseniz formu temizleyin.')).catch(x=>{if(!/cancel/i.test(String(x&&x.message||x)))toast('Paylaşım açılamadı.')});return}$('#wa').href='https://wa.me/?text='+encodeURIComponent(msgText());setTimeout(()=>toast('WhatsApp açıldı: form grubunu seçip gönderin, sonra formu temizleyin.'),500)});
 
 $('#gfix').addEventListener('click',()=>{if(tkMod){tkMod==='kar'?karisikBit(true):tkMod==='bol'?bolumBit(true):tekrarBit(true);return}if(gLine&&azGr(gLine)){gLine.u='KG';delete gLine.ok;save();render();toast('Düzeltildi. Şimdi gönderebilirsiniz.');$('#gdlg').hidden=true;return}if(gLine){gLine.q=fmt(num(gLine.q)/1000);delete gLine.ok;save();render();toast('Düzeltildi. Şimdi gönderebilirsiniz.')}$('#gdlg').hidden=true});
