@@ -429,7 +429,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-27c';
+const BUILD='2026-12-28a';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -463,6 +463,8 @@ const F={
  per:{get full(){return S.dept==='Pastahane'?'Personel tatlısı':'Personel yemeği'},pre:'PER',acc:'#5b4636',hint:'Haftada bir, personel için kullandığınız malzemeleri ve miktarlarını yazın. Listede yoksa aşağıdan tüm ürünlerde arayın.',foot:'Orion\'a sarf fişi olarak girilir; zayiye karışmaz.'},
  say:{full:'Sayım',pre:'SAY',acc:'#5a527f',hint:'Saydığınız miktarı yazın. Saymadığınız kalemi boş bırakın. Aynı üründen başka rafta da varsa + ile üstüne ekleyin.',foot:'Yönetici kontrolünden sonra Orion\'a işlenir.'}};
 const REASONS=['Bozuldu','SKT geçti','Yandı','Düştü','Gün sonu','Diğer'];
+/* Kayıtta eski ad kalır (tablo, Orion ve ajan onu okur), ekranda anlaşılır adı görünür */
+const zad=r=>({'SKT geçti':'Tarihi geçti','Gün sonu':'Gün sonu kaldı'}[r]||r);
 const FACT={GR:['KG',.001],ML:['LT',.001],CL:['LT',.01],CM:['MT',.01]};
 const PDFJS='lib/pdfmake.min.js',VFS='lib/vfs_fonts.js';
 const CAP=window.Capacitor,NATIVE=!!(CAP&&CAP.isNativePlatform&&CAP.isNativePlatform());
@@ -560,7 +562,7 @@ function msgText(){const f=cur(),fd=F[S.tab],d=new Date(f.start||Date.now()),L=f
  if(S.tab==='say')t+=`\nDepo: ${depo()}`;
  if(S.tab==='ozp')t+=f.ist?`\nİstek: ${f.ist.ad} (${f.ist.bol}, ${f.ist.no})`:`\nPasta: ${f.kisi||'-'} kişilik${f.kim?`\nKimin için: ${f.kim}`:''}`;
  const one=(l,i)=>{let s=`${i}. ${l.k} · ${l.a} — *${qtxt(l)}*`;
-  if(S.tab==='zay')s+=` · ${l.r}`;
+  if(S.tab==='zay')s+=` · ${zad(l.r)}`;
   if(S.tab==='ure'){const d=DIST.filter(([f])=>num(l[f])).map(([f,n])=>`${n} ${fmt(num(l[f]))}`);if(kuSum(l))d.push(kuTxt(l));if(d.length)s+=` (${d.join(' · ')})`}
   if(tvNot(l))s+=`\n   ${tvNot(l)}`;
   if((S.tab==='zay'||S.tab==='ure'||S.tab==='pak')&&l.t)s+=` · ${l.t}`;
@@ -574,7 +576,7 @@ function msgText(){const f=cur(),fd=F[S.tab],d=new Date(f.start||Date.now()),L=f
 function lineHTML(l,i,n){const z=S.tab==='zay';
  return `<li class="ln${z&&!l.r&&num(l.q)?' need':''}" data-i="${i}"><div class="lh"><span class="no">${n+1}</span><div class="nm"><b>${esc(l.a)}</b><small>${esc(l.k)}${l.src?' · '+esc(l.src):''}${l.t?' · '+esc(l.t):''}</small>${S.tab==='sip'?mlM(l.k,num(l.q),l.u):''}</div><button class="x" data-act="del" aria-label="Satırı sil">×</button></div>
  <div class="lq"><input class="q" data-f="q" inputmode="decimal" value="${esc(l.q)}" placeholder="Miktar" aria-label="Miktar"><select data-f="u" aria-label="Birim">${units(l).map(u=>`<option${u===l.u?' selected':''}>${esc(u)}</option>`).join('')}</select></div>
- ${z?`<div class="chips rs">${REASONS.map(r=>`<button class="chip${l.r===r?' on':''}" data-r="${r}">${r}</button>`).join('')}</div>`:''}
+ ${z?`<div class="chips rs">${REASONS.map(r=>`<button class="chip${l.r===r?' on':''}" data-r="${r}">${zad(r)}</button>`).join('')}</div>`:''}
  <input class="nt" data-f="n" value="${esc(l.n)}" placeholder="${z?'Not (ör. 5 adedi Simit Kroton için)':'Not (isteğe bağlı)'}" aria-label="Satır notu"></li>`}
 
 function qtitle(){if(S.tab==='zay')return 'Atılan ürünler';if(S.tab==='say')return `${S.dept===ANA?'Bütün ürünler':S.dept+' listesi'} · ${depo()}`;if(S.tab==='ure')return `${S.dept} üretim listesi`;if(S.tab==='pak')return 'Yukarı gelen paketler';if(S.tab==='sip')return `${S.dept} sipariş listesi`;if(S.tab==='per'||S.tab==='ozp')return `${S.dept} malzemeleri`;return `${src()} listesi`}
@@ -658,7 +660,7 @@ const hvHata=()=>{const l=cur().lines.find(l=>hvOk(l.k)&&num(l.hv)>num(l.q));ret
 function rowHTML([k,a,b],f,ek,g){const l=lineOf(k,f)||{},kg=b==='KG',gr=kg&&l.u==='GR',w=S.tab==='ure'?'üretilen':S.tab==='say'?'sayılan':S.tab==='pak'?'gelen paket':'istenen';
  const inp=kg?`<input inputmode="decimal" data-f="q" placeholder="kg" value="${esc(gr?'':(l.q||''))}" aria-label="${esc(a)}, ${w} kilogram"><input class="gq" inputmode="decimal" data-f="gq" placeholder="gr" value="${esc(gr?(l.q||''):'')}" aria-label="${esc(a)}, ${w} gram">`
   :`<input${g?' class="w2"':''} inputmode="decimal" data-f="q" value="${esc(l.q||'')}" aria-label="${esc(a)}, ${w} ${esc(b)}">`;
- return `<div class="qr${kg?' kg':''}" data-k="${esc(k)}" data-s="${esc(norm(k+' '+a))}">${fotolu()?foto(k,'uf'):''}<div class="qn"><b>${esc(a)}</b><small>${esc(k)} · ${esc(b)}${l.t&&(S.tab==='ure'||S.tab==='pak')?' · '+esc(l.t):''}${S.tab==='zay'&&l.r?` · <b class="zr">${esc(l.r)}</b>`:''}</small>${sonM(k)}${S.tab==='sip'?mlM(k,num(l.q),l.u):''}${S.tab==='ure'&&KISD.includes(S.dept)?byM(k):''}</div>${inp}${S.tab==='say'&&num(l.q)?topHTML(k,l):''}${ek?dagHTML(k,a,l):''}${hvOk(k)?hvHTML(k,a,l):''}${tvOk(k)?tvHTML(k,a,l):''}${ek&&ekIst(k)?`<p class="eki">Kalealtı istedi: ${fmt(ekIst(k))}</p>`:''}</div>`}
+ return `<div class="qr${kg?' kg':''}" data-k="${esc(k)}" data-s="${esc(norm(k+' '+a))}">${fotolu()?foto(k,'uf'):''}<div class="qn"><b>${esc(a)}</b><small>${esc(k)} · ${esc(b)}${l.t&&(S.tab==='ure'||S.tab==='pak')?' · '+esc(l.t):''}${S.tab==='zay'&&l.r?` · <b class="zr">${esc(zad(l.r))}</b>`:''}</small>${sonM(k)}${S.tab==='sip'?mlM(k,num(l.q),l.u):''}${S.tab==='ure'&&KISD.includes(S.dept)?byM(k):''}</div>${inp}${S.tab==='say'&&num(l.q)?topHTML(k,l):''}${ek?dagHTML(k,a,l):''}${hvOk(k)?hvHTML(k,a,l):''}${tvOk(k)?tvHTML(k,a,l):''}${ek&&ekIst(k)?`<p class="eki">Kalealtı istedi: ${fmt(ekIst(k))}</p>`:''}</div>`}
 /* Sayımda aynı ürün başka raftaysa üstüne eklenir: 12 + 3 = 15 */
 let topA='';
 const topHTML=(k,l)=>topA===k?`<div class="tpk"><span>${fmt(num(l.q))} ${esc(l.u.toLocaleLowerCase('tr-TR'))} +</span><input inputmode="decimal" id="tpi" placeholder="${esc(l.u.toLocaleLowerCase('tr-TR'))}" aria-label="Eklenecek miktar"><button class="btn" data-tpe="${esc(k)}">Ekle</button></div>`:`<div class="tpk"><button class="tpb" data-tpa="${esc(k)}">+ Başka rafta da var</button>${(l.tp||[]).length?`<small>${l.tp.map(fmt).join(' + ')} = ${fmt(num(l.q))}</small>`:''}</div>`;
@@ -697,7 +699,7 @@ function renderRes(){const qs=$('#q').value.trim(),box=$('#res');
 
 /* Zayi: bölümün kendi ürünleri dokunarak seçilir; miktar ve neden aşağıdaki satırda girilir */
 const zUrun=()=>S.tab==='zay'&&LISTS&&(LISTS.zay||{})[S.dept]||null;
-function renderNed(){const b=$('#zned');if(!vit()){b.innerHTML='';return}const f=cur();b.innerHTML='<p class="lab">Neden atılıyor?</p><div class="chips">'+REASONS.map(r=>`<button class="chip${f.zr===r?' on':''}" data-zr="${r}">${r}</button>`).join('')+'</div>'}
+function renderNed(){const b=$('#zned');if(!vit()){b.innerHTML='';return}const f=cur();b.innerHTML='<p class="lab">Neden atılıyor?</p><div class="chips">'+REASONS.map(r=>`<button class="chip${f.zr===r?' on':''}" data-zr="${r}">${zad(r)}</button>`).join('')+'</div>'}
 function renderZ(){const Z=zUrun(),box=$('#zsec');if(!Z){box.innerHTML='';return}const f=cur();
  box.innerHTML='<p class="lab">Hangi ürün? Dokunun, altta miktar ve nedenini yazın.</p>'+Z.map(([h,r],i)=>`<details class="zg" data-h="${esc(h)}"${openG.has('z|'+h)||(!i&&!openG.has('z-'))?' open':''}><summary>${gfoto(r)}<span>${esc(h)}</span><small>${r.length} ürün</small></summary><div class="zt">${r.map(([k,a,b])=>`<button data-z="${esc(k)}" data-a="${esc(a)}" data-b="${b}" class="${lineOf(k,f)?'on':''}">${foto(k,'zf')}<b>${esc(a)}</b></button>`).join('')}</div></details>`).join('')}
 function renderBar(){kbCiz();const e=problems(),ok=!e.length,a=$('#wa'),bf=cur();$('#bar').classList.toggle('bos',!bf.lines.length&&!String(bf.note||'').trim()&&!(bf.ph||[]).length);
@@ -951,7 +953,7 @@ function pdfDoc(){const f=cur(),fd=F[S.tab],d=new Date(f.start||Date.now()),ek=S
  const R=t=>({text:t,alignment:'right'});
  let L=filled();if(T==='ict')L=[...bySrc(L).values()].flat();
  const rows=L.map((l,i)=>{const c=FACT[l.u],q=fmt(num(l.q))+(c&&l.u!==l.b?`\n(${fmt(num(l.q)*c[1])} ${l.b})`:'');const b=[String(i+1),l.k,l.a,R(q),l.u];
-  if(T==='say')return[...b,l.n||''];if(T==='sip')return[...b,'',l.n||''];if(T==='ict')return[String(i+1),l.src||'',l.k,l.a,R(q),l.u,'',l.n||''];if(T==='zay')return[...b,l.r,l.t||'',l.n||''];
+  if(T==='say')return[...b,l.n||''];if(T==='sip')return[...b,'',l.n||''];if(T==='ict')return[String(i+1),l.src||'',l.k,l.a,R(q),l.u,'',l.n||''];if(T==='zay')return[...b,zad(l.r),l.t||'',l.n||''];
   if(ek)return[...b,...DIST.map(([f])=>R(num(l[f])?fmt(num(l[f])):'')),kuTxt(l).replace(/^Kurumsal /,''),l.n||''];return[...b,l.t||'',l.n||'']});
  const sig=T==='say'?['Sayan','Kontrol – muhasebe','Orion sayım fiş no']:T==='sip'?['Talep eden','Veren – Şahin','Orion fiş no']:T==='ict'?['Talep eden','Veren bölüm','Orion transfer fiş no']:T==='zay'?['Bölüm sorumlusu','Onay – Sinan Süme','Orion zayi fiş no']:T==='pak'?['Teslim alan – Salon','Teslim eden – Pastahane / Mutfak','Orion paketleme fiş no']:['Hazırlayan','Orion\'a giren / saat','Orion üretim fiş no'];
  const meta=[['Form no',fno()],['Bölüm',S.dept],['Hazırlayan',S.name],['Tarih',dstr(d)+' '+tstr(d)]];if(hasShift())meta.push(['Vardiya',f.shift]);if(T==='sip'&&f.acil==='Acil')meta.push(['Aciliyet','ACİL']);if(T==='sip'&&f.teslim)meta.push(['İstenen teslim',tdstr(f.teslim)]);if(T==='say')meta.push(['Depo',depo()]);
@@ -1279,7 +1281,7 @@ $('#quick').addEventListener('input',e=>{const w=e.target.closest('.qr[data-k]')
 $('#quick').addEventListener('input',e=>{const el=e.target;
  if(el.id==='qf'){qfilter=el.value;applyFilter();return}
  const row=el.closest('[data-k]');if(!row)return;const f=cur(),k=row.dataset.k,meta=qflat().find(x=>x[0]===k);if(!meta)return;
- let l=lineOf(k,f);if(!l){if(!el.value.trim())return;if(!f.start)f.start=Date.now();l={k,a:meta[1],b:meta[2],u:meta[2],q:'',r:S.tab==='zay'?f.zr||'':'',n:'',t:tstr(new Date()),ka:'',me:''};if(S.tab==='ict'){l.src=src();f.src=l.src}f.lines.push(l);const s=row.querySelector('small');if(s&&(S.tab==='ure'||S.tab==='pak'))s.textContent=`${k} · ${meta[2]} · ${l.t}`;if(s&&S.tab==='zay'&&l.r)s.innerHTML=`${esc(k)} · ${esc(meta[2])} · <b class="zr">${esc(l.r)}</b>`}
+ let l=lineOf(k,f);if(!l){if(!el.value.trim())return;if(!f.start)f.start=Date.now();l={k,a:meta[1],b:meta[2],u:meta[2],q:'',r:S.tab==='zay'?f.zr||'':'',n:'',t:tstr(new Date()),ka:'',me:''};if(S.tab==='ict'){l.src=src();f.src=l.src}f.lines.push(l);const s=row.querySelector('small');if(s&&(S.tab==='ure'||S.tab==='pak'))s.textContent=`${k} · ${meta[2]} · ${l.t}`;if(s&&S.tab==='zay'&&l.r)s.innerHTML=`${esc(k)} · ${esc(meta[2])} · <b class="zr">${esc(zad(l.r))}</b>`}
  if(el.dataset.f==='gq'){l.u='GR';l.q=el.value;const o=row.querySelector('[data-f=q]');if(o&&el.value.trim())o.value=''}
  else if(el.dataset.f==='q'&&l.b==='KG'&&row.querySelector('[data-f=gq]')){if(el.value.trim()||l.u!=='GR'){l.u='KG';l.q=el.value;const o=row.querySelector('[data-f=gq]');if(o&&el.value.trim())o.value=''}}
  else l[el.dataset.f]=el.value;
