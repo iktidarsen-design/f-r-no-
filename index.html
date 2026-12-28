@@ -442,7 +442,7 @@ body:has(#setup:not([hidden])) .brand img{filter:none}
 </style>
 <script>
 /* Sürüm kontrolü: index.html değişince eski önbellekli sayfa yerine yenisini açar */
-const BUILD='2026-12-28g';
+const BUILD='2026-12-28f';
 (function(){try{
  fetch('index.html?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{
   const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;
@@ -1706,10 +1706,10 @@ function rpCiz(){const S1=ynS,h=S1.haf,sec=`<div class="chips" style="margin:4px
  return o+(r.E.length?'<h2>Raporda eksik olan</h2>'+r.E.map(x=>`<p class="evs">${esc(x)}</p>`).join(''):'')}
 $('#evic').addEventListener('click',e=>{const b=e.target.closest('[data-rp],[data-rpis],[data-rphep]');if(!b)return;e.stopImmediatePropagation();if(b.dataset.rp)rpAl(+b.dataset.rp);else if(b.dataset.rphep){rpHep=!rpHep;yonCiz()}else{const k=ynS&&ynS.r&&ynS.r.K[+b.dataset.rpis];if(!k||!isV)return;isF={no:'IS-'+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase(),p:k.p,t:k.is,d:'',n:''};isYp=null;isHt='';ynS=null;yonCiz();scrollTo(0,0)}},true);
 
-/* Manav siparişi (28.12, Sinan'ın isteği): Mutfak, Pastahane ve Ekmek listeyi yazar, WhatsApp manavın sohbetinde açılır, aynı sipariş tabloya da düşer.
+/* Manav siparişi (28.12, Sinan'ın isteği): Mutfak ve Pastahane listeyi yazar, WhatsApp manavın sohbetinde açılır, aynı sipariş tabloya da düşer.
    Numara ve ürün listesi sunucudan yalnız giriş yapana gelir; bu dosyada yoktur. */
 var mn=null,mnV=lsGet('firino-manav',null),mnT=0,mnY=false;
-const MNB=['Mutfak','Pastahane','Ekmek'],mnOk=()=>MNB.includes(S.dept)&&!S.vek&&!ymOn()&&!!CFG.sheets&&!!S.mail&&!!S.tok,mnVar=()=>mnOk()&&!!mnV&&mnV.m===S.mail&&!!mnV.no&&(mnV.bol||[]).includes(S.dept),mnBr=b=>({AD:'adet',KG:'kg',LT:'lt'})[b]||String(b).toLocaleLowerCase('tr-TR');
+const MNB=['Mutfak','Pastahane'],mnOk=()=>MNB.includes(S.dept)&&!S.vek&&!ymOn()&&!!CFG.sheets&&!!S.mail&&!!S.tok,mnVar=()=>mnOk()&&!!mnV&&mnV.m===S.mail&&!!mnV.no&&(mnV.bol||[]).includes(S.dept),mnBr=b=>({AD:'adet',KG:'kg',LT:'lt'})[b]||String(b).toLocaleLowerCase('tr-TR');
 async function mnAl(z){if(!mnOk()||mnY||!z&&Date.now()-mnT<6e5)return;mnY=true;const m=S.mail;let r=null;try{r=await svPost({islem:'mnListe'})}catch(e){}mnY=false;mnT=Date.now();if(S.mail!==m)return;const on=mnVar();
  if(r&&r.ok){mnV=r.yok?null:{...r,m};lsSet('firino-manav',mnV);if(mn)mn.hata=''}else if(mn&&!mnVar())mn.hata=r&&r.hata&&!/bilinmeyen/i.test(r.hata)?r.hata:'Liste alınamadı. İnternet bağlantınızı kontrol edin.';
  if(mn){if(!mn.bit&&!$('#mnk').contains(document.activeElement))mnCiz()}else if(on!==mnVar()&&evde&&!ds&&!sh&&S.name&&S.dept)renderEv()}
