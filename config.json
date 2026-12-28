@@ -2,6 +2,12 @@
  "sheets": "https://script.google.com/macros/s/AKfycbzJj7PsmHxGvTl3a6L-StUo8yfgOznCnBjtXW2iDHkSms9K6scHwPNNPWNJ-d4ajbmB/exec",
  "duyurular": [
   {
+   "id": "2026-12-28-shift",
+   "baslik": "Shiftler artık uygulamada",
+   "bitis": "2027-01-11",
+   "metin": "Haftalık shiftler artık uygulamada. Ana sayfadaki \"Shiftler\" kutusundan kendi bölümünüzü ve diğer bölümleri görebilirsiniz. Bölüm başları shifti buradan yazar ve değiştirir."
+  },
+  {
    "id": "2026-12-27-kasa",
    "baslik": "Kasada ürün adı ve fiyat değişikliği",
    "bolumler": [
